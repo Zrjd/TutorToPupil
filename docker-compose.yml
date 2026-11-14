@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  # 1. Наша база данных
+  db:
+    image: postgres:15
+    container_name: tutorpupil_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: tutor_pupil_db
+    ports:
+      - "5433:5432" # Пробрасываем на хост-машину, чтобы можно было подключиться извне (например, через DBeaver)
+    volumes:
+      - postgres_data:/var/lib/postgresql/data # Сохраняем данные, чтобы они не пропадали при перезапуске
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # 2. Наш API
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tutorpupil_api
+    ports:
+      - "5000:8080" # Внешний порт 5000, внутренний 8080 (как в Dockerfile)
+    environment:
+      # ВАЖНО: Здесь Host=db, а не localhost! Потому что они в одной Docker-сети
+      - ConnectionStrings__DefaultConnection=Host=db;Port=5432;Database=tutor_pupil_db;Username=postgres;Password=postgres
+      - ASPNETCORE_ENVIRONMENT=Production
+    depends_on:
+      db:
+        condition: service_healthy # API подождёт, пока БД полностью не запустится
+
+volumes:
+  postgres_data:
