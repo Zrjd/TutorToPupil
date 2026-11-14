@@ -1,11 +1,21 @@
+using FluentValidation;
+using FluentValidation.AspNetCore;
 using Microsoft.EntityFrameworkCore;
 using Swashbuckle.AspNetCore.Swagger;
 using TutorPupil.Application.Services;
 using TutorPupil.Infrastructure.Data;
+using TutorPupil.Api.Middleware;
+using TutorPupil.Api.Validators;
+
 var builder = WebApplication.CreateBuilder(args);
 
 
 builder.Services.AddControllers();
+builder.Services.AddFluentValidationAutoValidation(); 
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddValidatorsFromAssemblyContaining<CreateTutorRequestValidator>();
+
+
 // Инфраструктура
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -55,7 +65,8 @@ catch (Exception ex)
 {
     Console.WriteLine($"❌ Ошибка инициализации БД: {ex.Message}");
 }
-
+// 2. ГЛОБАЛЬНЫЙ ОБРАБОТЧИК ОШИБОК (Ставим ПЕРЕД Cors и Controllers)
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 // 3. Middleware (порядок важен!)
 app.UseCors();
 app.MapControllers();

@@ -1,1 +1,3 @@
-{}
+{
+    "dotnet.defaultSolution": "Backend/TutorPupilBackend.slnx"
+}
