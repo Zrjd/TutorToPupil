@@ -1,0 +1,174 @@
+NAME: tutorpupil
+LAST DEPLOYED: Wed Nov 18 12:59:38 2026
+NAMESPACE: default
+STATUS: pending-install
+REVISION: 1
+DESCRIPTION: Dry run complete
+TEST SUITE: None
+USER-SUPPLIED VALUES:
+{}
+
+COMPUTED VALUES:
+app:
+  environment: Production
+  jwtIssuer: TutorPupilApi
+  jwtKey: YourSuperSecretKeyThatShouldBeAtLeast32CharactersLong!
+  nodePort: 30080
+  port: 8080
+fullnameOverride: tutorpupil
+image:
+  pullPolicy: Never
+  repository: tutorpupil-api
+  tag: latest
+migrationImage:
+  pullPolicy: Never
+  repository: tutorpupil-migrations
+  tag: latest
+nameOverride: ""
+postgresql:
+  database: tutor_pupil_db
+  password: postgres
+  port: 5432
+  username: postgres
+replicaCount: 1
+
+HOOKS:
+---
+# Source: tutorpupil-chart/templates/migration-job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: tutorpupil-db-migration
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-weight": "-5"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: migrator
+        image: "tutorpupil-migrations:latest"
+        imagePullPolicy: Never
+        env:
+        - name: ConnectionStrings__DefaultConnection
+          valueFrom:
+            secretKeyRef:
+              name: tutorpupil-secrets
+              key: ConnectionStrings__DefaultConnection
+MANIFEST:
+---
+# Source: tutorpupil-chart/templates/secrets.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: tutorpupil-secrets
+type: Opaque
+stringData:
+  ConnectionStrings__DefaultConnection: "Host=tutorpupil-postgresql;Port=5432;Database=tutor_pupil_db;Username=postgres;Password=postgres"
+  Jwt__Key: "YourSuperSecretKeyThatShouldBeAtLeast32CharactersLong!"
+  Jwt__Issuer: "TutorPupilApi"
+  POSTGRES_PASSWORD: "postgres"
+---
+# Source: tutorpupil-chart/templates/api-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: tutorpupil-api-service
+spec:
+  type: NodePort # Или LoadBalancer, если ты в облаке
+  ports:
+  - port: 80
+    targetPort: 8080
+    nodePort: 30080 # Фиксированный порт для локального доступа http://localhost:30080
+  selector:
+    app: tutorpupil-api
+---
+# Source: tutorpupil-chart/templates/postgresql.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: tutorpupil-postgresql
+spec:
+  ports:
+  - port: 5432
+    targetPort: 5432
+  selector:
+    app: tutorpupil-postgresql
+---
+# Source: tutorpupil-chart/templates/api-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tutorpupil-api
+spec:
+  replicas: 1 # Для MVP пока 1, позже можно увеличить
+  selector:
+    matchLabels:
+      app: tutorpupil-api
+  template:
+    metadata:
+      labels:
+        app: tutorpupil-api
+    spec:
+      containers:
+      - name: api
+        image: "tutorpupil-api:latest"
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8080
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Production"
+        # Подтягиваем секреты
+        - name: ConnectionStrings__DefaultConnection
+          valueFrom:
+            secretKeyRef:
+              name: tutorpupil-secrets
+              key: ConnectionStrings__DefaultConnection
+        - name: Jwt__Key
+          valueFrom:
+            secretKeyRef:
+              name: tutorpupil-secrets
+              key: Jwt__Key
+        - name: Jwt__Issuer
+          valueFrom:
+            secretKeyRef:
+              name: tutorpupil-secrets
+              key: Jwt__Issuer
+---
+# Source: tutorpupil-chart/templates/postgresql.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: tutorpupil-postgresql
+spec:
+  serviceName: tutorpupil-postgresql
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tutorpupil-postgresql
+  template:
+    metadata:
+      labels:
+        app: tutorpupil-postgresql
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:15
+        ports:
+        - containerPort: 5432
+        env:
+        - name: POSTGRES_USER
+          value: postgres
+        - name: POSTGRES_DB
+          value: tutor_pupil_db
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: tutorpupil-secrets
+              key: POSTGRES_PASSWORD
+
+

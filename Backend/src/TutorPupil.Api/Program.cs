@@ -6,11 +6,52 @@ using TutorPupil.Application.Services;
 using TutorPupil.Infrastructure.Data;
 using TutorPupil.Api.Middleware;
 using TutorPupil.Api.Validators;
+using TutorPupil.Infrastructure.Entities;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
 
+// 1. Identity (пользователи и роли)
+builder.Services.AddIdentity<UserEntity, IdentityRole<int>>(options =>
+{
+    options.Password.RequireDigit = false;
+    options.Password.RequireNonAlphanumeric = false;
+    options.Password.RequiredLength = 6;
+})
+.AddEntityFrameworkStores<AppDbContext>()
+.AddDefaultTokenProviders();
+
+// 2. JWT конфигурация
+var jwtKey = builder.Configuration["Jwt:Key"] ?? "YourSuperSecretKeyThatShouldBeAtLeast32CharactersLong!";
+var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "TutorPupilApi";
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = jwtIssuer,
+        ValidAudience = jwtIssuer,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+    };
+});
+
+// 3. Контроллеры и авторизация
 builder.Services.AddControllers();
+builder.Services.AddAuthorization();
 builder.Services.AddFluentValidationAutoValidation(); 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddValidatorsFromAssemblyContaining<CreateTutorRequestValidator>();
@@ -40,6 +81,10 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+app.UseAuthentication(); // <-- ДО Authorization
+app.UseAuthorization();
+
 // 1. Swagger включаем всегда (для MVP это нормально)
 app.UseSwagger();
 app.UseSwaggerUI(c =>
@@ -49,22 +94,27 @@ app.UseSwaggerUI(c =>
     // c.RoutePrefix = string.Empty; 
 });
 
-// 2. Инициализация БД должна происходить ВСЕГДА при старте контейнера
-// Иначе в "Production" таблицы не создадутся и приложение упадёт
-try
+/* if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     
-    // EnsureCreated создаст таблицы, если их нет. 
-    // В будущем заменим на db.Database.Migrate() для нормальных миграций.
-    db.Database.EnsureCreated(); 
-    Console.WriteLine("✅ База данных проверена/создана.");
-}
-catch (Exception ex)
-{
-    Console.WriteLine($"❌ Ошибка инициализации БД: {ex.Message}");
-}
+    // Проверяем, есть ли неприменённые миграции
+    var pendingMigrations = await db.Database.GetPendingMigrationsAsync();
+    if (pendingMigrations.Any())
+    {
+        Console.WriteLine($"⚠️ Есть {pendingMigrations.Count()} неприменённых миграций:");
+        foreach (var migration in pendingMigrations)
+        {
+            Console.WriteLine($"  - {migration}");
+        }
+        Console.WriteLine("Примените их через: dotnet ef database update");
+    }
+    else
+    {
+        Console.WriteLine("✅ Все миграции применены.");
+    }
+} */
 // 2. ГЛОБАЛЬНЫЙ ОБРАБОТЧИК ОШИБОК (Ставим ПЕРЕД Cors и Controllers)
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 // 3. Middleware (порядок важен!)

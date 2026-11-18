@@ -1,0 +1,25 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+# 1. Копируем только csproj и восстанавливаем зависимости (кэш слоёв)
+COPY ["src/TutorPupil.Api/TutorPupil.Api.csproj", "src/TutorPupil.Api/"]
+COPY ["src/TutorPupil.Application/TutorPupil.Application.csproj", "src/TutorPupil.Application/"]
+COPY ["src/TutorPupil.Infrastructure/TutorPupil.Infrastructure.csproj", "src/TutorPupil.Infrastructure/"]
+RUN dotnet restore "src/TutorPupil.Api/TutorPupil.Api.csproj"
+
+# 2. Копируем исходный код (host bin/obj исключены .dockerignore)
+COPY . .
+
+# 3. Чистим bin/obj на случай утечки контекста и восстанавливаем/собираем в Linux
+RUN find . -type d \( -name "obj" -o -name "bin" \) -exec rm -rf {} + || true \
+    && dotnet restore "src/TutorPupil.Api/TutorPupil.Api.csproj" \
+    && dotnet build "src/TutorPupil.Api/TutorPupil.Api.csproj" -c Release --no-restore
+
+# 4. dotnet-ef для миграций
+RUN dotnet tool install --global dotnet-ef
+ENV PATH="$PATH:/root/.dotnet/tools"
+
+WORKDIR /src/src/TutorPupil.Api
+
+# 5. Миграции по собранному проекту (без runtime build/restore)
+CMD ["dotnet", "ef", "database", "update", "--project", "../TutorPupil.Infrastructure/TutorPupil.Infrastructure.csproj", "--startup-project", ".", "--configuration", "Release", "--no-build"]

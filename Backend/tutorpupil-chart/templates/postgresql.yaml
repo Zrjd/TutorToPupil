@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: tutorpupil-postgresql
+spec:
+  serviceName: tutorpupil-postgresql
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tutorpupil-postgresql
+  template:
+    metadata:
+      labels:
+        app: tutorpupil-postgresql
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:15
+        ports:
+        - containerPort: {{ .Values.postgresql.port }}
+        env:
+        - name: POSTGRES_USER
+          value: {{ .Values.postgresql.username }}
+        - name: POSTGRES_DB
+          value: {{ .Values.postgresql.database }}
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "tutorpupil-chart.fullname" . }}-secrets
+              key: POSTGRES_PASSWORD
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tutorpupil-postgresql
+spec:
+  ports:
+  - port: {{ .Values.postgresql.port }}
+    targetPort: {{ .Values.postgresql.port }}
+  selector:
+    app: tutorpupil-postgresql

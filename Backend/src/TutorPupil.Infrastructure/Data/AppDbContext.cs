@@ -1,7 +1,10 @@
 // src/TutorPupil.Infrastructure/Data/AppDbContext.cs
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using TutorPupil.Infrastructure.Entities;
 
-public class AppDbContext : DbContext
+public class AppDbContext : IdentityDbContext<UserEntity, IdentityRole<int>, int>
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
@@ -11,7 +14,8 @@ public class AppDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // Настраиваем связи
+        base.OnModelCreating(modelBuilder); // Обязательно для Identity!
+
         modelBuilder.Entity<LessonEntity>()
             .HasOne(l => l.Tutor)
             .WithMany()

@@ -31,6 +31,8 @@ services:
       # ВАЖНО: Здесь Host=db, а не localhost! Потому что они в одной Docker-сети
       - ConnectionStrings__DefaultConnection=Host=db;Port=5432;Database=tutor_pupil_db;Username=postgres;Password=postgres
       - ASPNETCORE_ENVIRONMENT=Production
+      - Jwt__Key=YourSuperSecretKeyThatShouldBeAtLeast32CharactersLong!
+      - Jwt__Issuer=TutorPupilApi
     depends_on:
       db:
         condition: service_healthy # API подождёт, пока БД полностью не запустится

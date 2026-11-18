@@ -1,0 +1,10 @@
+**/.vs/
+**/.vscode/
+**/bin/
+**/obj/
+**/TestResults/
+**/node_modules/
+**/*.user
+**/*.suo
+**/*.userosscache
+**/*.sln.docstates

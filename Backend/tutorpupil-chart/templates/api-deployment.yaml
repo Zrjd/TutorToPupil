@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "tutorpupil-chart.fullname" . }}-api
+spec:
+  replicas: 1 # Для MVP пока 1, позже можно увеличить
+  selector:
+    matchLabels:
+      app: {{ include "tutorpupil-chart.fullname" . }}-api
+  template:
+    metadata:
+      labels:
+        app: {{ include "tutorpupil-chart.fullname" . }}-api
+    spec:
+      containers:
+      - name: api
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.app.port }}
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: {{ .Values.app.environment | quote }}
+        # Подтягиваем секреты
+        - name: ConnectionStrings__DefaultConnection
+          valueFrom:
+            secretKeyRef:
+              name: tutorpupil-secrets
+              key: ConnectionStrings__DefaultConnection
+        - name: Jwt__Key
+          valueFrom:
+            secretKeyRef:
+              name: tutorpupil-secrets
+              key: Jwt__Key
+        - name: Jwt__Issuer
+          valueFrom:
+            secretKeyRef:
+              name: tutorpupil-secrets
+              key: Jwt__Issuer

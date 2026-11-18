@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TutorPupil.Application.Services;
 
 namespace TutorPupil.Api.Controllers;
 
 [ApiController]
+[Authorize(Roles = "Tutor")]
 [Route("api/[controller]")] // Маршрут будет: api/tutors
 public class TutorsController : ControllerBase
 {

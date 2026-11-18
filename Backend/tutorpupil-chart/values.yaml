@@ -1,0 +1,27 @@
+image:
+  repository: localhost:5000/tutorpupil-api
+  tag: "20261118-1"
+  pullPolicy: IfNotPresent  # <-- ВАЖНО: Не пытаться качать из интернета, брать локальный
+
+migrationImage:
+  repository: localhost:5000/tutorpupil-migrations
+  tag: "20261118-1"
+  pullPolicy: IfNotPresent  # <-- ВАЖНО: То же самое для миграций
+
+replicaCount: 1
+
+postgresql:
+  username: postgres
+  password: postgres
+  database: tutor_pupil_db
+  port: 5432
+
+app:
+  jwtKey: "YourSuperSecretKeyThatShouldBeAtLeast32CharactersLong!"
+  jwtIssuer: "TutorPupilApi"
+  environment: "Production"
+  port: 8080
+  nodePort: 30080
+
+nameOverride: ""
+fullnameOverride: "tutorpupil"
