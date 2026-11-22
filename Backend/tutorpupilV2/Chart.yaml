@@ -1,0 +1,6 @@
+apiVersion: v2
+name: tutorpupil
+description: Helm chart for TutorPupil API + PostgreSQL
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

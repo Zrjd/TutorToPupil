@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-db
+  labels:
+    {{- include "tutorpupil.labels" . | nindent 4 }}
+    app.kubernetes.io/component: db
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate          # важно при RWO-PVC
+  selector:
+    matchLabels:
+      {{- include "tutorpupil.db.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "tutorpupil.db.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: db
+    spec:
+      containers:
+        - name: postgres
+          image: "{{ .Values.db.image }}"
+          imagePullPolicy: {{ .Values.db.imagePullPolicy }}
+          ports:
+            - containerPort: {{ .Values.db.service.port }}
+              name: postgres
+          envFrom:
+            - secretRef:
+                name: {{ .Release.Name }}-db-secret
+          {{- if .Values.db.livenessProbe.enabled }}
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "{{ .Values.db.credentials.user }}"]
+            initialDelaySeconds: {{ .Values.db.livenessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.db.livenessProbe.periodSeconds }}
+            timeoutSeconds: {{ .Values.db.livenessProbe.timeoutSeconds }}
+            failureThreshold: {{ .Values.db.livenessProbe.failureThreshold }}
+          {{- end }}
+          {{- if .Values.db.readinessProbe.enabled }}
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "{{ .Values.db.credentials.user }}"]
+            initialDelaySeconds: {{ .Values.db.readinessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.db.readinessProbe.periodSeconds }}
+            timeoutSeconds: {{ .Values.db.readinessProbe.timeoutSeconds }}
+            failureThreshold: {{ .Values.db.readinessProbe.failureThreshold }}
+          {{- end }}
+          {{- if .Values.db.persistence.enabled }}
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /var/lib/postgresql/data
+          {{- end }}
+          {{- with .Values.db.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      {{- if .Values.db.persistence.enabled }}
+      volumes:
+        - name: postgres-data
+          persistentVolumeClaim:
+            claimName: {{ .Release.Name }}-db-pvc
+      {{- end }}

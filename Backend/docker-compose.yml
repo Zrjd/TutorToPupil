@@ -26,7 +26,7 @@ services:
       dockerfile: Dockerfile
     container_name: tutorpupil_api
     ports:
-      - "5000:8080" # Внешний порт 5000, внутренний 8080 (как в Dockerfile)
+      - "5001:8080" # Внешний порт 5000, внутренний 8080 (как в Dockerfile)
     environment:
       # ВАЖНО: Здесь Host=db, а не localhost! Потому что они в одной Docker-сети
       - ConnectionStrings__DefaultConnection=Host=db;Port=5432;Database=tutor_pupil_db;Username=postgres;Password=postgres

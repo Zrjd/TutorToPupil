@@ -1,0 +1,94 @@
+# Общие настройки
+namespace: tutorpupil
+
+# ---------- PostgreSQL ----------
+db:
+  image: postgres:15
+  imagePullPolicy: IfNotPresent
+
+  # Учётные данные БД
+  credentials:
+    user: postgres
+    password: postgres
+    database: tutor_pupil_db
+
+  # Ресурсы (можно оставить пустыми)
+  resources: {}
+    # limits:
+    #   cpu: 500m
+    #   memory: 512Mi
+    # requests:
+    #   cpu: 100m
+    #   memory: 256Mi
+
+  # Постоянное хранилище (аналог named volume postgres_data)
+  persistence:
+    enabled: true
+    storageClass: ""          # "" = default StorageClass кластера
+    accessMode: ReadWriteOnce
+    size: 1Gi
+
+  # Сервис для доступа к БД (ClusterIP)
+  service:
+    type: NodePort      # ⚠️ БД наружу — только для локальной отладки!
+    port: 5432
+    nodePort: 30432
+
+  # healthcheck (pg_isready)
+  livenessProbe:
+    enabled: false
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 5
+  readinessProbe:
+    enabled: false
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    timeoutSeconds: 5
+    failureThreshold: 5
+
+# ---------- API ----------
+api:
+  image:
+    repository: tutorpupil-api   # ваш собранный образ (в compose он собирался локально)
+    tag: latest
+    pullPolicy: IfNotPresent
+
+  replicas: 1
+
+  # Внутренний порт контейнера (в Dockerfile EXPOSE 8080)
+  containerPort: 8080
+
+  service:
+    type: NodePort      # или LoadBalancer (Docker Desktop раздаёт localhost)
+    port: 5000
+    nodePort: 30500     # опционально
+
+  # Переменные окружения (аналог environment в compose)
+  env:
+    ASPNETCORE_ENVIRONMENT: Production
+    ASPNETCORE_URLS: "http://+:8080"
+
+  # JWT — выносим в Secret
+  jwt:
+    key: "YourSuperSecretKeyThatShouldBeAtLeast32CharactersLong!"
+    issuer: TutorPupilApi
+
+  resources: {}
+
+  # Probes для API (настройте под свой health endpoint)
+  livenessProbe:
+    enabled: false
+    path: /
+    initialDelaySeconds: 15
+    periodSeconds: 20
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readinessProbe:
+    enabled: false
+    path: /
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
