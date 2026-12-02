@@ -24,7 +24,9 @@ HTTP responses.
 - Use `ProducesResponseType` on actions with non-trivial results.
 - Do not inject `AppDbContext` into controllers.
 - Do not put business rules in controllers.
-- Middleware order is auth, authorization, exception handling, CORS, controllers.
+- Middleware order is exception handling, Swagger in Development only, CORS,
+  authentication, authorization, controllers.
+- JWT settings (`Jwt:Key`, `Jwt:Issuer`) are required; no fallback values.
 
 ## Correct / wrong
 

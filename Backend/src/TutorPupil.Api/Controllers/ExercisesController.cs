@@ -83,8 +83,8 @@ public class ExercisesController : ControllerBase
             return AccountNotLinked();
         }
 
-        var created = await _exerciseService.CreateVocabularyAsync(userId.Value, request);
-        return created is null ? AccountNotLinked() : CreatedExercise(created);
+        var result = await _exerciseService.CreateVocabularyAsync(userId.Value, request);
+        return FromResult(result, CreatedExercise);
     }
 
     /// <summary>Создаёт упражнение с пропусками.</summary>
@@ -193,7 +193,6 @@ public class ExercisesController : ControllerBase
     [ProducesResponseType(typeof(ProblemDetails), 403)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 409)]
-    [ProducesResponseType(typeof(ProblemDetails), 501)]
     public async Task<IActionResult> Archive(int id)
     {
         var userId = CurrentUserId;
@@ -212,7 +211,6 @@ public class ExercisesController : ControllerBase
     [ProducesResponseType(typeof(ProblemDetails), 403)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 409)]
-    [ProducesResponseType(typeof(ProblemDetails), 501)]
     public async Task<IActionResult> Unarchive(int id)
     {
         var userId = CurrentUserId;

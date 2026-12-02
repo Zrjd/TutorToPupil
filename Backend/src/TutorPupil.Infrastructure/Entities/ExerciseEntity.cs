@@ -17,6 +17,12 @@ public class ExerciseEntity
     public DateTime UpdatedAt { get; set; }
     public bool IsArchived { get; set; }
 
+    /// <summary>ISO 639-1 source language code; null for exercises without a direction.</summary>
+    public string? SourceLanguage { get; set; }
+
+    /// <summary>ISO 639-1 target language code; null for exercises without a direction.</summary>
+    public string? TargetLanguage { get; set; }
+
     public TutorEntity Tutor { get; set; } = null!;
     public ICollection<VocabularyItemEntity> VocabularyItems { get; set; } = new List<VocabularyItemEntity>();
     public ICollection<GapFillItemEntity> GapFillItems { get; set; } = new List<GapFillItemEntity>();

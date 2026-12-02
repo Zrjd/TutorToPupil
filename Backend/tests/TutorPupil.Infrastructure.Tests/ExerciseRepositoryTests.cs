@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using TutorPupil.Application.Requests;
+using TutorPupil.Application.Services;
 using TutorPupil.Infrastructure.Data;
 using TutorPupil.Infrastructure.Entities;
 
@@ -33,9 +34,9 @@ public class ExerciseRepositoryTests
                 new("dog", "собака", 3, null)
             }));
 
-        Assert.NotNull(created);
-        Assert.Equal("Vocabulary", created!.Type);
-        Assert.Equal(1, created.SchemaVersion);
+        Assert.True(created.IsSuccess);
+        Assert.Equal("Vocabulary", created.Value!.Type);
+        Assert.Equal(1, created.Value.SchemaVersion);
 
         var items = await _db.VocabularyItems.OrderBy(i => i.Order).ToListAsync();
         Assert.Equal(new[] { "cat", "dog" }, items.Select(i => i.Word));
@@ -45,7 +46,7 @@ public class ExerciseRepositoryTests
     }
 
     [Fact]
-    public async Task CreateVocabularyAsync_returns_null_when_account_is_not_linked()
+    public async Task CreateVocabularyAsync_returns_forbidden_when_account_is_not_linked()
     {
         var (db, repository, _) = await CreateAsync();
         await using var _db = db;
@@ -54,7 +55,7 @@ public class ExerciseRepositoryTests
             "Animals",
             new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
 
-        Assert.Null(created);
+        Assert.Equal(ServiceErrorKind.Forbidden, created.Error);
         Assert.Equal(0, await _db.Exercises.CountAsync());
     }
 
@@ -155,8 +156,8 @@ public class ExerciseRepositoryTests
                 new("dog", "собака", null, null)
             }));
 
-        var detail = await repository.GetDetailAsync(UserId, created!.Id);
-        var foreign = await repository.GetDetailAsync(999, created.Id);
+        var detail = await repository.GetDetailAsync(UserId, created.Value!.Id);
+        var foreign = await repository.GetDetailAsync(999, created.Value.Id);
 
         Assert.NotNull(detail);
         Assert.Equal("Vocabulary", detail!.Exercise.Type);
@@ -189,5 +190,716 @@ public class ExerciseRepositoryTests
         var blank = Assert.Single(detail.GapFillBlanks!);
         Assert.Equal(1, blank.Position);
         Assert.Null(detail.VocabularyItems);
+    }
+
+    [Fact]
+    public async Task CreateVocabularyAsync_copies_dictionary_entry_and_stores_languages()
+    {
+        var (db, repository, tutor) = await CreateAsync();
+        await using var _db = db;
+
+        var shared = new DictionaryEntryEntity
+        {
+            TutorId = null,
+            SourceLanguage = "en",
+            TargetLanguage = "ru",
+            Word = "cat",
+            Translation = "кошка",
+            ExternalImageUrl = "https://example.com/cat.png",
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
+        };
+        var own = new DictionaryEntryEntity
+        {
+            TutorId = tutor.Id,
+            SourceLanguage = "en",
+            TargetLanguage = "ru",
+            Word = "dog",
+            Translation = "собака",
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
+        };
+        _db.DictionaryEntries.AddRange(shared, own);
+        await _db.SaveChangesAsync();
+
+        var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
+            "Animals",
+            new List<CreateVocabularyItemRequest>
+            {
+                new(null, null, null, null, shared.Id),
+                new(null, null, null, null, own.Id),
+                new("bird", "птица", null, null)
+            },
+            "en",
+            "ru"));
+
+        Assert.True(created.IsSuccess);
+        Assert.Equal("en", created.Value!.SourceLanguage);
+        Assert.Equal("ru", created.Value.TargetLanguage);
+
+        var items = await _db.VocabularyItems.OrderBy(i => i.Order).ToListAsync();
+        Assert.Equal(new[] { "cat", "dog", "bird" }, items.Select(i => i.Word));
+        Assert.Equal("https://example.com/cat.png", items[0].ExternalImageUrl);
+        Assert.Equal("кошка", items[0].Translation);
+    }
+
+    [Fact]
+    public async Task CreateVocabularyAsync_rejects_unavailable_dictionary_entry()
+    {
+        var (db, repository, _) = await CreateAsync();
+        await using var _db = db;
+
+        var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
+            "Animals",
+            new List<CreateVocabularyItemRequest>
+            {
+                new(null, null, null, null, 12345)
+            }));
+
+        Assert.Equal(ServiceErrorKind.NotFound, created.Error);
+        Assert.Equal(0, await _db.Exercises.CountAsync());
+    }
+
+    [Fact]
+    public async Task UpdateVocabularyAsync_replaces_items_and_header()
+    {
+        var (db, repository, _) = await CreateAsync();
+        await using var _db = db;
+
+        var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
+            "Animals",
+            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) },
+            "en",
+            "ru"));
+
+        var updated = await repository.UpdateVocabularyAsync(UserId, created.Value!.Id,
+            new CreateVocabularyExerciseRequest(
+                "Weather",
+                new List<CreateVocabularyItemRequest>
+                {
+                    new("rain", "дождь", null, "https://example.com/rain.png"),
+                    new("snow", "снег", null, null),
+                    new("wind", "ветер", null, null)
+                },
+                "DE",
+                "RU"));
+
+        Assert.True(updated.IsSuccess);
+        Assert.Equal(created.Value.Id, updated.Value!.Id);
+        Assert.Equal("Weather", updated.Value.Title);
+        Assert.Equal("de", updated.Value.SourceLanguage);
+        Assert.Equal("ru", updated.Value.TargetLanguage);
+        Assert.True(updated.Value.UpdatedAt > created.Value.UpdatedAt);
+
+        var items = await _db.VocabularyItems.OrderBy(i => i.Order).ToListAsync();
+        Assert.Equal(new[] { "rain", "snow", "wind" }, items.Select(i => i.Word));
+        Assert.Equal(new[] { 1, 2, 3 }, items.Select(i => i.Order));
+        Assert.Equal("https://example.com/rain.png", items[0].ExternalImageUrl);
+    }
+
+    [Fact]
+    public async Task UpdateVocabularyAsync_removes_items_absent_from_request()
+    {
+        var (db, repository, _) = await CreateAsync();
+        await using var _db = db;
+
+        var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
+            "Animals",
+            new List<CreateVocabularyItemRequest>
+            {
+                new("cat", "кошка", null, null),
+                new("dog", "собака", null, null)
+            }));
+
+        var updated = await repository.UpdateVocabularyAsync(UserId, created.Value!.Id,
+            new CreateVocabularyExerciseRequest(
+                "Animals",
+                new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+
+        Assert.True(updated.IsSuccess);
+        var item = Assert.Single(await _db.VocabularyItems.ToListAsync());
+        Assert.Equal("cat", item.Word);
+        Assert.Equal(1, item.Order);
+    }
+
+    [Fact]
+    public async Task UpdateVocabularyAsync_returns_forbidden_when_account_is_not_linked()
+    {
+        var (db, repository, _) = await CreateAsync();
+        await using var _db = db;
+
+        var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
+            "Animals",
+            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+
+        var updated = await repository.UpdateVocabularyAsync(999, created.Value!.Id,
+            new CreateVocabularyExerciseRequest(
+                "Weather",
+                new List<CreateVocabularyItemRequest> { new("rain", "дождь", null, null) }));
+
+        Assert.Equal(ServiceErrorKind.Forbidden, updated.Error);
+    }
+
+    [Fact]
+    public async Task UpdateVocabularyAsync_returns_not_found_for_foreign_and_wrong_type()
+    {
+        var (db, repository, _) = await CreateAsync();
+        await using var _db = db;
+
+        var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
+            "Animals",
+            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+        _db.Tutors.Add(new TutorEntity { Name = "Bob", Subject = "German", UserId = 999 });
+        await _db.SaveChangesAsync();
+
+        var gapFill = await repository.CreateGapFillAsync(UserId, new CreateGapFillExerciseRequest(
+            "Routine",
+            new List<CreateGapFillItemRequest>
+            {
+                new("I ___ here.", new List<CreateGapFillBlankRequest>
+                {
+                    new(new List<string> { "live" })
+                })
+            }));
+
+        var request = new CreateVocabularyExerciseRequest(
+            "Weather",
+            new List<CreateVocabularyItemRequest> { new("rain", "дождь", null, null) });
+
+        var foreign = await repository.UpdateVocabularyAsync(999, created.Value!.Id, request);
+        var wrongType = await repository.UpdateVocabularyAsync(UserId, gapFill!.Id, request);
+
+        Assert.Equal(ServiceErrorKind.NotFound, foreign.Error);
+        Assert.Equal(ServiceErrorKind.NotFound, wrongType.Error);
+    }
+
+    [Fact]
+    public async Task UpdateVocabularyAsync_returns_conflict_when_assignment_is_locked()
+    {
+        var (db, repository, tutor) = await CreateAsync();
+        await using var _db = db;
+
+        var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
+            "Animals",
+            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+        _db.Assignments.Add(new AssignmentEntity
+        {
+            ExerciseId = created.Value!.Id,
+            TutorId = tutor.Id,
+            AssignedAt = DateTime.UtcNow,
+            IsLocked = true
+        });
+        await _db.SaveChangesAsync();
+
+        var updated = await repository.UpdateVocabularyAsync(UserId, created.Value.Id,
+            new CreateVocabularyExerciseRequest(
+                "Weather",
+                new List<CreateVocabularyItemRequest> { new("rain", "дождь", null, null) }));
+
+        Assert.Equal(ServiceErrorKind.Conflict, updated.Error);
+        Assert.Equal("cat", Assert.Single(await _db.VocabularyItems.ToListAsync()).Word);
+    }
+
+    [Fact]
+    public async Task UpdateVocabularyAsync_copies_dictionary_entry_and_rejects_unavailable_entry()
+    {
+        var (db, repository, _) = await CreateAsync();
+        await using var _db = db;
+
+        var shared = new DictionaryEntryEntity
+        {
+            TutorId = null,
+            SourceLanguage = "en",
+            TargetLanguage = "ru",
+            Word = "cat",
+            Translation = "кошка",
+            ExternalImageUrl = "https://example.com/cat.png",
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
+        };
+        _db.DictionaryEntries.Add(shared);
+        await _db.SaveChangesAsync();
+
+        var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
+            "Animals",
+            new List<CreateVocabularyItemRequest> { new("dog", "собака", null, null) }));
+
+        var updated = await repository.UpdateVocabularyAsync(UserId, created.Value!.Id,
+            new CreateVocabularyExerciseRequest(
+                "Animals",
+                new List<CreateVocabularyItemRequest> { new(null, null, null, null, shared.Id) }));
+
+        Assert.True(updated.IsSuccess);
+        var item = Assert.Single(await _db.VocabularyItems.ToListAsync());
+        Assert.Equal("cat", item.Word);
+        Assert.Equal("кошка", item.Translation);
+        Assert.Equal("https://example.com/cat.png", item.ExternalImageUrl);
+
+        var unavailable = await repository.UpdateVocabularyAsync(UserId, created.Value.Id,
+            new CreateVocabularyExerciseRequest(
+                "Animals",
+                new List<CreateVocabularyItemRequest> { new(null, null, null, null, 12345) }));
+
+        Assert.Equal(ServiceErrorKind.NotFound, unavailable.Error);
+        Assert.Equal("cat", Assert.Single(await _db.VocabularyItems.ToListAsync()).Word);
+    }
+
+    [Fact]
+    public async Task UpdateGapFillAsync_replaces_items_and_blanks()
+    {
+        var (db, repository, _) = await CreateAsync();
+        await using var _db = db;
+
+        var created = await repository.CreateGapFillAsync(UserId, new CreateGapFillExerciseRequest(
+            "Routine",
+            new List<CreateGapFillItemRequest>
+            {
+                new("I ___ here.", new List<CreateGapFillBlankRequest>
+                {
+                    new(new List<string> { "live" })
+                })
+            }));
+
+        var updated = await repository.UpdateGapFillAsync(UserId, created!.Id,
+            new CreateGapFillExerciseRequest(
+                "Daily",
+                new List<CreateGapFillItemRequest>
+                {
+                    new("We ___ there.", new List<CreateGapFillBlankRequest>
+                    {
+                        new(new List<string> { "go", "walk" })
+                    }),
+                    new("She ___ home.", new List<CreateGapFillBlankRequest>
+                    {
+                        new(new List<string> { "is" })
+                    })
+                }));
+
+        Assert.True(updated.IsSuccess);
+        Assert.Equal("Daily", updated.Value!.Title);
+        Assert.True(updated.Value.UpdatedAt > created.UpdatedAt);
+
+        var items = await _db.GapFillItems.OrderBy(i => i.Order).ToListAsync();
+        Assert.Equal(new[] { "We ___ there.", "She ___ home." }, items.Select(i => i.Text));
+        Assert.Equal(new[] { 1, 2 }, items.Select(i => i.Order));
+
+        var blanks = await _db.GapFillBlanks.OrderBy(b => b.Item.Order).ThenBy(b => b.Position).ToListAsync();
+        Assert.Equal(2, blanks.Count);
+        Assert.Equal(1, blanks[0].Position);
+        Assert.Equal("[\"go\",\"walk\"]", blanks[0].AcceptedAnswers);
+        Assert.Equal(1, blanks[1].Position);
+        Assert.Equal("[\"is\"]", blanks[1].AcceptedAnswers);
+    }
+
+    [Fact]
+    public async Task UpdateGapFillAsync_removes_items_absent_from_request()
+    {
+        var (db, repository, _) = await CreateAsync();
+        await using var _db = db;
+
+        var created = await repository.CreateGapFillAsync(UserId, new CreateGapFillExerciseRequest(
+            "Routine",
+            new List<CreateGapFillItemRequest>
+            {
+                new("I ___ here.", new List<CreateGapFillBlankRequest>
+                {
+                    new(new List<string> { "live" })
+                }),
+                new("We ___ there.", new List<CreateGapFillBlankRequest>
+                {
+                    new(new List<string> { "go" })
+                })
+            }));
+
+        var updated = await repository.UpdateGapFillAsync(UserId, created!.Id,
+            new CreateGapFillExerciseRequest(
+                "Routine",
+                new List<CreateGapFillItemRequest>
+                {
+                    new("I ___ here.", new List<CreateGapFillBlankRequest>
+                    {
+                        new(new List<string> { "live" })
+                    })
+                }));
+
+        Assert.True(updated.IsSuccess);
+        Assert.Single(await _db.GapFillItems.ToListAsync());
+        Assert.Single(await _db.GapFillBlanks.ToListAsync());
+    }
+
+    [Fact]
+    public async Task UpdateGapFillAsync_returns_forbidden_when_account_is_not_linked()
+    {
+        var (db, repository, _) = await CreateAsync();
+        await using var _db = db;
+
+        var created = await repository.CreateGapFillAsync(UserId, new CreateGapFillExerciseRequest(
+            "Routine",
+            new List<CreateGapFillItemRequest>
+            {
+                new("I ___ here.", new List<CreateGapFillBlankRequest>
+                {
+                    new(new List<string> { "live" })
+                })
+            }));
+
+        var updated = await repository.UpdateGapFillAsync(999, created!.Id,
+            new CreateGapFillExerciseRequest(
+                "Daily",
+                new List<CreateGapFillItemRequest>
+                {
+                    new("We ___ there.", new List<CreateGapFillBlankRequest>
+                    {
+                        new(new List<string> { "go" })
+                    })
+                }));
+
+        Assert.Equal(ServiceErrorKind.Forbidden, updated.Error);
+    }
+
+    [Fact]
+    public async Task UpdateGapFillAsync_returns_not_found_for_foreign_and_wrong_type()
+    {
+        var (db, repository, _) = await CreateAsync();
+        await using var _db = db;
+
+        var created = await repository.CreateGapFillAsync(UserId, new CreateGapFillExerciseRequest(
+            "Routine",
+            new List<CreateGapFillItemRequest>
+            {
+                new("I ___ here.", new List<CreateGapFillBlankRequest>
+                {
+                    new(new List<string> { "live" })
+                })
+            }));
+        var vocabulary = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
+            "Animals",
+            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+        _db.Tutors.Add(new TutorEntity { Name = "Bob", Subject = "German", UserId = 999 });
+        await _db.SaveChangesAsync();
+
+        var request = new CreateGapFillExerciseRequest(
+            "Daily",
+            new List<CreateGapFillItemRequest>
+            {
+                new("We ___ there.", new List<CreateGapFillBlankRequest>
+                {
+                    new(new List<string> { "go" })
+                })
+            });
+
+        var foreign = await repository.UpdateGapFillAsync(999, created!.Id, request);
+        var wrongType = await repository.UpdateGapFillAsync(UserId, vocabulary.Value!.Id, request);
+
+        Assert.Equal(ServiceErrorKind.NotFound, foreign.Error);
+        Assert.Equal(ServiceErrorKind.NotFound, wrongType.Error);
+    }
+
+    [Fact]
+    public async Task UpdateGapFillAsync_returns_conflict_when_assignment_is_locked()
+    {
+        var (db, repository, tutor) = await CreateAsync();
+        await using var _db = db;
+
+        var created = await repository.CreateGapFillAsync(UserId, new CreateGapFillExerciseRequest(
+            "Routine",
+            new List<CreateGapFillItemRequest>
+            {
+                new("I ___ here.", new List<CreateGapFillBlankRequest>
+                {
+                    new(new List<string> { "live" })
+                })
+            }));
+        _db.Assignments.Add(new AssignmentEntity
+        {
+            ExerciseId = created!.Id,
+            TutorId = tutor.Id,
+            AssignedAt = DateTime.UtcNow,
+            IsLocked = true
+        });
+        await _db.SaveChangesAsync();
+
+        var updated = await repository.UpdateGapFillAsync(UserId, created.Id,
+            new CreateGapFillExerciseRequest(
+                "Daily",
+                new List<CreateGapFillItemRequest>
+                {
+                    new("We ___ there.", new List<CreateGapFillBlankRequest>
+                    {
+                        new(new List<string> { "go" })
+                    })
+                }));
+
+        Assert.Equal(ServiceErrorKind.Conflict, updated.Error);
+        Assert.Equal("I ___ here.", Assert.Single(await _db.GapFillItems.ToListAsync()).Text);
+    }
+
+    [Fact]
+    public async Task UpdateSentenceBuildAsync_replaces_items_and_words()
+    {
+        var (db, repository, _) = await CreateAsync();
+        await using var _db = db;
+
+        var created = await repository.CreateSentenceBuildAsync(UserId, new CreateSentenceBuildExerciseRequest(
+            "Wants",
+            new List<CreateSentenceBuildItemRequest>
+            {
+                new("Я хочу пить", new List<CreateSentenceBuildWordRequest>
+                {
+                    new("I", 1),
+                    new("want", 2),
+                    new("cold", null)
+                })
+            }));
+
+        var updated = await repository.UpdateSentenceBuildAsync(UserId, created!.Id,
+            new CreateSentenceBuildExerciseRequest(
+                "Walks",
+                new List<CreateSentenceBuildItemRequest>
+                {
+                    new("Я иду домой", new List<CreateSentenceBuildWordRequest>
+                    {
+                        new("I", 1),
+                        new("go", 2),
+                        new("home", 3),
+                        new("quickly", null)
+                    }),
+                    new("Она читает", new List<CreateSentenceBuildWordRequest>
+                    {
+                        new("She", 1),
+                        new("reads", 2),
+                        new("book", 3)
+                    })
+                }));
+
+        Assert.True(updated.IsSuccess);
+        Assert.Equal("Walks", updated.Value!.Title);
+        Assert.True(updated.Value.UpdatedAt > created.UpdatedAt);
+
+        var items = await _db.SentenceBuildItems.OrderBy(i => i.Order).ToListAsync();
+        Assert.Equal(new[] { "Я иду домой", "Она читает" }, items.Select(i => i.Translation));
+        Assert.Equal(new[] { 1, 2 }, items.Select(i => i.Order));
+
+        var words = await _db.SentenceBuildWords
+            .OrderBy(w => w.Item.Order).ThenBy(w => w.BankOrder).ToListAsync();
+        Assert.Equal(7, words.Count);
+        Assert.Equal(new[] { 1, 2, 3, 4, 1, 2, 3 }, words.Select(w => w.BankOrder));
+        Assert.Equal(new int?[] { 1, 2, 3, null, 1, 2, 3 }, words.Select(w => w.AnswerPosition));
+        Assert.DoesNotContain(words, w => w.Word == "cold");
+    }
+
+    [Fact]
+    public async Task UpdateSentenceBuildAsync_removes_items_absent_from_request()
+    {
+        var (db, repository, _) = await CreateAsync();
+        await using var _db = db;
+
+        var created = await repository.CreateSentenceBuildAsync(UserId, new CreateSentenceBuildExerciseRequest(
+            "Wants",
+            new List<CreateSentenceBuildItemRequest>
+            {
+                new("Я хочу пить", new List<CreateSentenceBuildWordRequest>
+                {
+                    new("I", 1), new("want", 2), new("cold", null)
+                }),
+                new("Я хочу есть", new List<CreateSentenceBuildWordRequest>
+                {
+                    new("I", 1), new("eat", 2), new("now", 3)
+                })
+            }));
+
+        var updated = await repository.UpdateSentenceBuildAsync(UserId, created!.Id,
+            new CreateSentenceBuildExerciseRequest(
+                "Wants",
+                new List<CreateSentenceBuildItemRequest>
+                {
+                    new("Я хочу пить", new List<CreateSentenceBuildWordRequest>
+                    {
+                        new("I", 1), new("want", 2), new("cold", null)
+                    })
+                }));
+
+        Assert.True(updated.IsSuccess);
+        Assert.Single(await _db.SentenceBuildItems.ToListAsync());
+        Assert.Equal(3, (await _db.SentenceBuildWords.ToListAsync()).Count);
+    }
+
+    [Fact]
+    public async Task UpdateSentenceBuildAsync_returns_forbidden_when_account_is_not_linked()
+    {
+        var (db, repository, _) = await CreateAsync();
+        await using var _db = db;
+
+        var created = await repository.CreateSentenceBuildAsync(UserId, new CreateSentenceBuildExerciseRequest(
+            "Wants",
+            new List<CreateSentenceBuildItemRequest>
+            {
+                new("Я хочу пить", new List<CreateSentenceBuildWordRequest> { new("I", 1) })
+            }));
+
+        var updated = await repository.UpdateSentenceBuildAsync(999, created!.Id,
+            new CreateSentenceBuildExerciseRequest(
+                "Walks",
+                new List<CreateSentenceBuildItemRequest>
+                {
+                    new("Я иду домой", new List<CreateSentenceBuildWordRequest> { new("I", 1) })
+                }));
+
+        Assert.Equal(ServiceErrorKind.Forbidden, updated.Error);
+    }
+
+    [Fact]
+    public async Task UpdateSentenceBuildAsync_returns_not_found_for_foreign_and_wrong_type()
+    {
+        var (db, repository, _) = await CreateAsync();
+        await using var _db = db;
+
+        var created = await repository.CreateSentenceBuildAsync(UserId, new CreateSentenceBuildExerciseRequest(
+            "Wants",
+            new List<CreateSentenceBuildItemRequest>
+            {
+                new("Я хочу пить", new List<CreateSentenceBuildWordRequest> { new("I", 1) })
+            }));
+        var vocabulary = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
+            "Animals",
+            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+        _db.Tutors.Add(new TutorEntity { Name = "Bob", Subject = "German", UserId = 999 });
+        await _db.SaveChangesAsync();
+
+        var request = new CreateSentenceBuildExerciseRequest(
+            "Walks",
+            new List<CreateSentenceBuildItemRequest>
+            {
+                new("Я иду домой", new List<CreateSentenceBuildWordRequest> { new("I", 1) })
+            });
+
+        var foreign = await repository.UpdateSentenceBuildAsync(999, created!.Id, request);
+        var wrongType = await repository.UpdateSentenceBuildAsync(UserId, vocabulary.Value!.Id, request);
+
+        Assert.Equal(ServiceErrorKind.NotFound, foreign.Error);
+        Assert.Equal(ServiceErrorKind.NotFound, wrongType.Error);
+    }
+
+    [Fact]
+    public async Task UpdateSentenceBuildAsync_returns_conflict_when_assignment_is_locked()
+    {
+        var (db, repository, tutor) = await CreateAsync();
+        await using var _db = db;
+
+        var created = await repository.CreateSentenceBuildAsync(UserId, new CreateSentenceBuildExerciseRequest(
+            "Wants",
+            new List<CreateSentenceBuildItemRequest>
+            {
+                new("Я хочу пить", new List<CreateSentenceBuildWordRequest> { new("I", 1) })
+            }));
+        _db.Assignments.Add(new AssignmentEntity
+        {
+            ExerciseId = created!.Id,
+            TutorId = tutor.Id,
+            AssignedAt = DateTime.UtcNow,
+            IsLocked = true
+        });
+        await _db.SaveChangesAsync();
+
+        var updated = await repository.UpdateSentenceBuildAsync(UserId, created.Id,
+            new CreateSentenceBuildExerciseRequest(
+                "Walks",
+                new List<CreateSentenceBuildItemRequest>
+                {
+                    new("Я иду домой", new List<CreateSentenceBuildWordRequest> { new("I", 1) })
+                }));
+
+        Assert.Equal(ServiceErrorKind.Conflict, updated.Error);
+        Assert.Equal("Я хочу пить", Assert.Single(await _db.SentenceBuildItems.ToListAsync()).Translation);
+    }
+
+    [Fact]
+    public async Task ArchiveAsync_sets_flag_and_rejects_second_call()
+    {
+        var (db, repository, _) = await CreateAsync();
+        await using var _db = db;
+
+        var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
+            "Animals",
+            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+
+        var archived = await repository.ArchiveAsync(UserId, created.Value!.Id);
+        var again = await repository.ArchiveAsync(UserId, created.Value.Id);
+        var entity = await _db.Exercises.SingleAsync(e => e.Id == created.Value.Id);
+
+        Assert.True(archived.IsSuccess);
+        Assert.Equal(ServiceErrorKind.Conflict, again.Error);
+        Assert.True(entity.IsArchived);
+        Assert.True(entity.UpdatedAt > created.Value.UpdatedAt);
+    }
+
+    [Fact]
+    public async Task UnarchiveAsync_clears_flag_and_rejects_active_exercise()
+    {
+        var (db, repository, _) = await CreateAsync();
+        await using var _db = db;
+
+        var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
+            "Animals",
+            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+        var id = created.Value!.Id;
+
+        var active = await repository.UnarchiveAsync(UserId, id);
+        var archived = await repository.ArchiveAsync(UserId, id);
+        var restored = await repository.UnarchiveAsync(UserId, id);
+        var again = await repository.UnarchiveAsync(UserId, id);
+        var entity = await _db.Exercises.SingleAsync(e => e.Id == id);
+
+        Assert.Equal(ServiceErrorKind.Conflict, active.Error);
+        Assert.True(archived.IsSuccess);
+        Assert.True(restored.IsSuccess);
+        Assert.Equal(ServiceErrorKind.Conflict, again.Error);
+        Assert.False(entity.IsArchived);
+    }
+
+    [Fact]
+    public async Task ArchiveAsync_returns_forbidden_and_not_found()
+    {
+        var (db, repository, _) = await CreateAsync();
+        await using var _db = db;
+
+        var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
+            "Animals",
+            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+        _db.Tutors.Add(new TutorEntity { Name = "Bob", Subject = "German", UserId = 999 });
+        await _db.SaveChangesAsync();
+
+        var unlinked = await repository.ArchiveAsync(12345, created.Value!.Id);
+        var foreign = await repository.ArchiveAsync(999, created.Value.Id);
+        var missing = await repository.ArchiveAsync(UserId, 12345);
+
+        Assert.Equal(ServiceErrorKind.Forbidden, unlinked.Error);
+        Assert.Equal(ServiceErrorKind.NotFound, foreign.Error);
+        Assert.Equal(ServiceErrorKind.NotFound, missing.Error);
+    }
+
+    [Fact]
+    public async Task ArchiveAsync_allows_exercise_with_locked_assignment()
+    {
+        var (db, repository, tutor) = await CreateAsync();
+        await using var _db = db;
+
+        var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
+            "Animals",
+            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+        _db.Assignments.Add(new AssignmentEntity
+        {
+            ExerciseId = created.Value!.Id,
+            TutorId = tutor.Id,
+            AssignedAt = DateTime.UtcNow,
+            IsLocked = true
+        });
+        await _db.SaveChangesAsync();
+
+        var archived = await repository.ArchiveAsync(UserId, created.Value.Id);
+        var entity = await _db.Exercises.SingleAsync(e => e.Id == created.Value.Id);
+
+        Assert.True(archived.IsSuccess);
+        Assert.True(entity.IsArchived);
     }
 }

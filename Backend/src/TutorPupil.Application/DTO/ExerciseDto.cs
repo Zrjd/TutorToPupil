@@ -9,6 +9,8 @@ namespace TutorPupil.Application.DTO
     /// <param name="CreatedAt">Время создания в UTC.</param>
     /// <param name="UpdatedAt">Время последнего изменения в UTC.</param>
     /// <param name="IsArchived">Признак архивного упражнения.</param>
+    /// <param name="SourceLanguage">Код языка оригинала; пусто, если направление не задано.</param>
+    /// <param name="TargetLanguage">Код языка перевода; пусто, если направление не задано.</param>
     public record ExerciseDto(
         int Id,
         int TutorId,
@@ -17,6 +19,8 @@ namespace TutorPupil.Application.DTO
         string Title,
         DateTime CreatedAt,
         DateTime UpdatedAt,
-        bool IsArchived
+        bool IsArchived,
+        string? SourceLanguage = null,
+        string? TargetLanguage = null
     );
 }

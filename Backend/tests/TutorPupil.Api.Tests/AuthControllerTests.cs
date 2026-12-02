@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 
@@ -36,6 +37,47 @@ public class AuthControllerTests : IClassFixture<ApiFactory>
 
         var payload = await loginResponse.Content.ReadFromJsonAsync<JsonElement>();
         Assert.False(string.IsNullOrWhiteSpace(payload.GetProperty("token").GetString()));
+    }
+
+    [Fact]
+    public async Task Token_from_login_is_accepted_by_protected_endpoint()
+    {
+        await _client.PostAsJsonAsync("/api/auth/register", new
+        {
+            email = "roundtrip@example.com",
+            password = "Secret1",
+            fullName = "Round Trip",
+            role = "Tutor"
+        });
+
+        var loginResponse = await _client.PostAsJsonAsync("/api/auth/login", new
+        {
+            email = "roundtrip@example.com",
+            password = "Secret1"
+        });
+        var payload = await loginResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var token = payload.GetProperty("token").GetString();
+
+        _client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", token);
+
+        var response = await _client.GetAsync("/api/tutors");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Register_with_unknown_role_returns_400()
+    {
+        var response = await _client.PostAsJsonAsync("/api/auth/register", new
+        {
+            email = "admin-wannabe@example.com",
+            password = "Secret1",
+            fullName = "Admin Wannabe",
+            role = "Admin"
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]

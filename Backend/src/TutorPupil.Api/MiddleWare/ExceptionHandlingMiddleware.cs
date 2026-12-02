@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using Microsoft.AspNetCore.Mvc;
 
 namespace TutorPupil.Api.Middleware;
 
@@ -31,12 +32,12 @@ public class ExceptionHandlingMiddleware
             context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
 
             // Формируем безопасный ответ для клиента (без стек-трейса!)
-            var response = new 
+            var response = new ProblemDetails
             {
-                StatusCode = context.Response.StatusCode,
-                Message = "Произошла внутренняя ошибка сервера. Пожалуйста, попробуйте позже.",
-                // В реальном продакшене можно добавить RequestId для связи с логами
-                RequestId = context.TraceIdentifier 
+                Status = StatusCodes.Status500InternalServerError,
+                Title = "Произошла внутренняя ошибка сервера.",
+                Detail = "Пожалуйста, попробуйте позже.",
+                Instance = context.Request.Path
             };
 
             var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };

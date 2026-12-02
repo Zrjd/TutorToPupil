@@ -70,9 +70,9 @@ api:
     ASPNETCORE_ENVIRONMENT: Production
     ASPNETCORE_URLS: "http://+:8080"
 
-  # JWT — выносим в Secret
+  # JWT — ключ задаётся через переменные окружения / Kubernetes Secrets (не коммитить в репозиторий)
   jwt:
-    key: "YourSuperSecretKeyThatShouldBeAtLeast32CharactersLong!"
+    # key: "YourSuperSecretKeyThatShouldBeAtLeast32CharactersLong!"
     issuer: TutorPupilApi
 
   resources: {}

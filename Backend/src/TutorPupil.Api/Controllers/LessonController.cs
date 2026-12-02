@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TutorPupil.Application.Requests;
 using TutorPupil.Application.Services;
@@ -5,6 +6,7 @@ using TutorPupil.Application.Services;
 namespace TutorPupil.Api.Controllers
 {
     [ApiController]
+    [Authorize(Roles = "Tutor")]
     [Route("api/[controller]")]
     public class LessonController : ControllerBase
     {

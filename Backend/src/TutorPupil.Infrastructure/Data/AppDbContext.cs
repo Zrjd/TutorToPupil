@@ -17,6 +17,7 @@ public class AppDbContext : IdentityDbContext<UserEntity, IdentityRole<int>, int
     public DbSet<MediaFileEntity> MediaFiles => Set<MediaFileEntity>();
 
     public DbSet<ExerciseEntity> Exercises => Set<ExerciseEntity>();
+    public DbSet<DictionaryEntryEntity> DictionaryEntries => Set<DictionaryEntryEntity>();
     public DbSet<VocabularyItemEntity> VocabularyItems => Set<VocabularyItemEntity>();
     public DbSet<GapFillItemEntity> GapFillItems => Set<GapFillItemEntity>();
     public DbSet<GapFillBlankEntity> GapFillBlanks => Set<GapFillBlankEntity>();
@@ -41,6 +42,7 @@ public class AppDbContext : IdentityDbContext<UserEntity, IdentityRole<int>, int
         ConfigureGroups(modelBuilder);
         ConfigureMedia(modelBuilder);
         ConfigureExercises(modelBuilder);
+        ConfigureDictionary(modelBuilder);
         ConfigureAssignmentsAndSubmissions(modelBuilder);
         ConfigureChats(modelBuilder);
     }
@@ -130,6 +132,8 @@ public class AppDbContext : IdentityDbContext<UserEntity, IdentityRole<int>, int
         {
             e.Property(x => x.Type).HasMaxLength(50).IsRequired();
             e.Property(x => x.Title).HasMaxLength(200).IsRequired();
+            e.Property(x => x.SourceLanguage).HasMaxLength(10);
+            e.Property(x => x.TargetLanguage).HasMaxLength(10);
             e.HasIndex(x => new { x.TutorId, x.Type, x.IsArchived });
 
             e.HasOne(x => x.Tutor)
@@ -205,6 +209,33 @@ public class AppDbContext : IdentityDbContext<UserEntity, IdentityRole<int>, int
                 .WithMany(x => x.Words)
                 .HasForeignKey(x => x.ItemId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+    }
+
+    private static void ConfigureDictionary(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<DictionaryEntryEntity>(e =>
+        {
+            e.Property(x => x.SourceLanguage).HasMaxLength(10).IsRequired();
+            e.Property(x => x.TargetLanguage).HasMaxLength(10).IsRequired();
+            e.Property(x => x.Word).HasMaxLength(200).IsRequired();
+            e.Property(x => x.Translation).HasMaxLength(200).IsRequired();
+            e.Property(x => x.ExternalImageUrl).HasMaxLength(500);
+            e.HasIndex(x => new { x.TutorId, x.SourceLanguage, x.TargetLanguage, x.IsArchived });
+
+            e.ToTable(t => t.HasCheckConstraint(
+                "CK_DictionaryEntries_ImageSource",
+                "\"ImageMediaFileId\" IS NULL OR \"ExternalImageUrl\" IS NULL"));
+
+            e.HasOne(x => x.Tutor)
+                .WithMany()
+                .HasForeignKey(x => x.TutorId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasOne(x => x.ImageMediaFile)
+                .WithMany()
+                .HasForeignKey(x => x.ImageMediaFileId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
     }
 

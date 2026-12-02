@@ -10,6 +10,7 @@ public class SchemaModelTests
     [InlineData(typeof(GroupMemberEntity))]
     [InlineData(typeof(MediaFileEntity))]
     [InlineData(typeof(ExerciseEntity))]
+    [InlineData(typeof(DictionaryEntryEntity))]
     [InlineData(typeof(VocabularyItemEntity))]
     [InlineData(typeof(GapFillItemEntity))]
     [InlineData(typeof(GapFillBlankEntity))]

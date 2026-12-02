@@ -252,6 +252,65 @@ namespace TutorPupil.Infrastructure.Migrations
                     b.ToTable("ConversationParticipants");
                 });
 
+            modelBuilder.Entity("TutorPupil.Infrastructure.Entities.DictionaryEntryEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ExternalImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int?>("ImageMediaFileId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("SourceLanguage")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<string>("TargetLanguage")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<string>("Translation")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int?>("TutorId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Word")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ImageMediaFileId");
+
+                    b.HasIndex("TutorId", "SourceLanguage", "TargetLanguage", "IsArchived");
+
+                    b.ToTable("DictionaryEntries", t =>
+                        {
+                            t.HasCheckConstraint("CK_DictionaryEntries_ImageSource", "\"ImageMediaFileId\" IS NULL OR \"ExternalImageUrl\" IS NULL");
+                        });
+                });
+
             modelBuilder.Entity("TutorPupil.Infrastructure.Entities.ExerciseEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -268,6 +327,14 @@ namespace TutorPupil.Infrastructure.Migrations
 
                     b.Property<int>("SchemaVersion")
                         .HasColumnType("integer");
+
+                    b.Property<string>("SourceLanguage")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<string>("TargetLanguage")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -1008,6 +1075,23 @@ namespace TutorPupil.Infrastructure.Migrations
                     b.Navigation("Conversation");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("TutorPupil.Infrastructure.Entities.DictionaryEntryEntity", b =>
+                {
+                    b.HasOne("TutorPupil.Infrastructure.Entities.MediaFileEntity", "ImageMediaFile")
+                        .WithMany()
+                        .HasForeignKey("ImageMediaFileId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("TutorPupil.Infrastructure.Entities.TutorEntity", "Tutor")
+                        .WithMany()
+                        .HasForeignKey("TutorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ImageMediaFile");
+
+                    b.Navigation("Tutor");
                 });
 
             modelBuilder.Entity("TutorPupil.Infrastructure.Entities.ExerciseEntity", b =>

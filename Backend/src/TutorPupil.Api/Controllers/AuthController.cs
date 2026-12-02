@@ -1,9 +1,12 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using TutorPupil.Api.Configuration;
 using TutorPupil.Infrastructure.Entities;
 
 namespace TutorPupil.Api.Controllers;
@@ -12,29 +15,47 @@ namespace TutorPupil.Api.Controllers;
 [Route("api/[controller]")]
 public class AuthController : ControllerBase
 {
+    /// <summary>Roles a user may pick during self-registration.</summary>
+    private static readonly HashSet<string> AllowedRoles =
+        new(StringComparer.OrdinalIgnoreCase) { "Tutor", "Pupil" };
+
     private readonly UserManager<UserEntity> _userManager;
     private readonly SignInManager<UserEntity> _signInManager;
-    private readonly IConfiguration _configuration;
+    private readonly JwtOptions _jwt;
 
     public AuthController(
         UserManager<UserEntity> userManager,
         SignInManager<UserEntity> signInManager,
-        IConfiguration configuration)
+        IOptions<JwtOptions> jwtOptions)
     {
         _userManager = userManager;
         _signInManager = signInManager;
-        _configuration = configuration;
+        _jwt = jwtOptions.Value;
     }
 
+    [AllowAnonymous]
     [HttpPost("register")]
     public async Task<IActionResult> Register([FromBody] RegisterRequest request)
     {
+        if (!AllowedRoles.Contains(request.Role))
+        {
+            return BadRequest(new ProblemDetails
+            {
+                Title = "Недопустимая роль",
+                Detail = "Допустимые роли: Tutor, Pupil.",
+                Status = 400
+            });
+        }
+
+        var role = request.Role.Trim();
+        role = char.ToUpperInvariant(role[0]) + role[1..].ToLowerInvariant();
+
         var user = new UserEntity
         {
             UserName = request.Email,
             Email = request.Email,
             FullName = request.FullName,
-            Role = request.Role
+            Role = role
         };
 
         var result = await _userManager.CreateAsync(user, request.Password);
@@ -47,6 +68,7 @@ public class AuthController : ControllerBase
         return Ok(new { Message = "Пользователь успешно зарегистрирован" });
     }
 
+    [AllowAnonymous]
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
@@ -77,14 +99,14 @@ public class AuthController : ControllerBase
             new Claim("uid", user.Id.ToString())
         };
 
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwt.Key));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
         var token = new JwtSecurityToken(
-            issuer: _configuration["Jwt:Issuer"],
-            audience: _configuration["Jwt:Issuer"],
+            issuer: _jwt.Issuer,
+            audience: _jwt.Issuer,
             claims: claims,
-            expires: DateTime.Now.AddHours(24),
+            expires: DateTime.UtcNow.AddHours(24),
             signingCredentials: creds);
 
         return new JwtSecurityTokenHandler().WriteToken(token);

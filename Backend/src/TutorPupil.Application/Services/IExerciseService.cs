@@ -11,8 +11,11 @@ namespace TutorPupil.Application.Services
         /// <summary>Упражнение с содержимым своего типа; null, если не найдено у этого преподавателя.</summary>
         Task<ExerciseDetailDto?> GetDetailAsync(int userId, int exerciseId);
 
-        /// <summary>Создаёт словарное упражнение; null, если учётная запись не привязана к преподавателю.</summary>
-        Task<ExerciseDto?> CreateVocabularyAsync(int userId, CreateVocabularyExerciseRequest request);
+        /// <summary>
+        /// Создаёт словарное упражнение. Пары берутся из запроса или из доступных словарных записей.
+        /// 403 — нет привязки к преподавателю, 404 — словарная запись не найдена или недоступна.
+        /// </summary>
+        Task<ServiceResult<ExerciseDto>> CreateVocabularyAsync(int userId, CreateVocabularyExerciseRequest request);
 
         /// <summary>Создаёт упражнение с пропусками; null, если учётная запись не привязана к преподавателю.</summary>
         Task<ExerciseDto?> CreateGapFillAsync(int userId, CreateGapFillExerciseRequest request);
@@ -33,10 +36,16 @@ namespace TutorPupil.Application.Services
         /// <summary>Заменяет содержимое упражнения на сборку; статусы как у <see cref="UpdateVocabularyAsync"/>.</summary>
         Task<ServiceResult<ExerciseDto>> UpdateSentenceBuildAsync(int userId, int exerciseId, CreateSentenceBuildExerciseRequest request);
 
-        /// <summary>Переносит упражнение в архив; 409 — уже в архиве.</summary>
+        /// <summary>
+        /// Переносит упражнение в архив. 403 — нет привязки к преподавателю,
+        /// 404 — упражнения нет или оно чужое, 409 — уже в архиве.
+        /// </summary>
         Task<ServiceResult> ArchiveAsync(int userId, int exerciseId);
 
-        /// <summary>Возвращает упражнение из архива; 409 — не в архиве.</summary>
+        /// <summary>
+        /// Возвращает упражнение из архива. 403 — нет привязки к преподавателю,
+        /// 404 — упражнения нет или оно чужое, 409 — не в архиве.
+        /// </summary>
         Task<ServiceResult> UnarchiveAsync(int userId, int exerciseId);
     }
 }

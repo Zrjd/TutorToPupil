@@ -26,8 +26,9 @@ public class ExceptionHandlingMiddlewareTests
         context.Response.Body.Seek(0, SeekOrigin.Begin);
         var body = await new StreamReader(context.Response.Body, Encoding.UTF8).ReadToEndAsync();
         using var json = JsonDocument.Parse(body);
-        var message = json.RootElement.GetProperty("message").GetString();
-        Assert.Contains("внутренняя ошибка", message);
+        var title = json.RootElement.GetProperty("title").GetString();
+        Assert.Contains("внутренняя ошибка", title);
+        Assert.Equal(500, json.RootElement.GetProperty("status").GetInt32());
         Assert.DoesNotContain("boom", body);
     }
 }

@@ -13,6 +13,14 @@ public class CreateVocabularyExerciseRequestValidator : AbstractValidator<Create
             .NotEmpty().WithMessage("Название упражнения обязательно.")
             .MaximumLength(200).WithMessage("Название не может быть длиннее 200 символов.");
 
+        RuleFor(x => x.SourceLanguage)
+            .Matches(LanguageCodeRules.Pattern).WithMessage(LanguageCodeRules.Message)
+            .When(x => !string.IsNullOrWhiteSpace(x.SourceLanguage));
+
+        RuleFor(x => x.TargetLanguage)
+            .Matches(LanguageCodeRules.Pattern).WithMessage(LanguageCodeRules.Message)
+            .When(x => !string.IsNullOrWhiteSpace(x.TargetLanguage));
+
         RuleFor(x => x.Items)
             .NotEmpty().WithMessage("Добавьте хотя бы одну пару «слово — перевод».")
             .Must(items => items.Count <= MaxItems)
@@ -22,11 +30,17 @@ public class CreateVocabularyExerciseRequestValidator : AbstractValidator<Create
         {
             item.RuleFor(i => i.Word)
                 .NotEmpty().WithMessage("Слово обязательно.")
-                .MaximumLength(200).WithMessage("Слово не может быть длиннее 200 символов.");
+                .MaximumLength(200).WithMessage("Слово не может быть длиннее 200 символов.")
+                .When(i => i.DictionaryEntryId is null);
 
             item.RuleFor(i => i.Translation)
                 .NotEmpty().WithMessage("Перевод обязателен.")
-                .MaximumLength(200).WithMessage("Перевод не может быть длиннее 200 символов.");
+                .MaximumLength(200).WithMessage("Перевод не может быть длиннее 200 символов.")
+                .When(i => i.DictionaryEntryId is null);
+
+            item.RuleFor(i => i.DictionaryEntryId)
+                .GreaterThan(0).WithMessage("Идентификатор словарной записи должен быть положительным.")
+                .When(i => i.DictionaryEntryId.HasValue);
 
             item.RuleFor(i => i.ImageMediaFileId)
                 .GreaterThan(0).WithMessage("Идентификатор картинки должен быть положительным.")
@@ -41,8 +55,20 @@ public class CreateVocabularyExerciseRequestValidator : AbstractValidator<Create
                 .Must(i => !(i.ImageMediaFileId.HasValue && !string.IsNullOrWhiteSpace(i.ExternalImageUrl)))
                 .WithName("ImageSource")
                 .WithMessage("Укажите только один источник картинки: загруженный файл или внешнюю ссылку.");
+
+            item.RuleFor(i => i)
+                .Must(HaveNoManualFieldsWhenDictionaryLinked)
+                .WithName("DictionaryEntryId")
+                .WithMessage("Ссылка на словарную запись не сочетается с ручными полями слова, перевода и картинки.");
         });
     }
+
+    private static bool HaveNoManualFieldsWhenDictionaryLinked(CreateVocabularyItemRequest item) =>
+        item.DictionaryEntryId is null
+        || (string.IsNullOrWhiteSpace(item.Word)
+            && string.IsNullOrWhiteSpace(item.Translation)
+            && item.ImageMediaFileId is null
+            && string.IsNullOrWhiteSpace(item.ExternalImageUrl));
 
     private static bool BeAbsoluteHttpUrl(string? url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var uri)
