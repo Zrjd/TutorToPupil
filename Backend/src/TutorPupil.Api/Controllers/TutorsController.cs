@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TutorPupil.Application.Requests;
 using TutorPupil.Application.Services;
 
 namespace TutorPupil.Api.Controllers;
@@ -55,6 +56,3 @@ public class TutorsController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = createdTutor.Id }, createdTutor);
     }
 }
-
-// DTO специально для запроса (можно вынести в Application/DTOs)
-public record CreateTutorRequest(string Name, string Subject, decimal HourlyRate);

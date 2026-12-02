@@ -4,8 +4,12 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- Generates the XML doc file that IntelliSense reads for /// comments. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Public members outside DTO and Requests are not documented yet. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
-<ItemGroup>
-  <PackageReference Include="Microsoft.AspNetCore.Mvc" Version="2.3.14" />
-</ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" Version="11.11.0" />
+  </ItemGroup>
 </Project>

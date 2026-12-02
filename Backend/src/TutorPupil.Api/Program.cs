@@ -3,9 +3,9 @@ using FluentValidation.AspNetCore;
 using Microsoft.EntityFrameworkCore;
 using Swashbuckle.AspNetCore.Swagger;
 using TutorPupil.Application.Services;
+using TutorPupil.Application.Validators;
 using TutorPupil.Infrastructure.Data;
 using TutorPupil.Api.Middleware;
-using TutorPupil.Api.Validators;
 using TutorPupil.Infrastructure.Entities;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -65,6 +65,22 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<ITutorService, TutorRepository>();
 builder.Services.AddScoped<IPupilService, PupilRepository>();
 builder.Services.AddScoped<ILessonService, LessonRepository>();
+builder.Services.AddScoped<IExerciseService, ExerciseRepository>();
+builder.Services.AddScoped<IPupilExerciseService, PupilExerciseRepository>();
+builder.Services.AddScoped<IAssignmentService, AssignmentRepository>();
+builder.Services.AddScoped<IConversationService, ConversationRepository>();
+builder.Services.AddScoped<IGapFillAnswerService, GapFillAnswerRepository>();
+builder.Services.AddScoped<IGapFillBlankService, GapFillBlankRepository>();
+builder.Services.AddScoped<IGapFillItemService, GapFillItemRepository>();
+builder.Services.AddScoped<IGroupService, GroupRepository>();
+builder.Services.AddScoped<IMediaFileService, MediaFileRepository>();
+builder.Services.AddScoped<ISentenceBuildAnswerService, SentenceBuildAnswerRepository>();
+builder.Services.AddScoped<ISentenceBuildItemService, SentenceBuildItemRepository>();
+builder.Services.AddScoped<ISentenceBuildWordService, SentenceBuildWordRepository>();
+builder.Services.AddScoped<ISubmissionService, SubmissionRepository>();
+builder.Services.AddScoped<IUserService, UserRepository>();
+builder.Services.AddScoped<IVocabularyAnswerService, VocabularyAnswerRepository>();
+builder.Services.AddScoped<IVocabularyItemService, VocabularyItemRepository>();
 
 // Swagger
 builder.Services.AddEndpointsApiExplorer();
@@ -122,3 +138,5 @@ app.UseCors();
 app.MapControllers();
 
 app.Run();
+
+public partial class Program { }

@@ -2,6 +2,7 @@
 using TutorPupil.Application.DTO;
 using TutorPupil.Application.Services;
 using Microsoft.EntityFrameworkCore;
+using TutorPupil.Infrastructure.Entities;
 namespace TutorPupil.Infrastructure.Data
 {
     // src/TutorPupil.Infrastructure/Data/LessonRepository.cs
@@ -9,9 +10,7 @@ namespace TutorPupil.Infrastructure.Data
     {
         private readonly AppDbContext _db;
 
-        public LessonRepository()
-        {
-        }
+      
 
         public LessonRepository(AppDbContext db) => _db = db;
 

@@ -1,0 +1,14 @@
+name: Local Config
+version: 1.0.0
+schema: v1
+
+models:
+  - name: Inkling-2-mini
+    provider: openai
+    model: inkling-2-mini-ud-q4_k_xl
+    apiBase: http://127.0.0.1:8080/v1
+    apiKey: dummy-key # Локальный сервис обычно не проверяет ключ, но поле обязательно для заполнения
+    roles:
+      - chat
+      - edit
+      - apply

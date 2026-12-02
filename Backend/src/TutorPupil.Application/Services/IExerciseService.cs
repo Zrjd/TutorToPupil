@@ -1,0 +1,42 @@
+using TutorPupil.Application.DTO;
+using TutorPupil.Application.Requests;
+
+namespace TutorPupil.Application.Services
+{
+    public interface IExerciseService
+    {
+        /// <summary>Упражнения преподавателя, привязанного к учётной записи.</summary>
+        Task<List<ExerciseDto>> GetByUserIdAsync(int userId, string? type, bool includeArchived);
+
+        /// <summary>Упражнение с содержимым своего типа; null, если не найдено у этого преподавателя.</summary>
+        Task<ExerciseDetailDto?> GetDetailAsync(int userId, int exerciseId);
+
+        /// <summary>Создаёт словарное упражнение; null, если учётная запись не привязана к преподавателю.</summary>
+        Task<ExerciseDto?> CreateVocabularyAsync(int userId, CreateVocabularyExerciseRequest request);
+
+        /// <summary>Создаёт упражнение с пропусками; null, если учётная запись не привязана к преподавателю.</summary>
+        Task<ExerciseDto?> CreateGapFillAsync(int userId, CreateGapFillExerciseRequest request);
+
+        /// <summary>Создаёт упражнение на сборку предложения; null, если учётная запись не привязана к преподавателю.</summary>
+        Task<ExerciseDto?> CreateSentenceBuildAsync(int userId, CreateSentenceBuildExerciseRequest request);
+
+        /// <summary>
+        /// Заменяет содержимое словарного упражнения.
+        /// 404 — упражнения нет или оно чужое, 403 — нет привязки к преподавателю,
+        /// 409 — правка запрещена после первой начатой попытки.
+        /// </summary>
+        Task<ServiceResult<ExerciseDto>> UpdateVocabularyAsync(int userId, int exerciseId, CreateVocabularyExerciseRequest request);
+
+        /// <summary>Заменяет содержимое упражнения с пропусками; статусы как у <see cref="UpdateVocabularyAsync"/>.</summary>
+        Task<ServiceResult<ExerciseDto>> UpdateGapFillAsync(int userId, int exerciseId, CreateGapFillExerciseRequest request);
+
+        /// <summary>Заменяет содержимое упражнения на сборку; статусы как у <see cref="UpdateVocabularyAsync"/>.</summary>
+        Task<ServiceResult<ExerciseDto>> UpdateSentenceBuildAsync(int userId, int exerciseId, CreateSentenceBuildExerciseRequest request);
+
+        /// <summary>Переносит упражнение в архив; 409 — уже в архиве.</summary>
+        Task<ServiceResult> ArchiveAsync(int userId, int exerciseId);
+
+        /// <summary>Возвращает упражнение из архива; 409 — не в архиве.</summary>
+        Task<ServiceResult> UnarchiveAsync(int userId, int exerciseId);
+    }
+}

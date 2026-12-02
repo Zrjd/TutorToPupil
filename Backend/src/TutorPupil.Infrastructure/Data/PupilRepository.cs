@@ -2,6 +2,7 @@
 using TutorPupil.Application.DTO;
 using TutorPupil.Application.Services;
 using Microsoft.EntityFrameworkCore;
+using TutorPupil.Infrastructure.Entities;
 namespace TutorPupil.Infrastructure.Data
 {
 
