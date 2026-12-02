@@ -2,62 +2,108 @@
 @inject IExerciseService ExerciseService
 @inject NavigationManager Nav
 
-<PageTitle>Создание упражнения</PageTitle>
+<PageTitle>@PageTitleText</PageTitle>
 
-<EditForm Model="request" OnValidSubmit="HandleSubmit">
-    <div class="card">
-        <div class="card-body">
-            <h5 class="card-title">@PageTitleText</h5>
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title">@PageTitleText</h5>
 
-            <div class="mb-3">
-                <label class="form-label">Название упражнения</label>
-                <InputText class="form-control" @bind-Value="request.Title" />
-            </div>
+        <div class="mb-3">
+            <label class="form-label">Название упражнения</label>
+            <input class="form-control" @bind="_title" placeholder="Название" />
+        </div>
 
-            <div class="mb-3">
-                <label class="form-label">Тип упражнения</label>
-                <InputSelect class="form-select" @bind-Value="ExerciseType">
-                    @foreach (var type in new[] { "Vocabulary", "GapFill", "SentenceBuild" })
-                    {
-                        <option value="@type">@type</option>
-                    }
-                </InputSelect>
-            </div>
+        <div class="mb-3">
+            <label class="form-label">Тип упражнения</label>
+            <select class="form-select" @bind="ExerciseType" @bind:after="EnsureDefaults" disabled="@IsEditMode">
+                <option value="Vocabulary">Vocabulary</option>
+                <option value="GapFill">GapFill</option>
+                <option value="SentenceBuild">SentenceBuild</option>
+            </select>
+        </div>
 
-            @if (ExerciseType == "Vocabulary")
-            {
-                <div class="mb-3">
+        @if (ExerciseType == "Vocabulary")
+        {
+            <div class="row g-2 mb-2">
+                <div class="col">
                     <label class="form-label">Язык оригинала (ISO 639-1)</label>
-                    <InputText class="form-control" @bind-Value="request.SourceLanguage" />
+                    <input class="form-control" @bind="_sourceLanguage" />
                 </div>
-                <div class="mb-3">
+                <div class="col">
                     <label class="form-label">Язык перевода (ISO 639-1)</label>
-                    <InputText class="form-control" @bind-Value="request.TargetLanguage" />
+                    <input class="form-control" @bind="_targetLanguage" />
                 </div>
-                <div class="mb-3">
-                    <label class="form-label">Элементы (слово — перевод)</label>
-                    @foreach (var item in request.Items)
+            </div>
+
+            <label class="form-label">Элементы (слово — перевод)</label>
+            @foreach (var item in _vocabItems)
+            {
+                <div class="row g-2 mb-2">
+                    <div class="col"><input class="form-control" @bind="item.Word" placeholder="Слово" /></div>
+                    <div class="col"><input class="form-control" @bind="item.Translation" placeholder="Перевод" /></div>
+                    <div class="col-auto">
+                        <button type="button" class="btn btn-outline-danger" @onclick="() => _vocabItems.Remove(item)">×</button>
+                    </div>
+                </div>
+            }
+            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => _vocabItems.Add(new())">+ Добавить элемент</button>
+        }
+        else if (ExerciseType == "GapFill")
+        {
+            <label class="form-label">Предложения с пропусками (___ в тексте)</label>
+            @foreach (var item in _gapItems)
+            {
+                <div class="border rounded p-2 mb-2">
+                    <div class="d-flex gap-2 mb-2">
+                        <input class="form-control" @bind="item.Text" placeholder="Текст с ___" />
+                        <button type="button" class="btn btn-outline-danger" @onclick="() => _gapItems.Remove(item)">×</button>
+                    </div>
+                    @foreach (var blank in item.Blanks)
                     {
-                        <div class="row g-2 mb-2">
-                            <div class="col">
-                                <InputText class="form-control" @bind-Value="item.Word" placeholder="Слово" />
-                            </div>
-                            <div class="col">
-                                <InputText class="form-control" @bind-Value="item.Translation" placeholder="Перевод" />
+                        <div class="d-flex gap-2 mb-1">
+                            <input class="form-control form-control-sm" @bind="blank.AnswersRaw" placeholder="Допустимые ответы через запятую" />
+                            <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => item.Blanks.Remove(blank)">×</button>
+                        </div>
+                    }
+                    <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => item.Blanks.Add(new())">+ Пропуск</button>
+                </div>
+            }
+            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="AddGapItem">+ Предложение</button>
+        }
+        else if (ExerciseType == "SentenceBuild")
+        {
+            <label class="form-label">Предложения для сборки</label>
+            @foreach (var item in _sbItems)
+            {
+                <div class="border rounded p-2 mb-2">
+                    <div class="d-flex gap-2 mb-2">
+                        <input class="form-control" @bind="item.Translation" placeholder="Перевод-подсказка" />
+                        <button type="button" class="btn btn-outline-danger" @onclick="() => _sbItems.Remove(item)">×</button>
+                    </div>
+                    @foreach (var word in item.Words)
+                    {
+                        <div class="row g-1 mb-1">
+                            <div class="col"><input class="form-control form-control-sm" @bind="word.Word" placeholder="Слово" /></div>
+                            <div class="col-3"><InputNumber class="form-control form-control-sm" @bind-Value="word.AnswerPosition" /></div>
+                            <div class="col-auto">
+                                <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => item.Words.Remove(word)">×</button>
                             </div>
                         </div>
                     }
-                    <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="AddVocabularyItem">+ Добавить элемент</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary mt-1" @onclick="() => item.Words.Add(new())">+ Слово</button>
                 </div>
             }
+            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="AddSentenceItem">+ Предложение</button>
+        }
 
-            <div class="mt-3">
-                <button type="submit" class="btn btn-primary" disabled="@IsBusy">@(IsEditMode ? "Сохранить изменения" : "Создать упражнение")</button>
-                <NavLink class="btn btn-outline-secondary ms-2" href="/exercises">Отмена</NavLink>
-            </div>
+        <div class="mt-3">
+            <button type="button" class="btn btn-primary" disabled="@IsBusy" @onclick="HandleSubmit">
+                @(IsEditMode ? "Сохранить изменения" : "Создать упражнение")
+            </button>
+            <NavLink class="btn btn-outline-secondary ms-2" href="/exercises">Отмена</NavLink>
         </div>
     </div>
-</EditForm>
+</div>
 
 @if (!string.IsNullOrEmpty(ErrorMessage))
 {
@@ -66,25 +112,116 @@
 
 @code {
     private int ExerciseId => int.TryParse(Nav.GetUriQuery("id"), out var id) ? id : 0;
-    private string ExerciseType = "Vocabulary";
     private bool IsEditMode => ExerciseId > 0;
     private string PageTitleText => IsEditMode ? "Редактирование упражнения" : "Создание упражнения";
 
-    private CreateVocabularyExerciseRequest request = new() { Items = new() };
+    private string ExerciseType = "Vocabulary";
+    private string _title = string.Empty;
+    private string? _sourceLanguage;
+    private string? _targetLanguage;
+
+    private readonly List<CreateVocabularyItemRequest> _vocabItems = new();
+    private readonly List<GapFillItemForm> _gapItems = new();
+    private readonly List<SbItemForm> _sbItems = new();
+
     private bool IsBusy;
     private string? ErrorMessage;
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
         var type = Nav.GetUriQuery("type");
         if (!string.IsNullOrEmpty(type))
             ExerciseType = type;
+
+        if (IsEditMode)
+            await LoadExisting();
+
+        EnsureDefaults();
     }
 
-    private void AddVocabularyItem()
+    private async Task LoadExisting()
     {
-        request.Items.Add(new CreateVocabularyItemRequest { Word = "", Translation = "" });
+        var result = await ExerciseService.GetByIdAsync(ExerciseId);
+        if (!result.IsSuccess)
+        {
+            ErrorMessage = result.Detail ?? "Не удалось загрузить упражнение";
+            return;
+        }
+
+        var detail = result.Value;
+        if (detail is null)
+        {
+            ErrorMessage = "Упражнение не найдено";
+            return;
+        }
+
+        ExerciseType = detail.Exercise.Type;
+        _title = detail.Exercise.Title;
+        _sourceLanguage = detail.Exercise.SourceLanguage;
+        _targetLanguage = detail.Exercise.TargetLanguage;
+
+        if (ExerciseType == "Vocabulary")
+        {
+            foreach (var item in detail.VocabularyItems ?? Enumerable.Empty<VocabularyItemDto>())
+                _vocabItems.Add(new() { Word = item.Word, Translation = item.Translation });
+        }
+        else if (ExerciseType == "GapFill")
+        {
+            foreach (var item in detail.GapFillItems ?? Enumerable.Empty<GapFillItemDto>())
+            {
+                var form = new GapFillItemForm { Text = item.Text };
+                var blanks = (detail.GapFillBlanks ?? Enumerable.Empty<GapFillBlankDto>())
+                    .Where(b => b.ItemId == item.Id)
+                    .OrderBy(b => b.Position);
+                foreach (var blank in blanks)
+                    form.Blanks.Add(new BlankForm { AnswersRaw = ParseAnswers(blank.AcceptedAnswers) });
+                _gapItems.Add(form);
+            }
+        }
+        else if (ExerciseType == "SentenceBuild")
+        {
+            foreach (var item in detail.SentenceBuildItems ?? Enumerable.Empty<SentenceBuildItemDto>())
+            {
+                var form = new SbItemForm { Translation = item.Translation };
+                foreach (var w in (detail.SentenceBuildWords ?? Enumerable.Empty<SentenceBuildWordDto>())
+                                 .Where(w => w.ItemId == item.Id)
+                                 .OrderBy(w => w.BankOrder))
+                {
+                    form.Words.Add(new SbWordForm { Word = w.Word, AnswerPosition = w.AnswerPosition });
+                }
+                _sbItems.Add(form);
+            }
+        }
     }
+
+    private static string ParseAnswers(string json)
+    {
+        try
+        {
+            var list = System.Text.Json.JsonSerializer.Deserialize<List<string>>(json);
+            return list is null ? string.Empty : string.Join(", ", list);
+        }
+        catch
+        {
+            return json;
+        }
+    }
+
+    private void EnsureDefaults()
+    {
+        if (ExerciseType == "Vocabulary" && _vocabItems.Count == 0)
+            _vocabItems.Add(new());
+        if (ExerciseType == "GapFill" && _gapItems.Count == 0)
+            AddGapItem();
+        if (ExerciseType == "SentenceBuild" && _sbItems.Count == 0)
+            AddSentenceItem();
+    }
+
+    private void AddGapItem() =>
+        _gapItems.Add(new GapFillItemForm { Blanks = { new BlankForm() } });
+
+    private void AddSentenceItem() =>
+        _sbItems.Add(new SbItemForm { Words = { new(), new() } });
 
     private async Task HandleSubmit()
     {
@@ -92,20 +229,53 @@
         ErrorMessage = null;
         try
         {
-            var result = ExerciseType switch
-            {
-                "Vocabulary" => await ExerciseService.CreateVocabularyAsync(request),
-                _ => throw new InvalidOperationException("Unknown type")
-            };
+            ServiceResult<ExerciseDto> result;
 
-            if (result.IsSuccess)
+            if (ExerciseType == "Vocabulary")
             {
-                Nav.NavigateTo("/exercises");
+                var request = new CreateVocabularyExerciseRequest
+                {
+                    Title = _title,
+                    Items = _vocabItems.Where(i => !string.IsNullOrWhiteSpace(i.Word)).ToList(),
+                    SourceLanguage = _sourceLanguage,
+                    TargetLanguage = _targetLanguage
+                };
+                result = IsEditMode
+                    ? await ExerciseService.UpdateVocabularyAsync(ExerciseId, request)
+                    : await ExerciseService.CreateVocabularyAsync(request);
+            }
+            else if (ExerciseType == "GapFill")
+            {
+                var request = new CreateGapFillExerciseRequest(
+                    _title,
+                    _gapItems.Select(i => new CreateGapFillItemRequest(
+                        i.Text,
+                        i.Blanks.Select(b => new CreateGapFillBlankRequest(
+                            b.AnswersRaw.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                                        .Select(a => a.Trim())
+                                        .Where(a => a.Length > 0)
+                                        .ToList())).ToList())).ToList());
+                result = IsEditMode
+                    ? await ExerciseService.UpdateGapFillAsync(ExerciseId, request)
+                    : await ExerciseService.CreateGapFillAsync(request);
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Ошибка сохранения";
+                var request = new CreateSentenceBuildExerciseRequest(
+                    _title,
+                    _sbItems.Select(i => new CreateSentenceBuildItemRequest(
+                        i.Translation,
+                        i.Words.Where(w => !string.IsNullOrWhiteSpace(w.Word))
+                               .Select(w => new CreateSentenceBuildWordRequest(w.Word, w.AnswerPosition)).ToList())).ToList());
+                result = IsEditMode
+                    ? await ExerciseService.UpdateSentenceBuildAsync(ExerciseId, request)
+                    : await ExerciseService.CreateSentenceBuildAsync(request);
             }
+
+            if (result.IsSuccess)
+                Nav.NavigateTo("/exercises");
+            else
+                ErrorMessage = result.Detail ?? "Ошибка сохранения";
         }
         catch (Exception ex)
         {
@@ -115,5 +285,28 @@
         {
             IsBusy = false;
         }
+    }
+
+    private class GapFillItemForm
+    {
+        public string Text { get; set; } = string.Empty;
+        public List<BlankForm> Blanks { get; set; } = new();
+    }
+
+    private class BlankForm
+    {
+        public string AnswersRaw { get; set; } = string.Empty;
+    }
+
+    private class SbItemForm
+    {
+        public string Translation { get; set; } = string.Empty;
+        public List<SbWordForm> Words { get; set; } = new();
+    }
+
+    private class SbWordForm
+    {
+        public string Word { get; set; } = string.Empty;
+        public int? AnswerPosition { get; set; }
     }
 }

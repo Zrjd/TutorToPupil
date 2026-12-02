@@ -1,0 +1,94 @@
+@page "/assignmenthistory"
+@inject IPupilExerciseService PupilExerciseService
+@inject NavigationManager Nav
+
+<PageTitle>История попыток</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>История попыток</h3>
+    <NavLink class="btn btn-outline-secondary" href="/assignments">К заданиям</NavLink>
+</div>
+
+@if (IsBusy)
+{
+    <div class="text-center py-4"><div class="spinner-border"></div></div>
+}
+else if (Submissions == null)
+{
+    <div class="text-center py-4">Загрузка...</div>
+}
+else if (!Submissions.Any())
+{
+    <div class="text-center py-4 text-muted">Попыток нет</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Попытка</th>
+                    <th>Балл</th>
+                    <th>Статус</th>
+                    <th>Начата</th>
+                    <th>Сдана</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Submissions)
+                {
+                    <tr>
+                        <td>@s.Submission.AttemptNumber</td>
+                        <td>@s.Submission.Score / @s.Submission.MaxScore</td>
+                        <td>@s.Submission.Status</td>
+                        <td>@s.Submission.StartedAt.ToLocalTime():dd.MM.yyyy HH:mm</td>
+                        <td>@(s.Submission.SubmittedAt?.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "—")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(ErrorMessage))
+{
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
+
+@code {
+    private int AssignmentId => int.TryParse(Nav.GetUriQuery("id"), out var id) ? id : 0;
+    private List<SubmissionResultDto>? Submissions;
+    private bool IsBusy;
+    private string? ErrorMessage;
+
+    private async Task Load()
+    {
+        if (AssignmentId == 0)
+        {
+            ErrorMessage = "Не указан идентификатор задания";
+            Submissions = new();
+            return;
+        }
+
+        IsBusy = true;
+        ErrorMessage = null;
+        try
+        {
+            var result = await PupilExerciseService.GetSubmissionsAsync(AssignmentId);
+            if (result.IsSuccess)
+                Submissions = result.Value?.ToList() ?? new();
+            else
+                ErrorMessage = result.Detail ?? "Ошибка загрузки";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    protected override async Task OnInitializedAsync() => await Load();
+}

@@ -1,43 +1,42 @@
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
-using TutorPupil.Client.Contracts;
+using Microsoft.JSInterop;
 using TutorPupil.Client.Services;
-using System.Net.Http.Headers;
 
 namespace TutorPupil.Web.Client.Services;
 
 /// <summary>Blazor WASM-реализация AuthService с хранением токена в localStorage.</summary>
 public class BlazorAuthService : AuthService
 {
-    public BlazorAuthService(HttpClient httpClient, string baseUrl)
+    private const string TokenKey = "tutorpupil_jwt_token";
+
+    private readonly IJSRuntime _js;
+
+    public BlazorAuthService(HttpClient httpClient, string baseUrl, IJSRuntime js)
         : base(httpClient, baseUrl)
     {
+        _js = js;
     }
 
-    protected override void SaveToken(string token)
+    /// <summary>Восстановить токен из localStorage в HTTP-заголовок при старте приложения.</summary>
+    public async Task InitializeAsync()
     {
-        // In Blazor WASM, token is stored in localStorage via JS interop or AuthenticationStateProvider
-        // For MVP, we store it in the base class header and rely on browser session
-        var js = new JSRuntimeWrapper();
-        js.SetItem("tutorpupil_jwt_token", token);
+        try
+        {
+            var token = await _js.InvokeAsync<string?>("localStorage.getItem", TokenKey);
+            if (!string.IsNullOrWhiteSpace(token))
+                SetToken(token);
+        }
+        catch (JSException)
+        {
+            // localStorage недоступен (например, приватный режим) — работаем без токена.
+        }
     }
 
-    protected override string? LoadToken()
-    {
-        var js = new JSRuntimeWrapper();
-        return js.GetItem("tutorpupil_jwt_token");
-    }
+    protected override void SaveToken(string token) =>
+        _ = _js.InvokeVoidAsync("localStorage.setItem", TokenKey, token).AsTask();
 
-    protected override void RemoveToken()
-    {
-        var js = new JSRuntimeWrapper();
-        js.RemoveItem("tutorpupil_jwt_token");
-    }
-}
+    protected override string? LoadToken() => null; // токен читается асинхронно в InitializeAsync
 
-/// <summary>Обёртка над localStorage через JS interop (заглушка для MVP).</summary>
-public class JSRuntimeWrapper
-{
-    public void SetItem(string key, string value) { /* JS interop will be implemented */ }
-    public string? GetItem(string key) => null;
-    public void RemoveItem(string key) { }
+    protected override void RemoveToken() =>
+        _ = _js.InvokeVoidAsync("localStorage.removeItem", TokenKey).AsTask();
 }

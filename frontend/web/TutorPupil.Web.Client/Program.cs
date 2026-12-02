@@ -12,7 +12,10 @@ var apiUrl = builder.HostEnvironment.BaseAddress;
 
 builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(apiUrl) });
 
-builder.Services.AddScoped(sp => new BlazorAuthService(sp.GetRequiredService<HttpClient>(), apiUrl));
+builder.Services.AddScoped(sp => new BlazorAuthService(
+    sp.GetRequiredService<HttpClient>(),
+    apiUrl,
+    sp.GetRequiredService<Microsoft.JSInterop.IJSRuntime>()));
 builder.Services.AddScoped<AuthService>(sp => sp.GetRequiredService<BlazorAuthService>());
 builder.Services.AddScoped<ITutorService>(sp => new TutorService(sp.GetRequiredService<HttpClient>(), apiUrl));
 builder.Services.AddScoped<IPupilService>(sp => new PupilService(sp.GetRequiredService<HttpClient>(), apiUrl));
