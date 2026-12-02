@@ -20,6 +20,29 @@
             "sourceFileMap": {
                 "/Views": "${workspaceFolder}/Views"
             }
+        },
+        {
+            "name": "Web (Blazor WASM)",
+            "type": "blazorwasm",
+            "request": "launch",
+            "preLaunchTask": "build-web",
+            "url": "http://localhost:5123",
+            "webRoot": "${workspaceFolder}/frontend/web/TutorPupil.Web.Client/wwwroot",
+            "browser": "edge",
+            "env": {
+                "ASPNETCORE_ENVIRONMENT": "Development"
+            }
+        },
+        {
+            "name": "Android (MAUI)",
+            "type": "maui",
+            "request": "launch",
+            "preLaunchTask": "build-maui-android",
+            "project": "${workspaceFolder}/frontend/mobile/TutorPupil.Maui/TutorPupil.Maui.csproj",
+            "targetFramework": "net10.0-android",
+            "env": {
+                "TUTORPUPIL_API_BASE_URL": "http://10.0.2.2:5555"
+            }
         }
     ]
 }
