@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Local development settings (JWT keys, CORS overrides). Keep a template instead.
+Backend/src/TutorPupil.Api/appsettings.Development.json

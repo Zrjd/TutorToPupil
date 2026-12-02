@@ -71,12 +71,13 @@ frontend/
 - `Backend/src/TutorPupil.Api/Program.cs`: чтение `Cors:AllowedOrigins` из конфигурации, fallback `AllowAnyOrigin` если список пуст.
 - `Backend/src/TutorPupil.Api/appsettings.Development.json`: добавлены секции `Cors` и `Jwt` для локальной разработки.
 
-### 0.3 Убран секрет JWT из `values.yaml`
+### 0.3 Убран секрет JWT из `values.yaml` ✅
 - `Backend/tutorpupilV2/values.yaml`: `jwt.key` закомментирован, оставлен только `issuer`.
-- JWT для разработки в `appsettings.Development.json` (не отслеживается git).
+- JWT для разработки берётся из user-secrets / переменных окружения.
+- `Backend/src/TutorPupil.Api/appsettings.Development.json` убран из git и добавлен в `.gitignore` (в нём был dev-ключ и локальный CORS).
 
-### 0.4 Документированы 501 NotImplemented
-- Список эндпоинтов со статусом 501 нужно составить при переходе к этапу 2.
+### 0.4 Документированы 501 NotImplemented ❌
+- Список эндпоинтов со статусом 501 всё ещё не составлен, хотя этапы 2–5 завершены. Открытый пункт.
 
 ## Этап 1. Общий API-клиент (shared) ✅
 
@@ -88,12 +89,12 @@ frontend/
 ## Этап 2. Mobile — Ученик (MAUI, iOS + Android) ✅ код написан
 
 - Регистрация/вход, профиль, мои задания, детали задания, решение 3 типов упражнений, история попыток, чат с репетитором.
-- Сборка не проверена: на машине нет workload `Microsoft.NET.Sdk.Maui`.
+- `dotnet build` под `net10.0-android` проходит: 0 ошибок, 19 предупреждений.
 
 ## Этап 3. Mobile — Репетитор (MAUI, iOS + Android) ✅ код написан
 
 - Группы и участники, упражнения (создание/редактирование/архив), словарь, чат, расписание уроков.
-- Сборка не проверена: на машине нет workload `Microsoft.NET.Sdk.Maui`.
+- `dotnet build` под `net10.0-android` проходит: 0 ошибок, 19 предупреждений.
 
 ## Этап 4. Web — Репетитор (Blazor WASM) ✅ собирается
 
