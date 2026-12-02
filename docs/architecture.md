@@ -173,35 +173,12 @@ Relevant files:
 - `Backend/src/TutorPupil.Infrastructure/Data/ConversationRepository.cs`
 - `Backend/src/TutorPupil.Application/Validators/*Conversation*Validator.cs` and `SendMessageRequestValidator.cs`
 
-## Unimplemented endpoints (501)
+## Unimplemented endpoints
 
-These endpoints are wired, authorized, and validated, but the service layer is a
-stub. Each call returns `501 Not Implemented` with `ProblemDetails`. The flows
-above describe the intended behavior, not the current one.
-
-| Method | Route | Role |
-|---|---|---|
-| GET | `/api/groups` | Tutor |
-| GET | `/api/groups/{id}` | Tutor |
-| POST | `/api/groups` | Tutor |
-| PUT | `/api/groups/{id}` | Tutor |
-| POST | `/api/groups/{id}/archive` | Tutor |
-| POST | `/api/groups/{id}/unarchive` | Tutor |
-| POST | `/api/groups/{id}/members` | Tutor |
-| DELETE | `/api/groups/{id}/members/{pupilId}` | Tutor |
-| GET | `/api/conversations` | Tutor, Pupil |
-| GET | `/api/conversations/{id}` | Tutor, Pupil |
-| POST | `/api/conversations/direct` | Tutor |
-| POST | `/api/conversations/group` | Tutor |
-| GET | `/api/conversations/{id}/messages` | Tutor, Pupil |
-| POST | `/api/conversations/{id}/messages` | Tutor, Pupil |
-
-Sources: `GroupRepository` and `ConversationRepository` return
-`ServiceResult.NotImplemented(...)` unconditionally. The `_ => 501` fallback in
-`DictionaryController`, `ExercisesController`, and `PupilAssignmentsController`
-is unreachable today; their repositories implement every method.
-
-When a stub is implemented, remove its row here.
+None. Groups and conversations were implemented on 2026-12-02; the flows above
+describe the current behavior. `ServiceErrorKind.NotImplemented` stays in the
+contract for future stubs, but no repository returns it, so the `_ => 501`
+branches in the controllers are unreachable.
 
 
 ## Golden examples
@@ -231,4 +208,3 @@ These are documented, not fixed yet:
 - CORS falls back to any origin when `Cors:AllowedOrigins` is empty.
 - JWT settings are required at startup. The key is no longer committed in
   `Backend/tutorpupilV2/values.yaml`; provide it via environment or secrets.
-- Groups and conversations return 501; see "Unimplemented endpoints (501)".

@@ -77,8 +77,8 @@ frontend/
 - `Backend/src/TutorPupil.Api/appsettings.Development.json` убран из git и добавлен в `.gitignore` (в нём был dev-ключ и локальный CORS).
 
 ### 0.4 Документированы 501 NotImplemented ✅
-- Таблица эндпоинтов Groups и Conversations — в `docs/architecture.md`, раздел «Unimplemented endpoints (501)».
-- Остальные контроллеры полностью реализованы; их fallback на 501 недостижим.
+- После реализации Groups и Conversations ни один эндпоинт не возвращает 501 (`docs/architecture.md`, раздел «Unimplemented endpoints»).
+- Ветка `NotImplemented` остаётся в контракте для будущих заглушек.
 
 ## Этап 1. Общий API-клиент (shared) ✅
 
