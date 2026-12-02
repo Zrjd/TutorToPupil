@@ -57,7 +57,7 @@ public partial class CreateExerciseViewModel : BaseViewModel
 
     private void AddVocabularyItem()
     {
-        VocabularyItems.Add(new CreateVocabularyItemRequest(null, null, null, null));
+        VocabularyItems.Add(new CreateVocabularyItemRequest());
     }
 
     private void AddGapFillItem()
@@ -85,7 +85,13 @@ public partial class CreateExerciseViewModel : BaseViewModel
                 var result = ExerciseType switch
                 {
                     "Vocabulary" => await _exerciseService.CreateVocabularyAsync(
-                        new CreateVocabularyExerciseRequest(Title, VocabularyItems.ToList(), SourceLanguage, TargetLanguage)),
+                        new CreateVocabularyExerciseRequest
+                        {
+                            Title = Title,
+                            Items = VocabularyItems.ToList(),
+                            SourceLanguage = SourceLanguage,
+                            TargetLanguage = TargetLanguage
+                        }),
                     "GapFill" => await _exerciseService.CreateGapFillAsync(
                         new CreateGapFillExerciseRequest(Title, GapFillItems.ToList())),
                     "SentenceBuild" => await _exerciseService.CreateSentenceBuildAsync(

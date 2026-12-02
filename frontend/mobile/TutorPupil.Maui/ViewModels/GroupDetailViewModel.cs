@@ -40,9 +40,11 @@ public partial class GroupDetailViewModel : BaseViewModel
             var result = await _groupService.GetByIdAsync(_groupId);
             if (result.IsSuccess && result.Value is not null)
             {
-                Group = result.Value;
+                Group = result.Value.Group;
                 Title = Group.Name;
-                Members = new ObservableCollection<GroupMemberDto>(Group.Members);
+                Members.Clear();
+                foreach (var member in result.Value.Members)
+                    Members.Add(member);
             }
             else
             {

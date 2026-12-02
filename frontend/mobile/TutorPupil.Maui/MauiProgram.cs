@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using TutorPupil.Client.Services;
+using TutorPupil.Maui.Services;
 
 namespace TutorPupil.Maui;
 
@@ -15,34 +16,24 @@ public static class MauiProgram
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
             });
 
-        builder.Services.AddMauiBlazorWebView();
-
-#if DEBUG
-        builder.Services.AddBlazorWebViewDeveloperTools();
-#endif
-
         var baseUrl = Operators.GetApiBaseUrl();
 
-        // HTTP client for API
-        builder.Services.AddHttpClient("TutorPupilApi", client =>
-        {
-            client.BaseAddress = new Uri(baseUrl);
-        });
-        builder.Services.AddScoped(sp => sp.GetRequiredService<IHttpClientFactory>().CreateClient("TutorPupilApi"));
+        // Single shared HttpClient: the token set by AuthService must reach every API service.
+        builder.Services.AddSingleton(_ => new HttpClient { BaseAddress = new Uri(baseUrl) });
 
         // Auth service (MAUI implementation with SecureStorage)
-        builder.Services.AddScoped<MauiAuthService>();
-        builder.Services.AddScoped<AuthService>(sp => sp.GetRequiredService<MauiAuthService>());
+        builder.Services.AddSingleton(sp => new MauiAuthService(sp.GetRequiredService<HttpClient>(), baseUrl));
+        builder.Services.AddSingleton<AuthService>(sp => sp.GetRequiredService<MauiAuthService>());
 
         // API services
-        builder.Services.AddScoped<ITutorService, TutorService>();
-        builder.Services.AddScoped<IPupilService, PupilService>();
-        builder.Services.AddScoped<ILessonService, LessonService>();
-        builder.Services.AddScoped<IExerciseService, ExerciseService>();
-        builder.Services.AddScoped<IGroupService, GroupService>();
-        builder.Services.AddScoped<IDictionaryService, DictionaryService>();
-        builder.Services.AddScoped<IConversationService, ConversationService>();
-        builder.Services.AddScoped<IPupilExerciseService, PupilExerciseService>();
+        builder.Services.AddSingleton<ITutorService>(sp => new TutorService(sp.GetRequiredService<HttpClient>(), baseUrl));
+        builder.Services.AddSingleton<IPupilService>(sp => new PupilService(sp.GetRequiredService<HttpClient>(), baseUrl));
+        builder.Services.AddSingleton<ILessonService>(sp => new LessonService(sp.GetRequiredService<HttpClient>(), baseUrl));
+        builder.Services.AddSingleton<IExerciseService>(sp => new ExerciseService(sp.GetRequiredService<HttpClient>(), baseUrl));
+        builder.Services.AddSingleton<IGroupService>(sp => new GroupService(sp.GetRequiredService<HttpClient>(), baseUrl));
+        builder.Services.AddSingleton<IDictionaryService>(sp => new DictionaryService(sp.GetRequiredService<HttpClient>(), baseUrl));
+        builder.Services.AddSingleton<IConversationService>(sp => new ConversationService(sp.GetRequiredService<HttpClient>(), baseUrl));
+        builder.Services.AddSingleton<IPupilExerciseService>(sp => new PupilExerciseService(sp.GetRequiredService<HttpClient>(), baseUrl));
 
         return builder.Build();
     }

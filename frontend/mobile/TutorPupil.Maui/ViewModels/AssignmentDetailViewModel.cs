@@ -13,7 +13,7 @@ public partial class AssignmentDetailViewModel : BaseViewModel
     private int _assignmentId;
 
     public PupilAssignmentDetailDto? Detail { get; private set; }
-    public ExerciseDto? Exercise => Detail?.Exercise;
+    public ExerciseDto? Exercise => Detail?.Exercise.Exercise;
     public string? ExerciseType => Exercise?.Type;
     public string? ExerciseTitle => Exercise?.Title;
 

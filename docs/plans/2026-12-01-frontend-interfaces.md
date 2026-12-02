@@ -23,8 +23,8 @@ last_verified: 2026-12-01
 |---|---|---|
 | 0 | Подготовка бэкенда | ✅ Завершён |
 | 1 | Общий API-клиент (shared) | ✅ Собран (0 ошибок, 0 предупреждений) |
-| 2 | Mobile — Ученик (MAUI, iOS + Android) | ✅ Код написан; сборка не проверена (нет MAUI workload) |
-| 3 | Mobile — Репетитор (MAUI, iOS + Android) | ✅ Код написан; сборка не проверена (нет MAUI workload) |
+| 2 | Mobile — Ученик (MAUI, iOS + Android) | ✅ Собирается (0 ошибок; Android target) |
+| 3 | Mobile — Репетитор (MAUI, iOS + Android) | ✅ Собирается (0 ошибок; Android target) |
 | 4 | Web — Репетитор (Blazor WASM) | ✅ Собирается (0 ошибок); запуск в браузере не проверен |
 | 5 | Web — Ученик (Blazor WASM) | ✅ Реализован (задания, выполнение, история) |
 
@@ -112,21 +112,21 @@ frontend/
 
 ## Примечание по сборке MAUI
 
-На текущей машине не установлен workload `Microsoft.NET.Sdk.Maui`. Для сборки и тестирования мобильного приложения необходимо:
+Workload `Microsoft.NET.Sdk.Maui` установлен. Сборка проверена для target `net10.0-android`:
 
 ```bash
-dotnet workload install maui
+dotnet build frontend/mobile/TutorPupil.Maui/TutorPupil.Maui.csproj
 ```
 
-Или использовать машину с Visual Studio (работа нагрузки "Мобильная разработка с помощью .NET").
+Результат: 0 ошибок, 19 предупреждений (nullable-сигнатуры конвертеров, устаревшие `Application.MainPage`/`DisplayAlert`, скрытие `BaseViewModel.Title`).
 
-Код MAUI написан согласно стандартным паттернам .NET MAUI (Shell навигация, MVVM, SecureStorage для токена, DI через MauiProgram) и готов к сборке после установки workload.
+iOS target добавляется только на macOS. Код MAUI использует Shell-навигацию, MVVM, SecureStorage для токена и DI через `MauiProgram` (единый `HttpClient`, сервисы через фабрики).
 
 ## Критерии приёмки
 
 | # | Критерий | Статус |
 |---|---|---|
-| 1 | MAUI собирается на iOS и Android; Blazor WASM запускается локально | ⚠️ Blazor собирается; MAUI не проверен (нет workload); запуск в браузере не проверен |
+| 1 | MAUI собирается на iOS и Android; Blazor WASM запускается локально | ⚠️ MAUI собирается под Android (iOS — только macOS); Blazor собирается; запуск в браузере не проверен |
 | 2 | Работает авторизация JWT с ролями Tutor/Pupil | ✅ Токен в `localStorage`; восстановление при старте; runtime не проверен |
 | 3 | Клиент корректно обрабатывает 200/201/400/403/404/409/501 | ✅ Реализовано в `ApiClient.HandleResponse` |
 | 4 | Нет секретов в отслеживаемых файлах (`appsettings*.json`, `values.yaml`, `docker-compose.yml`) | ✅ Проверено |

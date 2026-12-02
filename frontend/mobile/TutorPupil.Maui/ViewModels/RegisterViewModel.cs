@@ -32,7 +32,13 @@ public partial class RegisterViewModel : BaseViewModel
 
         try
         {
-            var result = await _authService.RegisterAsync(new RegisterRequest(Email, Password, FullName, Role));
+            var result = await _authService.RegisterAsync(new RegisterRequest
+            {
+                Email = Email,
+                Password = Password,
+                FullName = FullName,
+                Role = Role
+            });
             if (result.IsSuccess)
             {
                 await Shell.Current.DisplayAlert("Успешно", result.Value?.Message ?? "Аккаунт создан", "ОК");

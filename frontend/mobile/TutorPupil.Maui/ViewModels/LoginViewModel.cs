@@ -30,7 +30,11 @@ public partial class LoginViewModel : BaseViewModel
 
         try
         {
-            var result = await _authService.LoginAsync(new LoginRequest(Email, Password));
+            var result = await _authService.LoginAsync(new LoginRequest
+            {
+                Email = Email,
+                Password = Password
+            });
             if (result.IsSuccess)
             {
                 await Shell.Current.GoToAsync("//assignments");

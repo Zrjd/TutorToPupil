@@ -1,3 +1,5 @@
+using TutorPupil.Maui.ViewModels;
+
 namespace TutorPupil.Maui.Views;
 
 public partial class AssignmentDetailPage : ContentPage
@@ -7,10 +9,14 @@ public partial class AssignmentDetailPage : ContentPage
         InitializeComponent();
     }
 
-    protected override void OnAppearing()
+    protected override void OnNavigatedTo(NavigatedToEventArgs args)
     {
-        base.OnAppearing();
-        if (BindingContext is vm.AssignmentDetailViewModel vm && Navigation.Parameter is int id)
+        base.OnNavigatedTo(args);
+        if (BindingContext is AssignmentDetailViewModel vm &&
+            Shell.Current.CurrentState.Location.OriginalString.Contains("id="))
+        {
+            var id = int.Parse(Shell.Current.CurrentState.Location.OriginalString.Split("id=")[1].Split('&')[0]);
             vm.SetAssignmentId(id);
+        }
     }
 }
