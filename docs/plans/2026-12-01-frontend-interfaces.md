@@ -76,8 +76,9 @@ frontend/
 - JWT для разработки берётся из user-secrets / переменных окружения.
 - `Backend/src/TutorPupil.Api/appsettings.Development.json` убран из git и добавлен в `.gitignore` (в нём был dev-ключ и локальный CORS).
 
-### 0.4 Документированы 501 NotImplemented ❌
-- Список эндпоинтов со статусом 501 всё ещё не составлен, хотя этапы 2–5 завершены. Открытый пункт.
+### 0.4 Документированы 501 NotImplemented ✅
+- Таблица эндпоинтов Groups и Conversations — в `docs/architecture.md`, раздел «Unimplemented endpoints (501)».
+- Остальные контроллеры полностью реализованы; их fallback на 501 недостижим.
 
 ## Этап 1. Общий API-клиент (shared) ✅
 
