@@ -1,0 +1,22 @@
+@page "/profile"
+@inject AuthService AuthService
+
+<PageTitle>Профиль</PageTitle>
+
+<div class="card">
+    <div class="card-body">
+        <h3 class="card-title">Профиль</h3>
+        <p>Вход выполнен</p>
+        <button class="btn btn-danger" @onclick="Logout">Выйти</button>
+    </div>
+</div>
+
+@code {
+    private async Task Logout()
+    {
+        AuthService.Logout();
+        Nav.NavigateTo("/login");
+    }
+
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+}

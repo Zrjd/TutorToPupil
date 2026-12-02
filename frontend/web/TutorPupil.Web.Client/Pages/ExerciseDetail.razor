@@ -1,0 +1,145 @@
+@page "/exercisedetail"
+@inject IExerciseService ExerciseService
+@inject NavigationManager Nav
+
+<PageTitle>Упражнение</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>@Exercise?.Title</h3>
+    <div>
+        <button class="btn btn-warning me-2" @onclick="ToggleArchive">@((Exercise?.IsArchived == true) ? "Из архива" : "В архив")</button>
+        <NavLink class="btn btn-primary" href="@($"createexercise?id={ExerciseId}&type={Exercise?.Type}")">Редактировать</NavLink>
+    </div>
+</div>
+
+@if (IsBusy)
+{
+    <div class="text-center py-4"><div class="spinner-border"></div></div>
+}
+else if (Detail == null)
+{
+    <div class="text-center py-4">Загрузка...</div>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Содержимое (@Detail.Exercise.Type)</h5>
+                    @if (Detail.Exercise.Type == "Vocabulary")
+                    {
+                        @foreach (var item in Detail.VocabularyItems ?? Enumerable.Empty<VocabularyItemDto>())
+                        {
+                            <div class="d-flex justify-content-between mb-2 p-2 border rounded">
+                                <span><strong>@item.Word</strong></span>
+                                <span>@item.Translation</span>
+                            </div>
+                        }
+                    }
+                    else if (Detail.Exercise.Type == "GapFill")
+                    {
+                        @foreach (var item in Detail.GapFillItems ?? Enumerable.Empty<GapFillItemDto>())
+                        {
+                            <div class="mb-2 p-2 border rounded">
+                                @((MarkupString)item.Text.Replace("___", "<span class=\"text-danger fw-bold\">___</span>"))
+                            </div>
+                        }
+                    }
+                    else if (Detail.Exercise.Type == "SentenceBuild")
+                    {
+                        <p class="text-muted">Перевод: @Detail.SentenceBuildItems?.FirstOrDefault()?.Translation</p>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var word in Detail.SentenceBuildWords ?? Enumerable.Empty<SentenceBuildWordDto>())
+                            {
+                                <span class="badge bg-primary">@word.Word</span>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h6>Информация</h6>
+                        <p><strong>ID:</strong> @Detail.Exercise.Id</p>
+                        <p><strong>Тип:</strong> @Detail.Exercise.Type</p>
+                        <p><strong>Создан:</strong> @Detail.Exercise.CreatedAt:dd.MM.yyyy HH:mm</p>
+                        <p><strong>Изменён:</strong> @Detail.Exercise.UpdatedAt:dd.MM.yyyy HH:mm</p>
+                        <p><strong>Языки:</strong> @Detail.Exercise.SourceLanguage → @Detail.Exercise.TargetLanguage</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(ErrorMessage))
+{
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
+
+@code {
+    private int ExerciseId => int.TryParse(Nav.GetUriQuery("id"), out var id) ? id : 0;
+    private ExerciseDto? Exercise;
+    private ExerciseDetailDto? Detail;
+    private bool IsBusy;
+    private string? ErrorMessage;
+
+    private async Task ToggleArchive()
+    {
+        if (Exercise == null || ExerciseId == 0) return;
+        IsBusy = true;
+        try
+        {
+            var result = Exercise.IsArchived
+                ? await ExerciseService.UnarchiveAsync(ExerciseId)
+                : await ExerciseService.ArchiveAsync(ExerciseId);
+            if (result.IsSuccess)
+            {
+                Nav.NavigateTo("/exercises", forceLoad: true);
+            }
+            else
+            {
+                ErrorMessage = result.Detail ?? "Ошибка";
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task LoadExercise()
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+        try
+        {
+            var result = await ExerciseService.GetByIdAsync(ExerciseId);
+            if (result.IsSuccess)
+            {
+                Detail = result.Value;
+                Exercise = Detail?.Exercise;
+            }
+            else
+            {
+                ErrorMessage = result.Detail ?? "Ошибка загрузки";
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    protected override async Task OnInitializedAsync() => await LoadExercise();
+}

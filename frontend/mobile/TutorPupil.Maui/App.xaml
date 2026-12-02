@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:conv="clr-namespace:TutorPupil.Maui.Converters"
+             xmlns:local="clr-namespace:TutorPupil.Maui"
+             x:Class="TutorPupil.Maui.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <conv:InverseBoolConverter x:Key="InverseBoolConverter" />
+            <conv:StringToBoolConverter x:Key="StringToBoolConverter" />
+            <conv:EqualityConverter x:Key="EqualityConverter" />
+            <x:Array x:Key="ExerciseTypes" Type="{x:Type x:String}">
+                <x:String>Vocabulary</x:String>
+                <x:String>GapFill</x:String>
+                <x:String>SentenceBuild</x:String>
+            </x:Array>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

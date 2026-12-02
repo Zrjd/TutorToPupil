@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-android</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('osx'))">$(TargetFrameworks);net10.0-ios</TargetFrameworks>
+
+    <OutputType>Exe</OutputType>
+    <RootNamespace>TutorPupil.Maui</RootNamespace>
+    <UseMaui>true</UseMaui>
+    <MauiResourcesPath>Resources</MauiResourcesPath>
+    <MauiFont>Resources/Fonts/OpenSans-Regular.ttf</MauiFont>
+    <SingleProject>true</SingleProject>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <!-- ИСПРАВЛЕНИЕ 1: Явное подключение пакета MAUI (убирает warning MA002) -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.110" />
+  </ItemGroup>
+
+  <!-- ИСПРАВЛЕНИЕ 2: Правильный тип сборки для XAML-файлов (убирает warning XA0101) -->
+  <ItemGroup>
+    <MauiXaml Include="Resources/Styles/Colors.xaml" />
+    <MauiXaml Include="Resources/Styles/Styles.xaml" />
+  </ItemGroup>
+
+  <!-- ИСПРАВЛЕНИЕ 3: Временно закомментированы отсутствующие иконки (убирает error MSB3954) -->
+  <!-- Раскомментируйте этот блок, когда создадите файлы appicon.svg и appiconfg.svg в папке Resources -->
+  <!--
+  <ItemGroup>
+    <MauiIcon Include="Resources/appicon.svg" ForegroundFile="Resources/appiconfg.svg" Color="#0066CC" />
+    <MauiSplashScreen Include="Resources/appicon.svg" Color="#0066CC" />
+  </ItemGroup>
+  -->
+
+  <ItemGroup>
+    <ProjectReference Include="../../shared/TutorPupil.Client.Services/TutorPupil.Client.Services.csproj" />
+    <ProjectReference Include="../../shared/TutorPupil.Client.Contracts/TutorPupil.Client.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+  </ItemGroup>
+
+</Project>

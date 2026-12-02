@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
+             xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
+             x:Class="TutorPupil.Maui.Views.AssignmentsPage"
+             Title="Мои задания">
+
+    <ContentPage.BindingContext>
+        <vm:AssignmentsViewModel />
+    </ContentPage.BindingContext>
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Обновить" Command="{Binding LoadAssignmentsCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <RefreshView IsRefreshing="{Binding IsBusy}" Command="{Binding LoadAssignmentsCommand}">
+        <CollectionView ItemsSource="{Binding Items}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="dto:PupilAssignmentListItemDto">
+                    <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
+                        <VerticalStackLayout Spacing="5">
+                            <Label Text="{Binding ExerciseTitle}" FontAttributes="Bold" FontSize="18" />
+                            <Label Text="{Binding ExerciseType}" FontSize="14" TextColor="{StaticResource SecondaryColor}" />
+                            <Label Text="{Binding BestScore, StringFormat='Лучший результат: {0}/{1}', ConverterParameter={Binding MaxScore}}" FontSize="14" />
+                            <Button Text="Открыть" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AssignmentsViewModel}}, Path=OpenAssignmentCommand}" CommandParameter="{Binding .}" />
+                        </VerticalStackLayout>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </RefreshView>
+
+    <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}"
+           IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+
+    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+</ContentPage>

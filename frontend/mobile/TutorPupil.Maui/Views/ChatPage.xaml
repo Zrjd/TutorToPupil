@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
+             xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
+             x:Class="TutorPupil.Maui.Views.ChatPage"
+             Title="Чат">
+
+    <ContentPage.BindingContext>
+        <vm:ChatViewModel />
+    </ContentPage.BindingContext>
+
+    <VerticalStackLayout Spacing="0">
+
+        <CollectionView ItemsSource="{Binding Items}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="dto:MessageDto">
+                    <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource PrimaryColor}">
+                        <Label Text="{Binding Body}" TextColor="White" FontSize="16" />
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <HorizontalStackLayout Spacing="10" Padding="10" BackgroundColor="{StaticResource SurfaceColor}">
+            <Entry Text="{Binding NewMessage}" Placeholder="Сочиньте сообщение..." VerticalOptions="Center" />
+            <Button Text="Отправить" Command="{Binding SendMessageCommand}" />
+        </HorizontalStackLayout>
+
+        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+    </VerticalStackLayout>
+
+</ContentPage>

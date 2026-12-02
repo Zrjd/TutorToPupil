@@ -1,0 +1,101 @@
+@page "/exercises"
+@inject IExerciseService ExerciseService
+
+<PageTitle>Мои упражнения</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Мои упражнения</h3>
+    <div>
+        <NavLink class="btn btn-outline-primary me-2" href="createexercise?type=Vocabulary">Словарное</NavLink>
+        <NavLink class="btn btn-outline-primary me-2" href="createexercise?type=GapFill">С пропусками</NavLink>
+        <NavLink class="btn btn-outline-primary" href="createexercise?type=SentenceBuild">Сборка предложения</NavLink>
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-3">
+        <select class="form-select" @bind="ExerciseTypeFilter">
+            <option value="">Все типы</option>
+            <option value="Vocabulary">Словарное</option>
+            <option value="GapFill">С пропусками</option>
+            <option value="SentenceBuild">Сборка предложения</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <input type="checkbox" class="form-check-input mt-2" @bind="IncludeArchived" />
+        <label class="form-check-label mt-2">В архиве</label>
+    </div>
+    <div class="col-md-3">
+        <button class="btn btn-primary w-100" @onclick="LoadExercises">Загрузить</button>
+    </div>
+</div>
+
+@if (IsBusy)
+{
+    <div class="text-center py-4"><div class="spinner-border"></div></div>
+}
+else if (exerciseList == null)
+{
+    <div class="text-center py-4">Загрузка...</div>
+}
+else if (!exerciseList.Any())
+{
+    <div class="text-center py-4 text-muted">Упражнений нет</div>
+}
+else
+{
+    <div class="row">
+        @foreach (var ex in exerciseList)
+        {
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">@ex.Title</h5>
+                        <p class="card-text">
+                            <strong>Тип:</strong> @ex.Type<br />
+                            <strong>Статус:</strong> @(ex.IsArchived ? "В архиве" : "Активно")
+                        </p>
+                        <NavLink class="btn btn-outline-primary w-100 mb-2" href="@($"/exercisedetail?id={ex.Id}")">Открыть</NavLink>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(ErrorMessage))
+{
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
+
+@code {
+    private List<ExerciseDto>? exerciseList;
+    private bool IsBusy;
+    private string? ErrorMessage;
+    private string? ExerciseTypeFilter;
+    private bool IncludeArchived;
+
+    private async Task LoadExercises()
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+        try
+        {
+            var result = await ExerciseService.GetMineAsync(ExerciseTypeFilter, IncludeArchived);
+            if (result.IsSuccess)
+                exerciseList = result.Value?.ToList() ?? new();
+            else
+                ErrorMessage = result.Detail ?? "Ошибка загрузки";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    protected override async Task OnInitializedAsync() => await LoadExercises();
+}

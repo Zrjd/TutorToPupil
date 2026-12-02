@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
+             xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
+             x:Class="TutorPupil.Maui.Views.GroupsPage"
+             Title="Мои группы">
+
+    <ContentPage.BindingContext>
+        <vm:GroupsViewModel />
+    </ContentPage.BindingContext>
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Обновить" Command="{Binding LoadGroupsCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <VerticalStackLayout Spacing="0">
+
+        <CollectionView ItemsSource="{Binding Items}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="dto:GroupDto">
+                    <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
+                        <VerticalStackLayout Spacing="5">
+                            <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="18" />
+                            <Label Text="{Binding IsArchived, StringFormat='Архив: {0}'}" FontSize="14" TextColor="{StaticResource SecondaryColor}" />
+                            <Button Text="Открыть" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GroupsViewModel}}, Path=OpenGroupCommand}" CommandParameter="{Binding .}" />
+                        </VerticalStackLayout>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <HorizontalStackLayout Spacing="10" Padding="10" BackgroundColor="{StaticResource SurfaceColor}">
+            <Entry Text="{Binding NewGroupName}" Placeholder="Название группы" VerticalOptions="Center" />
+            <Button Text="Создать" Command="{Binding CreateGroupCommand}" />
+        </HorizontalStackLayout>
+
+        <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}"
+               IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+
+        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+    </VerticalStackLayout>
+
+</ContentPage>

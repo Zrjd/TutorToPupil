@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
+             xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
+             x:Class="TutorPupil.Maui.Views.ExerciseDetailPage"
+             Title="Упражнение">
+
+    <ContentPage.BindingContext>
+        <vm:ExerciseDetailViewModel />
+    </ContentPage.BindingContext>
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Загрузить" Command="{Binding LoadCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="20" Padding="30">
+
+            <Label Text="{Binding Exercise.Title}" FontSize="24" FontAttributes="Bold" />
+            <Label Text="{Binding Exercise.Type}" FontSize="16" TextColor="{StaticResource SecondaryColor}" />
+            <Label Text="{Binding Exercise.IsArchived, StringFormat='Архив: {0}'}" FontSize="14" />
+
+            <StackLayout IsVisible="{Binding Exercise.Type, Converter={StaticResource EqualityConverter}, ConverterParameter='Vocabulary'}">
+                <Label Text="Словарные элементы" FontSize="18" FontAttributes="Bold" />
+                <CollectionView ItemsSource="{Binding VocabularyItems}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="dto:VocabularyItemDto">
+                            <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
+                                <VerticalStackLayout Spacing="5">
+                                    <Label Text="{Binding Word}" FontAttributes="Bold" FontSize="16" />
+                                    <Label Text="{Binding Translation}" FontSize="16" />
+                                </VerticalStackLayout>
+                            </Frame>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </StackLayout>
+
+            <StackLayout IsVisible="{Binding Exercise.Type, Converter={StaticResource EqualityConverter}, ConverterParameter='GapFill'}">
+                <Label Text="Предложения с пропусками" FontSize="18" FontAttributes="Bold" />
+                <CollectionView ItemsSource="{Binding GapFillItems}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="dto:GapFillItemDto">
+                            <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
+                                <Label Text="{Binding Text}" FontSize="16" />
+                            </Frame>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </StackLayout>
+
+            <StackLayout IsVisible="{Binding Exercise.Type, Converter={StaticResource EqualityConverter}, ConverterParameter='SentenceBuild'}">
+                <Label Text="Предложения для сборки" FontSize="18" FontAttributes="Bold" />
+                <CollectionView ItemsSource="{Binding SentenceBuildItems}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="dto:SentenceBuildItemDto">
+                            <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
+                                <Label Text="{Binding Translation}" FontSize="16" />
+                            </Frame>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </StackLayout>
+
+            <Button Text="Редактировать" Command="{Binding EditCommand}" />
+            <Button Text="{Binding Exercise.IsArchived, Converter={StaticResource EqualityConverter}, ConverterParameter=True, StringFormat='Из архива'}" Command="{Binding UnarchiveCommand}" />
+            <Button Text="{Binding Exercise.IsArchived, Converter={StaticResource EqualityConverter}, ConverterParameter=False, StringFormat='В архив'}" Command="{Binding ArchiveCommand}" BackgroundColor="{StaticResource WarningColor}" />
+
+            <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}"
+                   IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

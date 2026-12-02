@@ -1,0 +1,119 @@
+@page "/createexercise"
+@inject IExerciseService ExerciseService
+@inject NavigationManager Nav
+
+<PageTitle>Создание упражнения</PageTitle>
+
+<EditForm Model="request" OnValidSubmit="HandleSubmit">
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">@PageTitleText</h5>
+
+            <div class="mb-3">
+                <label class="form-label">Название упражнения</label>
+                <InputText class="form-control" @bind-Value="request.Title" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Тип упражнения</label>
+                <InputSelect class="form-select" @bind-Value="ExerciseType">
+                    @foreach (var type in new[] { "Vocabulary", "GapFill", "SentenceBuild" })
+                    {
+                        <option value="@type">@type</option>
+                    }
+                </InputSelect>
+            </div>
+
+            @if (ExerciseType == "Vocabulary")
+            {
+                <div class="mb-3">
+                    <label class="form-label">Язык оригинала (ISO 639-1)</label>
+                    <InputText class="form-control" @bind-Value="request.SourceLanguage" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Язык перевода (ISO 639-1)</label>
+                    <InputText class="form-control" @bind-Value="request.TargetLanguage" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Элементы (слово — перевод)</label>
+                    @foreach (var item in request.Items)
+                    {
+                        <div class="row g-2 mb-2">
+                            <div class="col">
+                                <InputText class="form-control" @bind-Value="item.Word" placeholder="Слово" />
+                            </div>
+                            <div class="col">
+                                <InputText class="form-control" @bind-Value="item.Translation" placeholder="Перевод" />
+                            </div>
+                        </div>
+                    }
+                    <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="AddVocabularyItem">+ Добавить элемент</button>
+                </div>
+            }
+
+            <div class="mt-3">
+                <button type="submit" class="btn btn-primary" disabled="@IsBusy">@(IsEditMode ? "Сохранить изменения" : "Создать упражнение")</button>
+                <NavLink class="btn btn-outline-secondary ms-2" href="/exercises">Отмена</NavLink>
+            </div>
+        </div>
+    </div>
+</EditForm>
+
+@if (!string.IsNullOrEmpty(ErrorMessage))
+{
+    <div class="alert alert-danger mt-3">@ErrorMessage</div>
+}
+
+@code {
+    private int ExerciseId => int.TryParse(Nav.GetUriQuery("id"), out var id) ? id : 0;
+    private string ExerciseType = "Vocabulary";
+    private bool IsEditMode => ExerciseId > 0;
+    private string PageTitleText => IsEditMode ? "Редактирование упражнения" : "Создание упражнения";
+
+    private CreateVocabularyExerciseRequest request = new() { Items = new() };
+    private bool IsBusy;
+    private string? ErrorMessage;
+
+    protected override void OnInitialized()
+    {
+        var type = Nav.GetUriQuery("type");
+        if (!string.IsNullOrEmpty(type))
+            ExerciseType = type;
+    }
+
+    private void AddVocabularyItem()
+    {
+        request.Items.Add(new CreateVocabularyItemRequest { Word = "", Translation = "" });
+    }
+
+    private async Task HandleSubmit()
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+        try
+        {
+            var result = ExerciseType switch
+            {
+                "Vocabulary" => await ExerciseService.CreateVocabularyAsync(request),
+                _ => throw new InvalidOperationException("Unknown type")
+            };
+
+            if (result.IsSuccess)
+            {
+                Nav.NavigateTo("/exercises");
+            }
+            else
+            {
+                ErrorMessage = result.Detail ?? "Ошибка сохранения";
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+}

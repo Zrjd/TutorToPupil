@@ -1,0 +1,119 @@
+@page "/conversationdetail"
+@inject IConversationService ConversationService
+@inject NavigationManager Nav
+
+<PageTitle>Диалог</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>@ConversationTitle</h3>
+    <button class="btn btn-outline-primary" @onclick="LoadMessages">Обновить</button>
+</div>
+
+<div class="card mb-3" style="height: 400px; overflow-y: auto;">
+    <div class="card-body p-3">
+        @if (IsBusy)
+        {
+            <div class="text-center"><div class="spinner-border"></div></div>
+        }
+        else if (Messages == null)
+        {
+            <div class="text-center text-muted">Загрузка сообщений...</div>
+        }
+        else if (!Messages.Any())
+        {
+            <div class="text-center text-muted">Сообщений нет</div>
+        }
+        else
+        {
+            @foreach (var msg in Messages)
+            {
+                <div class="d-flex mb-2 @(msg.SenderUserId == CurrentUserId ? "justify-content-end" : "justify-content-start")">
+                    <div class="@(msg.SenderUserId == CurrentUserId ? "bg-primary text-white" : "bg-light") p-2 rounded" style="max-width: 70%;">
+                        <div class="small">@msg.Body</div>
+                        <div class="text-opacity-75 small">@msg.SentAt:HH:mm</div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+<div class="input-group">
+    <InputText class="form-control" @bind-Value="NewMessage" placeholder="Введите сообщение..." @onkeypress="HandleKeyPress" />
+    <button class="btn btn-primary" @onclick="SendMessage" disabled="@IsSending">Отправить</button>
+</div>
+
+@if (!string.IsNullOrEmpty(ErrorMessage))
+{
+    <div class="alert alert-danger mt-2">@ErrorMessage</div>
+}
+
+@code {
+    private int ConversationId => int.TryParse(Nav.GetUriQuery("id"), out var id) ? id : 0;
+    private string ConversationTitle => ConversationId > 0 ? $"Диалог #{ConversationId}" : "Диалог";
+    private int CurrentUserId => 1; // TODO: get from auth
+    private List<MessageDto>? Messages;
+    private string NewMessage = string.Empty;
+    private bool IsBusy;
+    private bool IsSending;
+    private string? ErrorMessage;
+
+    private async Task LoadMessages()
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+        try
+        {
+            var result = await ConversationService.GetMessagesAsync(ConversationId);
+            if (result.IsSuccess)
+                Messages = result.Value?.ToList() ?? new();
+            else
+                ErrorMessage = result.Detail ?? "Ошибка загрузки";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task SendMessage()
+    {
+        if (string.IsNullOrWhiteSpace(NewMessage)) return;
+        IsSending = true;
+        try
+        {
+            var result = await ConversationService.SendMessageAsync(ConversationId, new SendMessageRequest(NewMessage));
+            if (result.IsSuccess)
+            {
+                NewMessage = string.Empty;
+                await LoadMessages();
+            }
+            else
+            {
+                ErrorMessage = result.Detail ?? "Ошибка отправки";
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsSending = false;
+        }
+    }
+
+    private async Task HandleKeyPress(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await SendMessage();
+        }
+    }
+
+    protected override async Task OnInitializedAsync() => await LoadMessages();
+}

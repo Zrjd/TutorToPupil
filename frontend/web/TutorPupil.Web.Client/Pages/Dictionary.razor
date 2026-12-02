@@ -1,0 +1,98 @@
+@page "/dictionary"
+@inject IDictionaryService DictionaryService
+
+<PageTitle>Словарь</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Словарь</h3>
+    <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/dictionarydetail")'>Новая запись</button>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-3">
+        <input class="form-control" @bind="SourceLanguage" placeholder="Язык оригинала" />
+    </div>
+    <div class="col-md-3">
+        <input class="form-control" @bind="TargetLanguage" placeholder="Язык перевода" />
+    </div>
+    <div class="col-md-3">
+        <input class="form-control" @bind="Query" placeholder="Поиск" />
+    </div>
+    <div class="col-md-3">
+        <button class="btn btn-primary w-100" @onclick="LoadDictionary">Загрузить</button>
+    </div>
+</div>
+
+@if (IsBusy)
+{
+    <div class="text-center py-4"><div class="spinner-border"></div></div>
+}
+else if (Entries == null)
+{
+    <div class="text-center py-4">Загрузка...</div>
+}
+else if (!Entries.Any())
+{
+    <div class="text-center py-4 text-muted">Записей нет</div>
+}
+else
+{
+    <div class="row">
+        @foreach (var entry in Entries)
+        {
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">@entry.Word</h5>
+                        <p class="card-text">
+                            <strong>Перевод:</strong> @entry.Translation<br />
+                            <strong>Языки:</strong> @entry.SourceLanguage → @entry.TargetLanguage<br />
+                            <strong>Статус:</strong> @(entry.IsArchived ? "В архиве" : "Активно")
+                        </p>
+                        <NavLink class="btn btn-outline-primary w-100" href=$"/dictionarydetail?id={entry.Id}">Открыть</NavLink>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(ErrorMessage))
+{
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
+
+@code {
+    private List<DictionaryEntryDto>? Entries;
+    private bool IsBusy;
+    private string? ErrorMessage;
+    private string? SourceLanguage;
+    private string? TargetLanguage;
+    private string? Query;
+
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+
+    private async Task LoadDictionary()
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+        try
+        {
+            var result = await DictionaryService.GetAsync(SourceLanguage, TargetLanguage, Query);
+            if (result.IsSuccess)
+                Entries = result.Value?.ToList() ?? new();
+            else
+                ErrorMessage = result.Detail ?? "Ошибка загрузки";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    protected override async Task OnInitializedAsync() => await LoadDictionary();
+}

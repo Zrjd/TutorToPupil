@@ -1,0 +1,42 @@
+@inherits LayoutComponentBase
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-3">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">TutorPupil</a>
+        <div class="d-none d-md-block">
+            <NavLink class="nav-link" href="groups">Группы</NavLink>
+            <NavLink class="nav-link" href="exercises">Упражнения</NavLink>
+            <NavLink class="nav-link" href="dictionary">Словарь</NavLink>
+            <NavLink class="nav-link" href="lessons">Уроки</NavLink>
+            <NavLink class="nav-link" href="chat">Чат</NavLink>
+            <NavLink class="nav-link" href="profile">Профиль</NavLink>
+        </div>
+        <div class="d-md-none">
+            <button class="navbar-toggler" @onclick="ToggleMobileMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+        </div>
+    </div>
+</nav>
+
+@if (_showMobileMenu)
+{
+    <div class="p-3">
+        <NavLink class="btn btn-outline-primary w-100 mb-2" href="groups">Группы</NavLink>
+        <NavLink class="btn btn-outline-primary w-100 mb-2" href="exercises">Упражнения</NavLink>
+        <NavLink class="btn btn-outline-primary w-100 mb-2" href="dictionary">Словарь</NavLink>
+        <NavLink class="btn btn-outline-primary w-100 mb-2" href="lessons">Уроки</NavLink>
+        <NavLink class="btn btn-outline-primary w-100 mb-2" href="chat">Чат</NavLink>
+        <NavLink class="btn btn-outline-primary w-100" href="profile">Профиль</NavLink>
+    </div>
+}
+
+<div class="container">
+    @Body
+</div>
+
+@code {
+    private bool _showMobileMenu;
+
+    private void ToggleMobileMenu() => _showMobileMenu = !_showMobileMenu;
+}

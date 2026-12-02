@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
+             x:Class="TutorPupil.Maui.Views.DictionaryDetailPage"
+             Title="Словарная запись">
+
+    <ContentPage.BindingContext>
+        <vm:DictionaryDetailViewModel />
+    </ContentPage.BindingContext>
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Загрузить" Command="{Binding LoadCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <VerticalStackLayout Spacing="20" Padding="30">
+
+        <Entry Text="{Binding SourceLanguage}" Placeholder="Язык оригинала (ISO)" />
+        <Entry Text="{Binding TargetLanguage}" Placeholder="Язык перевода (ISO)" />
+        <Entry Text="{Binding Word}" Placeholder="Слово" />
+        <Entry Text="{Binding Translation}" Placeholder="Перевод" />
+
+        <Button Text="Сохранить" Command="{Binding SaveCommand}" />
+
+        <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}"
+               IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+
+        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+    </VerticalStackLayout>
+
+</ContentPage>

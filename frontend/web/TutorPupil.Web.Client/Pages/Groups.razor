@@ -1,0 +1,107 @@
+@page "/groups"
+@inject IGroupService GroupService
+
+<PageTitle>Мои группы</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Мои группы</h3>
+    <button class="btn btn-primary" @onclick="CreateGroup">Новая группа</button>
+</div>
+
+@if (IsBusy)
+{
+    <div class="text-center py-4"><div class="spinner-border"></div></div>
+}
+else if (groupList == null)
+{
+    <div class="text-center py-4">Загрузка...</div>
+}
+else if (!groupList.Any())
+{
+    <div class="text-center py-4 text-muted">Групп нет</div>
+}
+else
+{
+    <div class="row">
+        @foreach (var group in groupList)
+        {
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">@group.Name</h5>
+                        <p class="card-text">Создан: @group.CreatedAt:dd.MM.yyyy</p>
+                        @if (group.IsArchived)
+                        {
+                            <span class="badge bg-warning">В архиве</span>
+                        }
+                        <NavLink class="btn btn-outline-primary mt-2" href="@($"/groupdetail?id={group.Id}")">Открыть</NavLink>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(ErrorMessage))
+{
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
+
+@code {
+    private List<GroupDto>? groupList;
+    private bool IsBusy;
+    private string? ErrorMessage;
+
+    private async Task CreateGroup()
+    {
+        var name = await JS.InvokeAsync<string?>("prompt", "Введите название группы:");
+        if (string.IsNullOrWhiteSpace(name)) return;
+
+        IsBusy = true;
+        try
+        {
+            var result = await GroupService.CreateAsync(new CreateGroupRequest(name));
+            if (result.IsSuccess)
+            {
+                await LoadGroups();
+            }
+            else
+            {
+                ErrorMessage = result.Detail ?? "Ошибка создания";
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task LoadGroups()
+    {
+        IsBusy = true;
+        try
+        {
+            var result = await GroupService.GetMineAsync();
+            if (result.IsSuccess)
+                groupList = result.Value?.ToList() ?? new();
+            else
+                ErrorMessage = result.Detail ?? "Ошибка загрузки";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync() => await LoadGroups();
+}

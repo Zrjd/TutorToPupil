@@ -1,0 +1,80 @@
+@page "/register"
+@inject AuthService AuthService
+
+<PageTitle>Регистрация</PageTitle>
+
+<div class="row justify-content-center">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h3 class="card-title text-center mb-4">Регистрация</h3>
+                
+                <EditForm Model="registerRequest" OnValidSubmit="HandleRegister">
+                    <div class="mb-3">
+                        <label class="form-label">Полное имя</label>
+                        <InputText class="form-control" @bind-Value="registerRequest.FullName" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <InputText class="form-control" @bind-Value="registerRequest.Email" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Пароль</label>
+                        <InputText type="password" class="form-control" @bind-Value="registerRequest.Password" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Роль</label>
+                        <InputSelect class="form-select" @bind-Value="registerRequest.Role">
+                            <option value="Pupil">Ученик</option>
+                            <option value="Tutor">Репетитор</option>
+                        </InputSelect>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100" disabled="@IsBusy">Зарегистрироваться</button>
+                </EditForm>
+
+                <div class="mt-3 text-center">
+                    <p>Уже есть аккаунт? <NavLink href="login">Войти</NavLink></p>
+                </div>
+
+                @if (!string.IsNullOrEmpty(ErrorMessage))
+                {
+                    <div class="alert alert-danger mt-3">@ErrorMessage</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private RegisterRequest registerRequest = new() { Role = "Pupil" };
+    private bool IsBusy;
+    private string? ErrorMessage;
+
+    private async Task HandleRegister()
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+        try
+        {
+            var result = await AuthService.RegisterAsync(registerRequest);
+            if (result.IsSuccess)
+            {
+                Nav.NavigateTo("/login");
+            }
+            else
+            {
+                ErrorMessage = result.Detail ?? "Ошибка регистрации";
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+}

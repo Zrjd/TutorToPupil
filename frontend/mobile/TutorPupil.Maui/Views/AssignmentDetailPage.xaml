@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
+             xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
+             x:Class="TutorPupil.Maui.Views.AssignmentDetailPage"
+             Title="Задание">
+
+    <ContentPage.BindingContext>
+        <vm:AssignmentDetailViewModel />
+    </ContentPage.BindingContext>
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Загрузить" Command="{Binding LoadCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="20" Padding="30">
+
+            <Label Text="{Binding ExerciseTitle}" FontSize="24" FontAttributes="Bold" />
+            <Label Text="{Binding ExerciseType}" FontSize="16" TextColor="{StaticResource SecondaryColor}" />
+
+            <StackLayout IsVisible="{Binding ExerciseType, Converter={StaticResource EqualityConverter}, ConverterParameter='Vocabulary'}">
+                <Label Text="Словарное упражнение" FontSize="18" FontAttributes="Bold" />
+                <CollectionView ItemsSource="{Binding VocabularyItems}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="dto:VocabularyItemDto">
+                            <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
+                                <VerticalStackLayout Spacing="5">
+                                    <Label Text="{Binding Word}" FontAttributes="Bold" FontSize="16" />
+                                    <Entry Placeholder="Введите перевод" Text="{Binding Translation, Mode=TwoWay}" />
+                                </VerticalStackLayout>
+                            </Frame>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </StackLayout>
+
+            <StackLayout IsVisible="{Binding ExerciseType, Converter={StaticResource EqualityConverter}, ConverterParameter='GapFill'}">
+                <Label Text="Упражнение с пропусками" FontSize="18" FontAttributes="Bold" />
+                <CollectionView ItemsSource="{Binding GapFillItems}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="dto:GapFillItemDto">
+                            <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
+                                <VerticalStackLayout Spacing="5">
+                                    <Label Text="{Binding Text}" FontSize="16" />
+                                </VerticalStackLayout>
+                            </Frame>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </StackLayout>
+
+            <StackLayout IsVisible="{Binding ExerciseType, Converter={StaticResource EqualityConverter}, ConverterParameter='SentenceBuild'}">
+                <Label Text="Сборка предложения" FontSize="18" FontAttributes="Bold" />
+                <CollectionView ItemsSource="{Binding SentenceBuildItems}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="dto:SentenceBuildItemDto">
+                            <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
+                                <VerticalStackLayout Spacing="5">
+                                    <Label Text="{Binding Translation}" FontSize="16" />
+                                </VerticalStackLayout>
+                            </Frame>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </StackLayout>
+
+            <Button Text="Отправить ответ" Command="{Binding SubmitCommand}" />
+
+            <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}"
+                   IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

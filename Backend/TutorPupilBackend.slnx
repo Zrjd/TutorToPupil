@@ -4,4 +4,13 @@
     <Project Path="src/TutorPupil.Application/TutorPupil.Application.csproj" />
     <Project Path="src/TutorPupil.Infrastructure/TutorPupil.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TutorPupil.Api.Tests/TutorPupil.Api.Tests.csproj" />
+    <Project Path="tests/TutorPupil.Application.Tests/TutorPupil.Application.Tests.csproj" />
+    <Project Path="tests/TutorPupil.Infrastructure.Tests/TutorPupil.Infrastructure.Tests.csproj" />
+  </Folder>
+  <Project Path="../frontend/mobile/TutorPupil.Maui/TutorPupil.Maui.csproj" />
+  <Project Path="../frontend/shared/TutorPupil.Client.Contracts/TutorPupil.Client.Contracts.csproj" />
+  <Project Path="../frontend/shared/TutorPupil.Client.Services/TutorPupil.Client.Services.csproj" />
+  <Project Path="../frontend/web/TutorPupil.Web.Client/TutorPupil.Web.Client.csproj" />
 </Solution>

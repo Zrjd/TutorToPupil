@@ -1,0 +1,12 @@
+namespace TutorPupil.Client.Contracts.DTO;
+
+/// <summary>Предложение с пропусками в упражнении типа GapFill.</summary>
+/// <param name="Id">Идентификатор предложения.</param>
+/// <param name="ExerciseId">Идентификатор упражнения.</param>
+/// <param name="Order">Порядок в упражнении, начиная с 1.</param>
+/// <param name="Text">Текст предложения; каждый пропуск отмечен ___ .</param>
+public record GapFillItemDto(
+    int Id,
+    int ExerciseId,
+    int Order,
+    string Text);

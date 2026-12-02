@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
+             x:Class="TutorPupil.Maui.Views.CreateExercisePage"
+             Title="Создание упражнения">
+
+    <ContentPage.BindingContext>
+        <vm:CreateExerciseViewModel />
+    </ContentPage.BindingContext>
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="20" Padding="30">
+
+            <Label Text="{Binding Title}" FontSize="24" FontAttributes="Bold" />
+            <Entry Text="{Binding Exercise.Title}" Placeholder="Название упражнения" />
+
+            <Picker Title="Тип" ItemsSource="{Binding Source={StaticResource ExerciseTypes}}" SelectedItem="{Binding ExerciseType}" />
+
+            <StackLayout IsVisible="{Binding ExerciseType, Converter={StaticResource EqualityConverter}, ConverterParameter='Vocabulary'}">
+                <Label Text="Элементы (слово — перевод)" FontSize="18" FontAttributes="Bold" />
+                <CollectionView ItemsSource="{Binding VocabularyItems}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <VerticalStackLayout Spacing="5">
+                                <Entry Placeholder="Слово" Text="{Binding Word}" />
+                                <Entry Placeholder="Перевод" Text="{Binding Translation}" />
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+                <Button Text="+ Добавить элемент" Command="{Binding AddVocabularyItemCommand}" />
+            </StackLayout>
+
+            <Button Text="Сохранить" Command="{Binding SaveCommand}" />
+
+            <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}"
+                   IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

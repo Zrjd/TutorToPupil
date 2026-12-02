@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
+             xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
+             x:Class="TutorPupil.Maui.Views.SubmissionsPage"
+             Title="История попыток">
+
+    <ContentPage.BindingContext>
+        <vm:SubmissionsViewModel />
+    </ContentPage.BindingContext>
+
+    <RefreshView IsRefreshing="{Binding IsBusy}" Command="{Binding LoadSubmissionsCommand}">
+        <CollectionView ItemsSource="{Binding Items}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="dto:SubmissionResultDto">
+                    <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
+                        <VerticalStackLayout Spacing="5">
+                            <Label Text="{Binding Submission.Score, StringFormat='Оценка: {0}/{1}', ConverterParameter={Binding Submission.MaxScore}}" FontAttributes="Bold" />
+                            <Label Text="{Binding Submission.Status}" FontSize="14" TextColor="{StaticResource SecondaryColor}" />
+                            <Label Text="{Binding Submission.SubmittedAt, StringFormat='{0:dd.MM.yyyy HH:mm}'}" FontSize="14" />
+                            <Button Text="Подробнее" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SubmissionsViewModel}}, Path=OpenSubmissionCommand}" CommandParameter="{Binding .}" />
+                        </VerticalStackLayout>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </RefreshView>
+
+    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+</ContentPage>

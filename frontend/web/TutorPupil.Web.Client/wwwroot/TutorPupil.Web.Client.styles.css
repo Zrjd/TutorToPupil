@@ -1,0 +1,18 @@
+body {
+    padding-top: 1rem;
+}
+
+.card {
+    margin-bottom: 1rem;
+}
+
+.error-message {
+    color: #dc3545;
+    margin-bottom: 1rem;
+}
+
+.busy-overlay {
+    position: relative;
+    opacity: 0.6;
+    pointer-events: none;
+}

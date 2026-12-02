@@ -1,0 +1,76 @@
+@page "/conversations"
+@inject IConversationService ConversationService
+
+<PageTitle>Чат</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Мои диалоги</h3>
+</div>
+
+@if (IsBusy)
+{
+    <div class="text-center py-4"><div class="spinner-border"></div></div>
+}
+else if (conversationList == null)
+{
+    <div class="text-center py-4">Загрузка...</div>
+}
+else if (!conversationList.Any())
+{
+    <div class="text-center py-4 text-muted">Диалогов нет</div>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var conv in conversationList)
+        {
+            <a href="@($"/conversationdetail?id={conv.Id}")" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-1">@conv.Title ?? (@conv.Kind == "Direct" ? "Личный диалог" : "Групповой чат")</h6>
+                    <small class="text-muted">@conv.CreatedAt:dd.MM.yyyy HH:mm</small>
+                </div>
+                @if (conv.LastMessage is not null)
+                {
+                    <div class="text-truncate" style="max-width: 200px;">
+                        <strong>@conv.LastMessage.SenderUserId:</strong> @conv.LastMessage.Body
+                    </div>
+                }
+            </a>
+        }
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(ErrorMessage))
+{
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
+
+@code {
+    private List<ConversationListItemDto>? conversationList;
+    private bool IsBusy;
+    private string? ErrorMessage;
+
+    private async Task LoadConversations()
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+        try
+        {
+            var result = await ConversationService.GetMineAsync();
+            if (result.IsSuccess)
+                conversationList = result.Value?.ToList() ?? new();
+            else
+                ErrorMessage = result.Detail ?? "Ошибка загрузки";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    protected override async Task OnInitializedAsync() => await LoadConversations();
+}

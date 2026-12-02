@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
+             xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
+             x:Class="TutorPupil.Maui.Views.DictionaryPage"
+             Title="Словарь">
+
+    <ContentPage.BindingContext>
+        <vm:DictionaryViewModel />
+    </ContentPage.BindingContext>
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Обновить" Command="{Binding LoadDictionaryCommand}" />
+        <ToolbarItem Text="Создать" Command="{Binding CreateEntryCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <VerticalStackLayout Spacing="0">
+
+        <StackLayout Padding="10" BackgroundColor="{StaticResource SurfaceColor}">
+            <Entry Text="{Binding SourceLanguage}" Placeholder="Язык оригинала (ISO)" />
+            <Entry Text="{Binding TargetLanguage}" Placeholder="Язык перевода (ISO)" />
+            <Entry Text="{Binding Query}" Placeholder="Поиск" />
+            <CheckBox IsChecked="{Binding IncludeArchived}" />
+            <Label Text="Включить архив" FontSize="14" />
+            <Button Text="Загрузить" Command="{Binding LoadDictionaryCommand}" />
+        </StackLayout>
+
+        <CollectionView ItemsSource="{Binding Items}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="dto:DictionaryEntryDto">
+                    <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
+                        <VerticalStackLayout Spacing="5">
+                            <Label Text="{Binding Word}" FontAttributes="Bold" FontSize="18" />
+                            <Label Text="{Binding Translation}" FontSize="16" />
+                            <Label Text="{Binding SourceLanguage} → {Binding TargetLanguage}" FontSize="14" TextColor="{StaticResource SecondaryColor}" />
+                        </VerticalStackLayout>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}"
+               IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+
+        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+    </VerticalStackLayout>
+
+</ContentPage>

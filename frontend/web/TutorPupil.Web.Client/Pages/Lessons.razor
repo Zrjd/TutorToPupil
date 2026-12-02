@@ -1,0 +1,82 @@
+@page "/lessons"
+@inject ILessonService LessonService
+
+<PageTitle>Мои уроки</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Мои уроки</h3>
+</div>
+
+@if (IsBusy)
+{
+    <div class="text-center py-4"><div class="spinner-border"></div></div>
+}
+else if (lessonList == null)
+{
+    <div class="text-center py-4">Загрузка...</div>
+}
+else if (!lessonList.Any())
+{
+    <div class="text-center py-4 text-muted">Уроков нет</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Статус</th>
+                    <th>Время</th>
+                    <th>Длительность</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var lesson in lessonList)
+                {
+                    <tr>
+                        <td>
+                            <span class="badge @(lesson.Status == "Scheduled" ? "bg-primary" : "bg-secondary")">@lesson.Status</span>
+                        </td>
+                        <td>@lesson.ScheduledAt:dd.MM.yyyy HH:mm</td>
+                        <td>@lesson.DurationMinutes мин</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(ErrorMessage))
+{
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
+
+@code {
+    private List<LessonDto>? lessonList;
+    private bool IsBusy;
+    private string? ErrorMessage;
+
+    private async Task LoadLessons()
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+        try
+        {
+            var result = await LessonService.GetAllAsync();
+            if (result.IsSuccess)
+                lessonList = result.Value?.ToList() ?? new();
+            else
+                ErrorMessage = result.Detail ?? "Ошибка загрузки";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    protected override async Task OnInitializedAsync() => await LoadLessons();
+}
