@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using Microsoft.Maui.Storage;
 using TutorPupil.Client.Services;
 
@@ -8,18 +9,18 @@ public class MauiAuthService : AuthService
 {
     public MauiAuthService(HttpClient httpClient, string baseUrl) : base(httpClient, baseUrl) { }
 
-    protected override void SaveToken(string token)
+    protected override async Task SaveTokenAsync(string token)
     {
-        SecureStorage.SetAsync("tutorpupil_jwt_token", token).Wait();
+        await SecureStorage.SetAsync("tutorpupil_jwt_token", token);
     }
 
-    protected override string? LoadToken()
+    protected override async Task<string?> LoadTokenAsync()
     {
-        return SecureStorage.GetAsync("tutorpupil_jwt_token").Result;
+        return await SecureStorage.GetAsync("tutorpupil_jwt_token");
     }
 
-    protected override void RemoveToken()
+    protected override async Task RemoveTokenAsync()
     {
-        SecureStorage.Remove("tutorpupil_jwt_token");
+        await Task.Run(() => SecureStorage.Remove("tutorpupil_jwt_token"));
     }
 }

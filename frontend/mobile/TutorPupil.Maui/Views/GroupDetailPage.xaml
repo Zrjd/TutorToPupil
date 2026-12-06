@@ -6,10 +6,6 @@
              x:Class="TutorPupil.Maui.Views.GroupDetailPage"
              Title="Группа">
 
-    <ContentPage.BindingContext>
-        <vm:GroupDetailViewModel />
-    </ContentPage.BindingContext>
-
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Загрузить" Command="{Binding LoadCommand}" />
     </ContentPage.ToolbarItems>

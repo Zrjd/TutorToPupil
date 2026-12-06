@@ -26,7 +26,7 @@ public class AuthService : ApiClient
         if (result.IsSuccess && result.Value is not null)
         {
             SetToken(result.Value.Token);
-            SaveToken(result.Value.Token);
+            await SaveTokenAsync(result.Value.Token);
         }
         return result;
     }
@@ -35,21 +35,38 @@ public class AuthService : ApiClient
     public void Logout()
     {
         ClearToken();
-        RemoveToken();
+        _ = RemoveTokenAsync();
     }
 
     /// <summary>Получить сохранённый токен (из защищённого хранилища платформы).</summary>
     public string? GetStoredToken() => LoadToken();
+
+    /// <summary>Получить сохранённый токен асинхронно.</summary>
+    public Task<string?> GetStoredTokenAsync() => LoadTokenAsync();
 
     /// <summary>Установить токен извне (например, после восстановления из SecureStorage).</summary>
     public void SetStoredToken(string? token)
     {
         SetToken(token);
         if (token is null)
-            RemoveToken();
+            _ = RemoveTokenAsync();
         else
-            SaveToken(token);
+            _ = SaveTokenAsync(token);
     }
+
+    /// <summary>Установить токен извне асинхронно.</summary>
+    public async Task SetStoredTokenAsync(string? token)
+    {
+        SetToken(token);
+        if (token is null)
+            await RemoveTokenAsync();
+        else
+            await SaveTokenAsync(token);
+    }
+
+    protected virtual Task SaveTokenAsync(string token) => Task.CompletedTask;
+    protected virtual Task<string?> LoadTokenAsync() => Task.FromResult<string?>(null);
+    protected virtual Task RemoveTokenAsync() => Task.CompletedTask;
 
     protected virtual void SaveToken(string token) { }
     protected virtual string? LoadToken() => null;

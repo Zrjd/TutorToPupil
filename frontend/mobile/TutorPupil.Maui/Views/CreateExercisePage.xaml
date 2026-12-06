@@ -5,10 +5,6 @@
              x:Class="TutorPupil.Maui.Views.CreateExercisePage"
              Title="Создание упражнения">
 
-    <ContentPage.BindingContext>
-        <vm:CreateExerciseViewModel />
-    </ContentPage.BindingContext>
-
     <ScrollView>
         <VerticalStackLayout Spacing="20" Padding="30">
 

@@ -6,10 +6,6 @@
              x:Class="TutorPupil.Maui.Views.AssignmentDetailPage"
              Title="Задание">
 
-    <ContentPage.BindingContext>
-        <vm:AssignmentDetailViewModel />
-    </ContentPage.BindingContext>
-
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Загрузить" Command="{Binding LoadCommand}" />
     </ContentPage.ToolbarItems>

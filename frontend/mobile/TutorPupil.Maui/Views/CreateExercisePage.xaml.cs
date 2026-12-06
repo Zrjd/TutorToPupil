@@ -7,6 +7,7 @@ public partial class CreateExercisePage : ContentPage
     public CreateExercisePage()
     {
         InitializeComponent();
+        BindingContext = MauiProgram.Services.GetRequiredService<CreateExerciseViewModel>();
     }
 
     protected override void OnNavigatedTo(NavigatedToEventArgs args)

@@ -6,10 +6,6 @@
              x:Class="TutorPupil.Maui.Views.ExercisesPage"
              Title="Упражнения">
 
-    <ContentPage.BindingContext>
-        <vm:ExercisesViewModel />
-    </ContentPage.BindingContext>
-
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Обновить" Command="{Binding LoadExercisesCommand}" />
     </ContentPage.ToolbarItems>

@@ -6,10 +6,6 @@
              x:Class="TutorPupil.Maui.Views.ChatPage"
              Title="Чат">
 
-    <ContentPage.BindingContext>
-        <vm:ChatViewModel />
-    </ContentPage.BindingContext>
-
     <VerticalStackLayout Spacing="0">
 
         <CollectionView ItemsSource="{Binding Items}">

@@ -6,10 +6,6 @@
              x:Class="TutorPupil.Maui.Views.GroupsPage"
              Title="Мои группы">
 
-    <ContentPage.BindingContext>
-        <vm:GroupsViewModel />
-    </ContentPage.BindingContext>
-
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Обновить" Command="{Binding LoadGroupsCommand}" />
     </ContentPage.ToolbarItems>

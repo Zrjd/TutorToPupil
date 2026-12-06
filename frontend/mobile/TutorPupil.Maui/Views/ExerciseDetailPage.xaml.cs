@@ -7,6 +7,7 @@ public partial class ExerciseDetailPage : ContentPage
     public ExerciseDetailPage()
     {
         InitializeComponent();
+        BindingContext = MauiProgram.Services.GetRequiredService<ExerciseDetailViewModel>();
     }
 
     protected override void OnNavigatedTo(NavigatedToEventArgs args)

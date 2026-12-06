@@ -7,6 +7,7 @@ public partial class GroupDetailPage : ContentPage
     public GroupDetailPage()
     {
         InitializeComponent();
+        BindingContext = MauiProgram.Services.GetRequiredService<GroupDetailViewModel>();
     }
 
     protected override void OnNavigatedTo(NavigatedToEventArgs args)

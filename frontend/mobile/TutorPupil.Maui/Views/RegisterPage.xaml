@@ -3,11 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
              x:Class="TutorPupil.Maui.Views.RegisterPage"
-             Title="Регистрация">
-
-    <ContentPage.BindingContext>
-        <vm:RegisterViewModel />
-    </ContentPage.BindingContext>
+             Title="Регистрация"
+             x:DataType="vm:RegisterViewModel">
 
     <ScrollView>
         <VerticalStackLayout Spacing="20" Padding="30">

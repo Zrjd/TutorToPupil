@@ -7,6 +7,7 @@ public partial class AssignmentDetailPage : ContentPage
     public AssignmentDetailPage()
     {
         InitializeComponent();
+        BindingContext = MauiProgram.Services.GetRequiredService<AssignmentDetailViewModel>();
     }
 
     protected override void OnNavigatedTo(NavigatedToEventArgs args)

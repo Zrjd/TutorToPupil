@@ -6,10 +6,6 @@
              x:Class="TutorPupil.Maui.Views.DictionaryPage"
              Title="Словарь">
 
-    <ContentPage.BindingContext>
-        <vm:DictionaryViewModel />
-    </ContentPage.BindingContext>
-
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Обновить" Command="{Binding LoadDictionaryCommand}" />
         <ToolbarItem Text="Создать" Command="{Binding CreateEntryCommand}" />

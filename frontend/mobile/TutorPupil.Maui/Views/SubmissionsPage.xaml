@@ -6,10 +6,6 @@
              x:Class="TutorPupil.Maui.Views.SubmissionsPage"
              Title="История попыток">
 
-    <ContentPage.BindingContext>
-        <vm:SubmissionsViewModel />
-    </ContentPage.BindingContext>
-
     <RefreshView IsRefreshing="{Binding IsBusy}" Command="{Binding LoadSubmissionsCommand}">
         <CollectionView ItemsSource="{Binding Items}">
             <CollectionView.ItemTemplate>

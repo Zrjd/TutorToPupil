@@ -5,10 +5,6 @@
              x:Class="TutorPupil.Maui.Views.DictionaryDetailPage"
              Title="Словарная запись">
 
-    <ContentPage.BindingContext>
-        <vm:DictionaryDetailViewModel />
-    </ContentPage.BindingContext>
-
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Загрузить" Command="{Binding LoadCommand}" />
     </ContentPage.ToolbarItems>

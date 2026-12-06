@@ -1,11 +1,14 @@
 using Microsoft.Extensions.Logging;
 using TutorPupil.Client.Services;
 using TutorPupil.Maui.Services;
+using TutorPupil.Maui.ViewModels;
 
 namespace TutorPupil.Maui;
 
 public static class MauiProgram
 {
+    public static IServiceProvider Services { get; private set; } = null!;
+
     public static MauiApp CreateMauiApp()
     {
         var builder = MauiApp.CreateBuilder();
@@ -35,7 +38,26 @@ public static class MauiProgram
         builder.Services.AddSingleton<IConversationService>(sp => new ConversationService(sp.GetRequiredService<HttpClient>(), baseUrl));
         builder.Services.AddSingleton<IPupilExerciseService>(sp => new PupilExerciseService(sp.GetRequiredService<HttpClient>(), baseUrl));
 
-        return builder.Build();
+        // ViewModels with dependencies are resolved via DI (not by XAML parameterless ctor).
+        builder.Services.AddTransient<LoginViewModel>();
+        builder.Services.AddTransient<RegisterViewModel>();
+        builder.Services.AddTransient<AssignmentDetailViewModel>();
+        builder.Services.AddTransient<AssignmentsViewModel>();
+        builder.Services.AddTransient<ChatViewModel>();
+        builder.Services.AddTransient<CreateExerciseViewModel>();
+        builder.Services.AddTransient<DictionaryDetailViewModel>();
+        builder.Services.AddTransient<DictionaryViewModel>();
+        builder.Services.AddTransient<ExerciseDetailViewModel>();
+        builder.Services.AddTransient<ExercisesViewModel>();
+        builder.Services.AddTransient<GroupDetailViewModel>();
+        builder.Services.AddTransient<GroupsViewModel>();
+        builder.Services.AddTransient<LessonsViewModel>();
+        builder.Services.AddTransient<ProfileViewModel>();
+        builder.Services.AddTransient<SubmissionsViewModel>();
+
+        var app = builder.Build();
+        Services = app.Services;
+        return app;
     }
 }
 
