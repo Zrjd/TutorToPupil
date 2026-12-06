@@ -1,0 +1,22 @@
+<Solution>
+  <Folder Name="/Backend/src/">
+    <Project Path="Backend/src/TutorPupil.Api/TutorPupil.Api.csproj" />
+    <Project Path="Backend/src/TutorPupil.Application/TutorPupil.Application.csproj" />
+    <Project Path="Backend/src/TutorPupil.Infrastructure/TutorPupil.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Backend/tests/">
+    <Project Path="Backend/tests/TutorPupil.Api.Tests/TutorPupil.Api.Tests.csproj" />
+    <Project Path="Backend/tests/TutorPupil.Application.Tests/TutorPupil.Application.Tests.csproj" />
+    <Project Path="Backend/tests/TutorPupil.Infrastructure.Tests/TutorPupil.Infrastructure.Tests.csproj" />
+  </Folder>
+  <Folder Name="/frontend/mobile/">
+    <Project Path="frontend/mobile/TutorPupil.Maui/TutorPupil.Maui.csproj" />
+  </Folder>
+  <Folder Name="/frontend/shared/">
+    <Project Path="frontend/shared/TutorPupil.Client.Contracts/TutorPupil.Client.Contracts.csproj" />
+    <Project Path="frontend/shared/TutorPupil.Client.Services/TutorPupil.Client.Services.csproj" />
+  </Folder>
+  <Folder Name="/frontend/web/">
+    <Project Path="frontend/web/TutorPupil.Web.Client/TutorPupil.Web.Client.csproj" />
+  </Folder>
+</Solution>

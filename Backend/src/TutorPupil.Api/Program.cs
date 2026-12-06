@@ -122,7 +122,7 @@ if (app.Environment.IsDevelopment())
     {
         c.SwaggerEndpoint("/swagger/v1/swagger.json", "TutorPupil API v1");
         // Чтобы swagger открывался сразу по корню http://localhost:5000/, раскомментируй:
-        // c.RoutePrefix = string.Empty; 
+        c.RoutePrefix = string.Empty; 
     });
 }
 

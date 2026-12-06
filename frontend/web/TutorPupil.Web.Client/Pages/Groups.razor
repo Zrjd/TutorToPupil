@@ -4,7 +4,7 @@
 <PageTitle>Мои группы</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3>Мои группы</h3>
+    <h1>Мои группы</h1>
     <button class="btn btn-primary" @onclick="CreateGroup">Новая группа</button>
 </div>
 
@@ -28,8 +28,8 @@ else
             <div class="col-md-4">
                 <div class="card">
                     <div class="card-body">
-                        <h5 class="card-title">@group.Name</h5>
-                        <p class="card-text">Создан: @group.CreatedAt:dd.MM.yyyy</p>
+                        <h2 class="card-title">@group.Name</h2>
+                        <p class="card-text">Создан: @group.CreatedAt.ToString("dd.MM.yyyy")</p>
                         @if (group.IsArchived)
                         {
                             <span class="badge bg-warning">В архиве</span>

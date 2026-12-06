@@ -5,7 +5,7 @@
 <PageTitle>История попыток</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3>История попыток</h3>
+    <h1>История попыток</h1>
     <NavLink class="btn btn-outline-secondary" href="/assignments">К заданиям</NavLink>
 </div>
 
@@ -41,7 +41,7 @@ else
                         <td>@s.Submission.AttemptNumber</td>
                         <td>@s.Submission.Score / @s.Submission.MaxScore</td>
                         <td>@s.Submission.Status</td>
-                        <td>@s.Submission.StartedAt.ToLocalTime():dd.MM.yyyy HH:mm</td>
+                        <td>@s.Submission.StartedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
                         <td>@(s.Submission.SubmittedAt?.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "—")</td>
                     </tr>
                 }

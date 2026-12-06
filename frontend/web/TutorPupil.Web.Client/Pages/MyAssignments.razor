@@ -4,7 +4,7 @@
 <PageTitle>Мои задания</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3>Мои задания</h3>
+    <h1>Мои задания</h1>
     <button class="btn btn-outline-secondary" @onclick="Load">Обновить</button>
 </div>
 
@@ -28,12 +28,12 @@ else
             <div class="col-md-6 mb-3">
                 <div class="card h-100">
                     <div class="card-body">
-                        <h5 class="card-title">@a.ExerciseTitle</h5>
+                        <h2 class="card-title">@a.ExerciseTitle</h2>
                         <p class="card-text mb-1">
                             <span class="badge bg-secondary">@a.ExerciseType</span>
                             @if (a.DueAt is not null)
                             {
-                                <span class="ms-2 text-muted">до @a.DueAt.Value.ToLocalTime():dd.MM.yyyy HH:mm</span>
+                                <span class="ms-2 text-muted">до @a.DueAt.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
                             }
                         </p>
                         <p class="card-text">
@@ -42,7 +42,7 @@ else
                                 Лучший балл: @(a.BestScore?.ToString() ?? "—") / @a.MaxScore
                                 @if (a.LastSubmittedAt is not null)
                                 {
-                                    <text>· сдано @a.LastSubmittedAt.Value.ToLocalTime():dd.MM.yyyy HH:mm</text>
+                                    <text>· сдано @a.LastSubmittedAt.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</text>
                                 }
                             </small>
                         </p>

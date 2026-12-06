@@ -1,13 +1,44 @@
-<Router AppAssembly typeof(Program).Assembly>
-    <Found Context="routeData">
-        <RouteView RouteData="routeData" DefaultLayout typeof(MainLayout) />
-    </Found>
-    <NotFound>
-        <PageTitle>Не найдено</PageTitle>
-        <CascadingAuthenticationState>
-            <LayoutView Layout typeof(MainLayout)>
-                <p>Ресурс не найден</p>
+@inject AuthService Auth
+
+@if (_ready)
+{
+    <Router AppAssembly="@typeof(Program).Assembly">
+        <Found Context="routeData">
+            <RouteView RouteData="routeData" DefaultLayout="@typeof(MainLayout)" />
+        </Found>
+        <NotFound>
+            <PageTitle>Страница не найдена · TutorPupil</PageTitle>
+            <LayoutView Layout="@typeof(MainLayout)">
+                <div class="not-found">
+                    <p class="eyebrow">Ошибка 404</p>
+                    <h1>Такой страницы нет</h1>
+                    <p>Возможно, ссылка устарела или в адресе опечатка.</p>
+                    <a class="btn btn-primary" href="/login">Перейти ко входу</a>
+                </div>
             </LayoutView>
-        </CascadingAuthenticationState>
-    </NotFound>
-</Router>
+        </NotFound>
+    </Router>
+}
+else
+{
+    <div class="boot">
+        <span class="boot-mark" aria-hidden="true">TP</span>
+        <span>Открываем тетрадь…</span>
+    </div>
+}
+
+@code {
+    private bool _ready;
+
+    /// <summary>
+    /// Восстанавливаем токен до первого запроса страниц: иначе они уходят без
+    /// заголовка Authorization и получают 401 при перезагрузке.
+    /// </summary>
+    protected override async Task OnInitializedAsync()
+    {
+        if (Auth is BlazorAuthService blazorAuth)
+            await blazorAuth.InitializeAsync();
+
+        _ready = true;
+    }
+}

@@ -4,7 +4,7 @@
 <PageTitle>Мои упражнения</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3>Мои упражнения</h3>
+    <h1>Мои упражнения</h1>
     <div>
         <NavLink class="btn btn-outline-primary me-2" href="createexercise?type=Vocabulary">Словарное</NavLink>
         <NavLink class="btn btn-outline-primary me-2" href="createexercise?type=GapFill">С пропусками</NavLink>
@@ -50,7 +50,7 @@ else
             <div class="col-md-4">
                 <div class="card h-100">
                     <div class="card-body">
-                        <h5 class="card-title">@ex.Title</h5>
+                        <h2 class="card-title">@ex.Title</h2>
                         <p class="card-text">
                             <strong>Тип:</strong> @ex.Type<br />
                             <strong>Статус:</strong> @(ex.IsArchived ? "В архиве" : "Активно")

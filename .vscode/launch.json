@@ -2,10 +2,10 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": ".NET Core Launch (web)",
+            "name": "Backend (API)",
             "type": "coreclr",
             "request": "launch",
-            "preLaunchTask": "build",
+            "preLaunchTask": "prepare-backend",
             "program": "${workspaceFolder}/Backend/src/TutorPupil.Api/bin/Debug/net10.0/TutorPupil.Api.dll",
             "args": [],
             "cwd": "${workspaceFolder}/Backend/src/TutorPupil.Api",
@@ -15,7 +15,8 @@
                 "pattern": "\\bNow listening on:\\s+(https?://\\S+)"
             },
             "env": {
-                "ASPNETCORE_ENVIRONMENT": "Development"
+                "ASPNETCORE_ENVIRONMENT": "Development",
+                "ASPNETCORE_URLS": "http://localhost:5555"
             },
             "sourceFileMap": {
                 "/Views": "${workspaceFolder}/Views"
@@ -25,12 +26,26 @@
             "name": "Web (Blazor WASM)",
             "type": "blazorwasm",
             "request": "launch",
-            "preLaunchTask": "build-web",
+            "cwd": "${workspaceFolder}/frontend/web/TutorPupil.Web.Client",
+            "dotNetConfig": {
+                "prelaunchTask": "build-web"
+            },
             "url": "http://localhost:5123",
             "webRoot": "${workspaceFolder}/frontend/web/TutorPupil.Web.Client/wwwroot",
             "browser": "edge",
             "env": {
                 "ASPNETCORE_ENVIRONMENT": "Development"
+            }
+        },
+        {
+            "name": "Desktop (MAUI Windows)",
+            "type": "maui",
+            "request": "launch",
+            "preLaunchTask": "build-maui-windows",
+            "project": "${workspaceFolder}/frontend/mobile/TutorPupil.Maui/TutorPupil.Maui.csproj",
+            "targetFramework": "net10.0-windows10.0.19041.0",
+            "env": {
+                "TUTORPUPIL_API_BASE_URL": "http://localhost:5555"
             }
         },
         {
@@ -43,6 +58,24 @@
             "env": {
                 "TUTORPUPIL_API_BASE_URL": "http://10.0.2.2:5555"
             }
+        }
+    ],
+    "compounds": [
+        {
+            "name": "Web + Backend",
+            "configurations": [
+                "Backend (API)",
+                "Web (Blazor WASM)"
+            ],
+            "stopAll": true
+        },
+        {
+            "name": "Desktop + Backend",
+            "configurations": [
+                "Backend (API)",
+                "Desktop (MAUI Windows)"
+            ],
+            "stopAll": true
         }
     ]
 }

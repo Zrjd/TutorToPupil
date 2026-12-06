@@ -1,7 +1,7 @@
 ---
 description: Recipe for running the backend locally with Docker Compose.
 globs: ["Backend/docker-compose.yml", "Backend/Dockerfile*"]
-last_verified: 2026-11-22
+last_verified: 2026-12-04
 ---
 
 # Deploy locally
@@ -42,6 +42,22 @@ dotnet ef database update \
 
 The connection string in `appsettings.json` points to `localhost:5433`, matching
 Compose.
+
+## VS Code debugging
+
+Use the Run and Debug view. Each configuration builds first and the backend
+config starts Docker Desktop if needed, then PostgreSQL with a health check.
+
+| Configuration | Starts |
+|---|---|
+| `Backend (API)` | PostgreSQL, then API on `localhost:5555` |
+| `Web (Blazor WASM)` | Web client on `localhost:5123` |
+| `Desktop (MAUI Windows)` | MAUI desktop app against `localhost:5555` |
+| `Web + Backend` | Backend and web client together |
+| `Desktop + Backend` | Backend and MAUI desktop app together |
+
+The web configuration starts and stops its own dev server. The backend
+configuration starts Docker Desktop when the daemon is not running.
 
 ## Logs and stop
 

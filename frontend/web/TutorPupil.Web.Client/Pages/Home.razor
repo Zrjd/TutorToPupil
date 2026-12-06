@@ -1,0 +1,27 @@
+@page "/"
+@inject AuthService Auth
+@inject NavigationManager Nav
+
+<PageTitle>TutorPupil</PageTitle>
+
+@if (!string.IsNullOrEmpty(ErrorText))
+{
+    <div class="alert alert-danger" role="alert">@ErrorText</div>
+}
+
+@code {
+    private string? ErrorText;
+
+    /// <summary>Главная — это вход. Авторизованных сразу уводим в кабинет.</summary>
+    protected override void OnInitialized()
+    {
+        try
+        {
+            Nav.NavigateTo(Auth.HasToken ? "/groups" : "/login");
+        }
+        catch (Exception ex)
+        {
+            ErrorText = ex.Message;
+        }
+    }
+}

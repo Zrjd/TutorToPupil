@@ -4,7 +4,7 @@
 <PageTitle>Чат</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3>Мои диалоги</h3>
+    <h1>Мои диалоги</h1>
 </div>
 
 @if (IsBusy)
@@ -26,8 +26,8 @@ else
         {
             <a href="@($"/conversationdetail?id={conv.Id}")" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
                 <div>
-                    <h6 class="mb-1">@conv.Title ?? (@conv.Kind == "Direct" ? "Личный диалог" : "Групповой чат")</h6>
-                    <small class="text-muted">@conv.CreatedAt:dd.MM.yyyy HH:mm</small>
+                    <h2 class="list-title mb-1">@conv.Title ?? (@conv.Kind == "Direct" ? "Личный диалог" : "Групповой чат")</h2>
+                    <small class="text-muted">@conv.CreatedAt.ToString("dd.MM.yyyy HH:mm")</small>
                 </div>
                 @if (conv.LastMessage is not null)
                 {

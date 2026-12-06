@@ -5,7 +5,7 @@
 <PageTitle>Диалог</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3>@ConversationTitle</h3>
+    <h1>@ConversationTitle</h1>
     <button class="btn btn-outline-primary" @onclick="LoadMessages">Обновить</button>
 </div>
 
@@ -30,7 +30,7 @@
                 <div class="d-flex mb-2 @(msg.SenderUserId == CurrentUserId ? "justify-content-end" : "justify-content-start")">
                     <div class="@(msg.SenderUserId == CurrentUserId ? "bg-primary text-white" : "bg-light") p-2 rounded" style="max-width: 70%;">
                         <div class="small">@msg.Body</div>
-                        <div class="text-opacity-75 small">@msg.SentAt:HH:mm</div>
+                        <div class="text-opacity-75 small">@msg.SentAt.ToString("HH:mm")</div>
                     </div>
                 </div>
             }

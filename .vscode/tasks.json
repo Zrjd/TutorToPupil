@@ -2,6 +2,34 @@
     "version": "2.0.0",
     "tasks": [
         {
+            "label": "docker-start",
+            "type": "process",
+            "command": "powershell",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-Command",
+                "$ErrorActionPreference = 'Continue'; docker info *> $null; if ($LASTEXITCODE -eq 0) { Write-Output 'Docker already running'; exit 0 }; $candidates = @((Join-Path $env:LOCALAPPDATA 'Programs\\DockerDesktop\\Docker Desktop.exe'), (Join-Path $env:ProgramFiles 'Docker\\Docker\\Docker Desktop.exe')); $exe = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1; if (-not $exe) { Write-Error 'Docker Desktop.exe not found. Install Docker Desktop or start it manually.'; exit 1 }; Write-Output ('Starting Docker Desktop: ' + $exe); Start-Process -FilePath $exe; $deadline = (Get-Date).AddSeconds(180); while ((Get-Date) -lt $deadline) { docker info *> $null; if ($LASTEXITCODE -eq 0) { Write-Output 'Docker daemon is ready'; exit 0 }; Start-Sleep -Seconds 2 }; Write-Error 'Docker daemon did not become ready within 180 seconds.'; exit 1"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "db-up",
+            "type": "process",
+            "command": "docker",
+            "args": [
+                "compose",
+                "-f",
+                "${workspaceFolder}/Backend/docker-compose.yml",
+                "up",
+                "-d",
+                "--wait",
+                "db"
+            ],
+            "problemMatcher": []
+        },
+        {
             "label": "build",
             "command": "dotnet",
             "type": "process",
@@ -12,6 +40,16 @@
                 "/consoleloggerparameters:NoSummary;ForceNoAlign"
             ],
             "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "prepare-backend",
+            "dependsOn": [
+                "docker-start",
+                "db-up",
+                "build"
+            ],
+            "dependsOrder": "sequence",
+            "problemMatcher": []
         },
         {
             "label": "build-web",
@@ -34,6 +72,20 @@
                 "${workspaceFolder}/frontend/mobile/TutorPupil.Maui/TutorPupil.Maui.csproj",
                 "-f",
                 "net10.0-android",
+                "/property:GenerateFullPaths=true",
+                "/consoleloggerparameters:NoSummary;ForceNoAlign"
+            ],
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "build-maui-windows",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "build",
+                "${workspaceFolder}/frontend/mobile/TutorPupil.Maui/TutorPupil.Maui.csproj",
+                "-f",
+                "net10.0-windows10.0.19041.0",
                 "/property:GenerateFullPaths=true",
                 "/consoleloggerparameters:NoSummary;ForceNoAlign"
             ],

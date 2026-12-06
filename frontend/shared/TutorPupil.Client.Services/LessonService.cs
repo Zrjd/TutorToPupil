@@ -9,8 +9,8 @@ public class LessonService : ApiClient, ILessonService
     public LessonService(HttpClient httpClient, string baseUrl) : base(httpClient, baseUrl) { }
 
     public Task<ServiceResult<List<LessonDto>>> GetAllAsync(CancellationToken ct = default) =>
-        GetAsync<List<LessonDto>>("api/lessons", ct);
+        GetAsync<List<LessonDto>>("api/Lesson", ct);
 
     public Task<ServiceResult<LessonDto>> CreateAsync(ScheduleLessonRequest request, CancellationToken ct = default) =>
-        PostAsync<LessonDto>("api/lessons", request, ct);
+        PostAsync<LessonDto>("api/Lesson", request, ct);
 }

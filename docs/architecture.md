@@ -173,6 +173,28 @@ Relevant files:
 - `Backend/src/TutorPupil.Infrastructure/Data/ConversationRepository.cs`
 - `Backend/src/TutorPupil.Application/Validators/*Conversation*Validator.cs` and `SendMessageRequestValidator.cs`
 
+## Web client UI
+
+The Blazor WASM client uses one visual system, "Тетрадь": warm paper
+background, ink typography, a single vermilion accent, hard offset shadows.
+
+| File | Purpose |
+|---|---|
+| `frontend/web/TutorPupil.Web.Client/wwwroot/css/fonts.css` | `@font-face` rules for self-hosted woff2 subsets |
+| `frontend/web/TutorPupil.Web.Client/wwwroot/fonts/` | Literata, Golos Text, JetBrains Mono (latin + cyrillic) |
+| `frontend/web/TutorPupil.Web.Client/wwwroot/css/app.css` | design tokens and Bootstrap component overrides |
+| `frontend/web/TutorPupil.Web.Client/wwwroot/lib/bootstrap/` | vendored Bootstrap CSS; the grid and utility classes stay in use |
+| `frontend/web/TutorPupil.Web.Client/AuthLayout.razor` | two-column shell for `/login` and `/register` |
+
+Rules:
+
+- No external CDN: fonts and Bootstrap are served from `wwwroot`.
+- Change colors, spacing, radius, and shadows only through the CSS custom
+  properties at the top of `app.css`.
+- Pages keep Bootstrap grid classes (`row`, `col-md-*`, `d-flex`). Visual
+  classes (`card`, `btn`, `badge`, `alert`, `table`) are restyled in `app.css`.
+- Every page has exactly one `<h1>`; section and card headings start at `<h2>`.
+
 ## Unimplemented endpoints
 
 None. Groups and conversations were implemented on 2026-12-02; the flows above
