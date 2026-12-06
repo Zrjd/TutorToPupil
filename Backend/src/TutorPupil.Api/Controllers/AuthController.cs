@@ -7,6 +7,8 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using TutorPupil.Api.Configuration;
+using TutorPupil.Application.Requests;
+using TutorPupil.Application.Resources;
 using TutorPupil.Infrastructure.Entities;
 
 namespace TutorPupil.Api.Controllers;
@@ -15,54 +17,42 @@ namespace TutorPupil.Api.Controllers;
 [Route("api/[controller]")]
 public class AuthController : ControllerBase
 {
-    /// <summary>Roles a user may pick during self-registration.</summary>
-    private static readonly HashSet<string> AllowedRoles =
-        new(StringComparer.OrdinalIgnoreCase) { "Tutor", "Pupil" };
-
     private readonly UserManager<UserEntity> _userManager;
     private readonly SignInManager<UserEntity> _signInManager;
     private readonly JwtOptions _jwt;
+    private readonly IdentityOptions _identityOptions;
 
     public AuthController(
         UserManager<UserEntity> userManager,
         SignInManager<UserEntity> signInManager,
-        IOptions<JwtOptions> jwtOptions)
+        IOptions<JwtOptions> jwtOptions,
+        IOptions<IdentityOptions> identityOptions)
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _jwt = jwtOptions.Value;
+        _identityOptions = identityOptions.Value;
     }
 
     [AllowAnonymous]
     [HttpPost("register")]
+    [ProducesResponseType(200)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
     public async Task<IActionResult> Register([FromBody] RegisterRequest request)
     {
-        if (!AllowedRoles.Contains(request.Role))
-        {
-            return BadRequest(new ProblemDetails
-            {
-                Title = "Недопустимая роль",
-                Detail = "Допустимые роли: Tutor, Pupil.",
-                Status = 400
-            });
-        }
-
-        var role = request.Role.Trim();
-        role = char.ToUpperInvariant(role[0]) + role[1..].ToLowerInvariant();
-
         var user = new UserEntity
         {
             UserName = request.Email,
             Email = request.Email,
             FullName = request.FullName,
-            Role = role
+            Role = AuthRoles.Normalize(request.Role)
         };
 
         var result = await _userManager.CreateAsync(user, request.Password);
-
         if (!result.Succeeded)
         {
-            return BadRequest(result.Errors);
+            AddIdentityErrors(result);
+            return ValidationProblem(ModelState);
         }
 
         return Ok(new { Message = "Пользователь успешно зарегистрирован" });
@@ -70,23 +60,57 @@ public class AuthController : ControllerBase
 
     [AllowAnonymous]
     [HttpPost("login")]
+    [ProducesResponseType(200)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
     public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
         var user = await _userManager.FindByEmailAsync(request.Email);
-        if (user == null)
-        {
-            return Unauthorized("Неверный email или пароль");
-        }
+        if (user is null)
+            return InvalidCredentials();
 
         var result = await _signInManager.CheckPasswordSignInAsync(user, request.Password, false);
         if (!result.Succeeded)
-        {
-            return Unauthorized("Неверный email или пароль");
-        }
+            return InvalidCredentials();
 
         var token = GenerateJwtToken(user);
         return Ok(new { Token = token });
     }
+
+    /// <summary>Единый ответ для неверного email или пароля.</summary>
+    private IActionResult InvalidCredentials()
+    {
+        var message = AuthMessages.Get(AuthMessages.Keys.CredentialsInvalid);
+        ModelState.AddModelError("form", message);
+        return ValidationProblem(new ValidationProblemDetails(ModelState)
+        {
+            Detail = message,
+            Status = StatusCodes.Status400BadRequest
+        });
+    }
+
+    /// <summary>Переводит ошибки Identity в ключи полей формы.</summary>
+    private void AddIdentityErrors(IdentityResult result)
+    {
+        foreach (var error in result.Errors)
+        {
+            var (field, key, args) = MapIdentityError(error.Code);
+            ModelState.AddModelError(field, AuthMessages.Get(key, args));
+        }
+    }
+
+    private (string Field, string Key, object?[] Args) MapIdentityError(string code) => code switch
+    {
+        nameof(IdentityErrorDescriber.DuplicateEmail) => ("email", AuthMessages.Keys.EmailTaken, []),
+        nameof(IdentityErrorDescriber.DuplicateUserName) => ("email", AuthMessages.Keys.EmailTaken, []),
+        nameof(IdentityErrorDescriber.InvalidEmail) => ("email", AuthMessages.Keys.EmailInvalid, []),
+        nameof(IdentityErrorDescriber.InvalidUserName) => ("email", AuthMessages.Keys.EmailInvalid, []),
+        nameof(IdentityErrorDescriber.PasswordTooShort) => ("password", AuthMessages.Keys.PasswordTooShort, [_identityOptions.Password.RequiredLength]),
+        nameof(IdentityErrorDescriber.PasswordRequiresUpper) => ("password", AuthMessages.Keys.PasswordRequiresUpper, []),
+        nameof(IdentityErrorDescriber.PasswordRequiresLower) => ("password", AuthMessages.Keys.PasswordRequiresLower, []),
+        nameof(IdentityErrorDescriber.PasswordRequiresDigit) => ("password", AuthMessages.Keys.PasswordRequiresDigit, []),
+        nameof(IdentityErrorDescriber.PasswordRequiresNonAlphanumeric) => ("password", AuthMessages.Keys.PasswordRequiresNonAlphanumeric, []),
+        _ => ("form", AuthMessages.Keys.RegistrationFailed, [])
+    };
 
     private string GenerateJwtToken(UserEntity user)
     {
@@ -112,6 +136,3 @@ public class AuthController : ControllerBase
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 }
-
-public record RegisterRequest(string Email, string Password, string FullName, string Role);
-public record LoginRequest(string Email, string Password);

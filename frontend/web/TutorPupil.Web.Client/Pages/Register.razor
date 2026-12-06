@@ -1,74 +1,179 @@
 @page "/register"
+@layout AuthLayout
 @inject AuthService AuthService
 
-<PageTitle>Регистрация</PageTitle>
+<PageTitle>Регистрация · TutorPupil</PageTitle>
 
-<div class="row justify-content-center">
-    <div class="col-md-4">
-        <div class="card">
-            <div class="card-body">
-                <h3 class="card-title text-center mb-4">Регистрация</h3>
-                
-                <EditForm Model="registerRequest" OnValidSubmit="HandleRegister">
-                    <div class="mb-3">
-                        <label class="form-label">Полное имя</label>
-                        <InputText class="form-control" @bind-Value="registerRequest.FullName" />
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Email</label>
-                        <InputText class="form-control" @bind-Value="registerRequest.Email" />
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Пароль</label>
-                        <InputText type="password" class="form-control" @bind-Value="registerRequest.Password" />
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Роль</label>
-                        <InputSelect class="form-select" @bind-Value="registerRequest.Role">
-                            <option value="Pupil">Ученик</option>
-                            <option value="Tutor">Репетитор</option>
-                        </InputSelect>
-                    </div>
-                    <button type="submit" class="btn btn-primary w-100" disabled="@IsBusy">Зарегистрироваться</button>
-                </EditForm>
+<section class="auth-aside">
+    <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">TP</span>
+        <span class="brand-text">
+            <span class="brand-name">TutorPupil</span>
+            <span class="brand-note">учебная тетрадь</span>
+        </span>
+    </a>
 
-                <div class="mt-3 text-center">
-                    <p>Уже есть аккаунт? <NavLink href="login">Войти</NavLink></p>
-                </div>
-
-                @if (!string.IsNullOrEmpty(ErrorMessage))
-                {
-                    <div class="alert alert-danger mt-3">@ErrorMessage</div>
-                }
-            </div>
-        </div>
+    <div class="auth-aside-body">
+        <p class="eyebrow">Новый аккаунт</p>
+        <h1 class="auth-display">
+            Заведите тетрадь — <em>репетитор или ученик</em>.
+        </h1>
+        <p class="auth-lead">
+            Роль выбирается один раз при регистрации. Дальше кабинет сам
+            покажет нужные разделы.
+        </p>
+        <ol class="auth-points">
+            <li>Репетитор: группы, упражнения, задания</li>
+            <li>Ученик: задания, попытки, история</li>
+            <li>Общий чат и словарь</li>
+        </ol>
     </div>
-</div>
+
+    <p class="auth-aside-foot">Локальный стенд · порт 5123</p>
+</section>
+
+<section class="auth-main">
+    <div class="auth-form">
+        <h2>Регистрация</h2>
+        <p class="auth-sub">Четыре поля — и готово</p>
+
+        <EditForm EditContext="_editContext" OnValidSubmit="HandleRegister">
+            <DataAnnotationsValidator />
+
+            @if (SummaryErrors.Count > 0)
+            {
+                <div @ref="_summary" class="validation-summary" role="alert" tabindex="-1">
+                    @foreach (var message in SummaryErrors)
+                    {
+                        <p>@message</p>
+                    }
+                </div>
+            }
+
+            <div class="auth-field">
+                <label class="form-label" for="register-name">Полное имя</label>
+                <InputText @ref="_fullNameInput"
+                           id="register-name"
+                           class="@($"form-control {FieldClass(nameof(Model.FullName))}")"
+                           autocomplete="name"
+                           aria-invalid="@AriaInvalid(nameof(Model.FullName))"
+                           aria-describedby="register-name-error"
+                           @bind-Value="Model.FullName" />
+                <ValidationMessage For="() => Model.FullName" id="register-name-error" class="field-error" />
+            </div>
+
+            <div class="auth-field">
+                <label class="form-label" for="register-email">Email</label>
+                <InputText @ref="_emailInput"
+                           id="register-email"
+                           class="@($"form-control {FieldClass(nameof(Model.Email))}")"
+                           type="email"
+                           autocomplete="email"
+                           aria-invalid="@AriaInvalid(nameof(Model.Email))"
+                           aria-describedby="register-email-error"
+                           @bind-Value="Model.Email" />
+                <ValidationMessage For="() => Model.Email" id="register-email-error" class="field-error" />
+            </div>
+
+            <div class="auth-field">
+                <label class="form-label" for="register-password">Пароль</label>
+                <InputText @ref="_passwordInput"
+                           id="register-password"
+                           class="@($"form-control {FieldClass(nameof(Model.Password))}")"
+                           type="password"
+                           autocomplete="new-password"
+                           aria-invalid="@AriaInvalid(nameof(Model.Password))"
+                           aria-describedby="register-password-error"
+                           @bind-Value="Model.Password" />
+                <ValidationMessage For="() => Model.Password" id="register-password-error" class="field-error" />
+            </div>
+
+            <div class="auth-field">
+                <label class="form-label" for="register-role">Роль</label>
+                <InputSelect @ref="_roleInput"
+                             id="register-role"
+                             class="@($"form-select {FieldClass(nameof(Model.Role))}")"
+                             aria-invalid="@AriaInvalid(nameof(Model.Role))"
+                             aria-describedby="register-role-error"
+                             @bind-Value="Model.Role">
+                    <option value="Pupil">Ученик</option>
+                    <option value="Tutor">Репетитор</option>
+                </InputSelect>
+                <ValidationMessage For="() => Model.Role" id="register-role-error" class="field-error" />
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100" disabled="@IsBusy">
+                @(IsBusy ? "Создаём…" : "Зарегистрироваться")
+            </button>
+        </EditForm>
+
+        <p class="auth-switch">
+            Уже есть аккаунт? <a href="login">Войти</a>
+        </p>
+    </div>
+</section>
 
 @code {
-    private RegisterRequest registerRequest = new() { Role = "Pupil" };
+    private RegisterRequest Model = new() { Role = "Pupil" };
+    private EditContext _editContext = default!;
+    private ValidationMessageStore _messageStore = default!;
     private bool IsBusy;
-    private string? ErrorMessage;
+    private IReadOnlyList<string> SummaryErrors = [];
+
+    private InputText? _fullNameInput;
+    private InputText? _emailInput;
+    private InputText? _passwordInput;
+    private InputSelect<string>? _roleInput;
+
+    private ElementReference _summary;
+    private bool _focusSummaryPending;
+
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        _editContext = new EditContext(Model);
+        _messageStore = new ValidationMessageStore(_editContext);
+        _editContext.OnFieldChanged += (_, e) =>
+        {
+            _messageStore.Clear(e.FieldIdentifier);
+            _editContext.NotifyValidationStateChanged();
+        };
+        _editContext.OnValidationRequested += (_, _) =>
+        {
+            _messageStore.Clear();
+        };
+    }
+
+    private string FieldClass(string propertyName)
+        => FormErrors.InvalidClass(_editContext, Model, propertyName);
+
+    private string AriaInvalid(string propertyName)
+        => FormErrors.AriaInvalid(_editContext, Model, propertyName);
 
     private async Task HandleRegister()
     {
         IsBusy = true;
-        ErrorMessage = null;
+        SummaryErrors = [];
+        _messageStore.Clear();
+
         try
         {
-            var result = await AuthService.RegisterAsync(registerRequest);
+            var result = await AuthService.RegisterAsync(Model);
             if (result.IsSuccess)
             {
                 Nav.NavigateTo("/login");
+                return;
             }
-            else
-            {
-                ErrorMessage = result.Detail ?? "Ошибка регистрации";
-            }
+
+            SummaryErrors = FormErrors.Apply(_editContext, _messageStore, Model, result);
+            await FocusFirstInvalidAsync();
+            if (SummaryErrors.Count > 0 && !_editContext.GetValidationMessages().Any())
+                _focusSummaryPending = true;
         }
         catch (Exception ex)
         {
-            ErrorMessage = ex.Message;
+            SummaryErrors = [ex.Message];
         }
         finally
         {
@@ -76,5 +181,25 @@
         }
     }
 
-    [Inject] private NavigationManager Nav { get; set; } = default!;
+    private async Task FocusFirstInvalidAsync()
+    {
+        // Order matches the form.
+        if (HasError(nameof(Model.FullName))) { if (_fullNameInput?.Element is { } e1) await e1.FocusAsync(); return; }
+        if (HasError(nameof(Model.Email))) { if (_emailInput?.Element is { } e2) await e2.FocusAsync(); return; }
+        if (HasError(nameof(Model.Password))) { if (_passwordInput?.Element is { } e3) await e3.FocusAsync(); return; }
+        if (HasError(nameof(Model.Role))) { if (_roleInput?.Element is { } e4) await e4.FocusAsync(); }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusSummaryPending)
+        {
+            _focusSummaryPending = false;
+            if (_summary.Context is not null)
+                await _summary.FocusAsync();
+        }
+    }
+
+    private bool HasError(string propertyName)
+        => _editContext.GetValidationMessages(new FieldIdentifier(Model, propertyName)).Any();
 }

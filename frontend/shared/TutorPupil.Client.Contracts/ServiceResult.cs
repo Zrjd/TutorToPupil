@@ -6,7 +6,9 @@ public enum ServiceErrorKind
     NotFound,
     Forbidden,
     Conflict,
-    NotImplemented
+    NotImplemented,
+    /// <summary>Запрос не прошёл проверку (400).</summary>
+    BadRequest
 }
 
 /// <summary>Результат операции без полезного значения.</summary>
@@ -14,11 +16,15 @@ public enum ServiceErrorKind
 /// <param name="Detail">Пояснение для клиента.</param>
 public sealed record ServiceResult(ServiceErrorKind? Error, string? Detail)
 {
+    /// <summary>Ошибки по полям формы. Ключ — имя поля запроса.</summary>
+    public IReadOnlyDictionary<string, string[]>? Errors { get; init; }
+
     public bool IsSuccess => Error is null;
 
     public static ServiceResult Ok() => new(null, null);
 
-    public static ServiceResult Fail(ServiceErrorKind error, string detail) => new(error, detail);
+    public static ServiceResult Fail(ServiceErrorKind error, string detail, IReadOnlyDictionary<string, string[]>? errors = null)
+        => new(error, detail) { Errors = errors };
 
     public static ServiceResult NotFound(string detail) => Fail(ServiceErrorKind.NotFound, detail);
 
@@ -27,6 +33,9 @@ public sealed record ServiceResult(ServiceErrorKind? Error, string? Detail)
     public static ServiceResult Conflict(string detail) => Fail(ServiceErrorKind.Conflict, detail);
 
     public static ServiceResult NotImplemented(string detail) => Fail(ServiceErrorKind.NotImplemented, detail);
+
+    public static ServiceResult BadRequest(string detail, IReadOnlyDictionary<string, string[]>? errors = null)
+        => Fail(ServiceErrorKind.BadRequest, detail, errors);
 }
 
 /// <summary>Результат операции с полезным значением.</summary>
@@ -36,11 +45,15 @@ public sealed record ServiceResult(ServiceErrorKind? Error, string? Detail)
 /// <param name="Detail">Пояснение для клиента.</param>
 public sealed record ServiceResult<T>(T? Value, ServiceErrorKind? Error, string? Detail)
 {
+    /// <summary>Ошибки по полям формы. Ключ — имя поля запроса.</summary>
+    public IReadOnlyDictionary<string, string[]>? Errors { get; init; }
+
     public bool IsSuccess => Error is null;
 
     public static ServiceResult<T> Ok(T value) => new(value, null, null);
 
-    public static ServiceResult<T> Fail(ServiceErrorKind error, string detail) => new(default, error, detail);
+    public static ServiceResult<T> Fail(ServiceErrorKind error, string detail, IReadOnlyDictionary<string, string[]>? errors = null)
+        => new(default, error, detail) { Errors = errors };
 
     public static ServiceResult<T> NotFound(string detail) => Fail(ServiceErrorKind.NotFound, detail);
 
@@ -49,4 +62,7 @@ public sealed record ServiceResult<T>(T? Value, ServiceErrorKind? Error, string?
     public static ServiceResult<T> Conflict(string detail) => Fail(ServiceErrorKind.Conflict, detail);
 
     public static ServiceResult<T> NotImplemented(string detail) => Fail(ServiceErrorKind.NotImplemented, detail);
+
+    public static ServiceResult<T> BadRequest(string detail, IReadOnlyDictionary<string, string[]>? errors = null)
+        => Fail(ServiceErrorKind.BadRequest, detail, errors);
 }

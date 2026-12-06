@@ -12,4 +12,8 @@
   <ItemGroup>
     <PackageReference Include="FluentValidation" Version="11.11.0" />
   </ItemGroup>
+  <!-- IdentityOptions для правил пароля и Microsoft.Extensions.Options. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
 </Project>

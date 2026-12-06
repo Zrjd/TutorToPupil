@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace TutorPupil.Client.Contracts;
 
 /// <summary>Ответ на успешную регистрацию.</summary>
@@ -8,33 +10,37 @@ public sealed record RegisterResponse(string Message);
 public sealed record LoginResponse(string Token);
 
 /// <summary>Данные для регистрации пользователя.</summary>
-/// <param name="Email">Электронная почта.</param>
-/// <param name="Password">Пароль.</param>
-/// <param name="FullName">Полное имя.</param>
-/// <param name="Role">Роль: Tutor или Pupil.</param>
-public sealed record RegisterRequest
+public sealed class RegisterRequest
 {
     /// <summary>Электронная почта.</summary>
+    [Required(ErrorMessage = "Укажите email.")]
+    [EmailAddress(ErrorMessage = "Некорректный email.")]
     public string Email { get; set; } = string.Empty;
 
     /// <summary>Пароль.</summary>
+    [Required(ErrorMessage = "Укажите пароль.")]
+    [MinLength(6, ErrorMessage = "Пароль должен быть не короче 6 символов.")]
     public string Password { get; set; } = string.Empty;
 
     /// <summary>Полное имя.</summary>
+    [Required(ErrorMessage = "Укажите полное имя.")]
+    [MaxLength(200, ErrorMessage = "Имя не может быть длиннее 200 символов.")]
     public string FullName { get; set; } = string.Empty;
 
     /// <summary>Роль: Tutor или Pupil.</summary>
+    [Required(ErrorMessage = "Выберите роль.")]
     public string Role { get; set; } = string.Empty;
 }
 
 /// <summary>Данные для входа.</summary>
-/// <param name="Email">Электронная почта.</param>
-/// <param name="Password">Пароль.</param>
-public sealed record LoginRequest
+public sealed class LoginRequest
 {
     /// <summary>Электронная почта.</summary>
+    [Required(ErrorMessage = "Укажите email.")]
+    [EmailAddress(ErrorMessage = "Некорректный email.")]
     public string Email { get; set; } = string.Empty;
 
     /// <summary>Пароль.</summary>
+    [Required(ErrorMessage = "Укажите пароль.")]
     public string Password { get; set; } = string.Empty;
 }
