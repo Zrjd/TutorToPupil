@@ -11,9 +11,6 @@ namespace TutorPupil.Infrastructure.Data
 
         public SentenceBuildAnswerRepository(AppDbContext db) => _db = db;
 
-        public SentenceBuildAnswerRepository()
-        {
-        }
 
         public async Task<List<SentenceBuildAnswerDto>> GetAllAsync()
         {

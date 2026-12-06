@@ -11,9 +11,6 @@ namespace TutorPupil.Infrastructure.Data
 
         public GapFillItemRepository(AppDbContext db) => _db = db;
 
-        public GapFillItemRepository()
-        {
-        }
 
         public async Task<List<GapFillItemDto>> GetAllAsync()
         {

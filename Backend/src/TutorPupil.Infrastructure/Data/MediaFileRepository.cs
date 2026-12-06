@@ -11,9 +11,7 @@ namespace TutorPupil.Infrastructure.Data
 
         public MediaFileRepository(AppDbContext db) => _db = db;
 
-        public MediaFileRepository()
-        {
-        }
+
 
         public async Task<List<MediaFileDto>> GetAllAsync()
         {

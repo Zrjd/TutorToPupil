@@ -25,10 +25,6 @@
                   ContentTemplate="{DataTemplate views:AssignmentDetailPage}"
                   Route="assignmentdetail" />
 
-    <ShellContent Title="Решение"
-                  ContentTemplate="{DataTemplate views:ExerciseSolvingPage}"
-                  Route="exercisesolving" />
-
     <ShellContent Title="История попыток"
                   ContentTemplate="{DataTemplate views:SubmissionsPage}"
                   Route="submissions" />

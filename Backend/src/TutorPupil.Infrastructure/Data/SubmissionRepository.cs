@@ -11,9 +11,6 @@ namespace TutorPupil.Infrastructure.Data
 
         public SubmissionRepository(AppDbContext db) => _db = db;
 
-        public SubmissionRepository()
-        {
-        }
 
         public async Task<List<SubmissionDto>> GetAllAsync()
         {

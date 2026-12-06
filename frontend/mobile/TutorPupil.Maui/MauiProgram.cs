@@ -43,7 +43,16 @@ internal static class Operators
 {
     public static string GetApiBaseUrl()
     {
-        // Default to localhost for emulator/simulator; can be overridden via AppCenter/Env
-        return Environment.GetEnvironmentVariable("TUTORPUPIL_API_BASE_URL") ?? "http://10.0.2.2:5000";
+        // Environment variable wins; debugger launch configs and CI can override it.
+        var configured = Environment.GetEnvironmentVariable("TUTORPUPIL_API_BASE_URL");
+        if (!string.IsNullOrWhiteSpace(configured))
+        {
+            return configured;
+        }
+
+        // 10.0.2.2 is the host machine as seen from the Android emulator.
+        return DeviceInfo.Platform == DevicePlatform.Android
+            ? "http://10.0.2.2:5555"
+            : "http://localhost:5555";
     }
 }

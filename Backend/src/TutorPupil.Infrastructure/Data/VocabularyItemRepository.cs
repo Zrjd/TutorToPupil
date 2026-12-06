@@ -11,9 +11,7 @@ namespace TutorPupil.Infrastructure.Data
 
         public VocabularyItemRepository(AppDbContext db) => _db = db;
 
-        public VocabularyItemRepository()
-        {
-        }
+ 
 
         public async Task<List<VocabularyItemDto>> GetAllAsync()
         {

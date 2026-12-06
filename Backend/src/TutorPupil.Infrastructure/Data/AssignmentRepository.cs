@@ -10,11 +10,6 @@ namespace TutorPupil.Infrastructure.Data
         private readonly AppDbContext _db;
 
         public AssignmentRepository(AppDbContext db) => _db = db;
-
-        public AssignmentRepository()
-        {
-        }
-
         public async Task<List<AssignmentDto>> GetAllAsync()
         {
             return await _db.Assignments

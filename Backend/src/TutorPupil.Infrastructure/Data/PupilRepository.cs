@@ -13,9 +13,6 @@ namespace TutorPupil.Infrastructure.Data
 
         public PupilRepository(AppDbContext db) => _db = db;
 
-        public PupilRepository()
-        {
-        }
 
         public async Task<List<PupilDto>> GetAllAsync()
         {
