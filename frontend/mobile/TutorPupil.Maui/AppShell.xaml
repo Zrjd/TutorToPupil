@@ -3,66 +3,45 @@
        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
        xmlns:views="clr-namespace:TutorPupil.Maui.Views"
        x:Class="TutorPupil.Maui.AppShell"
-       FlyoutBehavior="Disabled">
+       FlyoutBehavior="Flyout"
+       Title="TutorPupil">
 
     <ShellContent Title="Вход"
+                  FlyoutItemIsVisible="False"
                   ContentTemplate="{DataTemplate views:LoginPage}"
                   Route="login" />
 
     <ShellContent Title="Регистрация"
+                  FlyoutItemIsVisible="False"
                   ContentTemplate="{DataTemplate views:RegisterPage}"
                   Route="register" />
-
-    <ShellContent Title="Профиль"
-                  ContentTemplate="{DataTemplate views:ProfilePage}"
-                  Route="profile" />
 
     <ShellContent Title="Мои задания"
                   ContentTemplate="{DataTemplate views:AssignmentsPage}"
                   Route="assignments" />
 
-    <ShellContent Title="Задание"
-                  ContentTemplate="{DataTemplate views:AssignmentDetailPage}"
-                  Route="assignmentdetail" />
-
-    <ShellContent Title="История попыток"
-                  ContentTemplate="{DataTemplate views:SubmissionsPage}"
-                  Route="submissions" />
-
-    <ShellContent Title="Чат"
-                  ContentTemplate="{DataTemplate views:ChatPage}"
-                  Route="chat" />
-
     <ShellContent Title="Мои группы"
                   ContentTemplate="{DataTemplate views:GroupsPage}"
                   Route="groups" />
-
-    <ShellContent Title="Группа"
-                  ContentTemplate="{DataTemplate views:GroupDetailPage}"
-                  Route="groupdetail" />
 
     <ShellContent Title="Упражнения"
                   ContentTemplate="{DataTemplate views:ExercisesPage}"
                   Route="exercises" />
 
-    <ShellContent Title="Упражнение"
-                  ContentTemplate="{DataTemplate views:ExerciseDetailPage}"
-                  Route="exercisedetail" />
-
-    <ShellContent Title="Создание упражнения"
-                  ContentTemplate="{DataTemplate views:CreateExercisePage}"
-                  Route="createexercise" />
-
     <ShellContent Title="Словарь"
                   ContentTemplate="{DataTemplate views:DictionaryPage}"
                   Route="dictionary" />
 
-    <ShellContent Title="Словарная запись"
-                  ContentTemplate="{DataTemplate views:DictionaryDetailPage}"
-                  Route="dictionarydetail" />
-
     <ShellContent Title="Мои уроки"
                   ContentTemplate="{DataTemplate views:LessonsPage}"
                   Route="lessons" />
+
+    <ShellContent Title="Чат"
+                  ContentTemplate="{DataTemplate views:ChatPage}"
+                  Route="chat" />
+
+    <ShellContent Title="Профиль"
+                  ContentTemplate="{DataTemplate views:ProfilePage}"
+                  Route="profile" />
 
 </Shell>

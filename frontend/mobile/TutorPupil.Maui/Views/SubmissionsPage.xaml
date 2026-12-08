@@ -6,23 +6,41 @@
              x:Class="TutorPupil.Maui.Views.SubmissionsPage"
              Title="История попыток">
 
-    <RefreshView IsRefreshing="{Binding IsBusy}" Command="{Binding LoadSubmissionsCommand}">
-        <CollectionView ItemsSource="{Binding Items}">
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="dto:SubmissionResultDto">
-                    <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
-                        <VerticalStackLayout Spacing="5">
-                            <Label Text="{Binding Submission.Score, StringFormat='Оценка: {0}/{1}', ConverterParameter={Binding Submission.MaxScore}}" FontAttributes="Bold" />
-                            <Label Text="{Binding Submission.Status}" FontSize="14" TextColor="{StaticResource SecondaryColor}" />
-                            <Label Text="{Binding Submission.SubmittedAt, StringFormat='{0:dd.MM.yyyy HH:mm}'}" FontSize="14" />
-                            <Button Text="Подробнее" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SubmissionsViewModel}}, Path=OpenSubmissionCommand}" CommandParameter="{Binding .}" />
-                        </VerticalStackLayout>
-                    </Frame>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
-    </RefreshView>
+    <Grid RowDefinitions="*,Auto">
 
-    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        <RefreshView Grid.Row="0" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadSubmissionsCommand}">
+            <CollectionView ItemsSource="{Binding Items}">
+                <CollectionView.EmptyView>
+                    <Label Text="Попыток пока нет."
+                           HorizontalTextAlignment="Center"
+                           Margin="20"
+                           TextColor="{StaticResource SecondaryColor}" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="dto:SubmissionResultDto">
+                        <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
+                            <VerticalStackLayout Spacing="5">
+                                <HorizontalStackLayout Spacing="4">
+                                    <Label Text="Оценка:" FontAttributes="Bold" />
+                                    <Label Text="{Binding Submission.Score}" FontAttributes="Bold" />
+                                    <Label Text="/" FontAttributes="Bold" />
+                                    <Label Text="{Binding Submission.MaxScore}" FontAttributes="Bold" />
+                                </HorizontalStackLayout>
+                                <Label Text="{Binding Submission.Status}" FontSize="14" TextColor="{StaticResource SecondaryColor}" />
+                                <Label Text="{Binding Submission.SubmittedAt, StringFormat='{0:dd.MM.yyyy HH:mm}'}" FontSize="14" />
+                            </VerticalStackLayout>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+        <Label Grid.Row="1" Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}" Margin="10"
+               IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+
+        <ActivityIndicator Grid.RowSpan="2" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                           VerticalOptions="Start" HorizontalOptions="Center" />
+
+    </Grid>
 
 </ContentPage>

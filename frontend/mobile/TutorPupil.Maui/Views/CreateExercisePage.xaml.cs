@@ -2,30 +2,45 @@ using TutorPupil.Maui.ViewModels;
 
 namespace TutorPupil.Maui.Views;
 
-public partial class CreateExercisePage : ContentPage
+public partial class CreateExercisePage : ContentPage, IQueryAttributable
 {
+    private string? _type;
+    private int _exerciseId;
+
     public CreateExercisePage()
     {
         InitializeComponent();
         BindingContext = MauiProgram.Services.GetRequiredService<CreateExerciseViewModel>();
     }
 
-    protected override void OnNavigatedTo(NavigatedToEventArgs args)
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (query.TryGetValue("type", out var rawType))
+        {
+            _type = Convert.ToString(rawType);
+        }
+
+        if (query.TryGetValue("id", out var rawId) && int.TryParse(Convert.ToString(rawId), out var id))
+        {
+            _exerciseId = id;
+        }
+    }
+
+    protected override async void OnNavigatedTo(NavigatedToEventArgs args)
     {
         base.OnNavigatedTo(args);
-        if (BindingContext is CreateExerciseViewModel vm)
+        if (BindingContext is not CreateExerciseViewModel vm) return;
+
+        if (!string.IsNullOrWhiteSpace(_type))
         {
-            var loc = Shell.Current.CurrentState.Location.OriginalString;
-            if (loc.Contains("type="))
-            {
-                var type = loc.Split("type=")[1].Split('&')[0];
-                vm.SetExerciseType(type);
-            }
-            if (loc.Contains("id="))
-            {
-                var id = int.Parse(loc.Split("id=")[1].Split('&')[0]);
-                vm.SetEditExercise(id);
-            }
+            vm.SetExerciseType(_type);
         }
+
+        if (_exerciseId > 0)
+        {
+            vm.SetEditExercise(_exerciseId);
+        }
+
+        await vm.LoadAsync();
     }
 }

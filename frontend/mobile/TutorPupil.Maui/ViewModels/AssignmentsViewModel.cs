@@ -49,6 +49,6 @@ public partial class AssignmentsViewModel : BaseListViewModel<PupilAssignmentLis
     private async Task OpenAssignmentAsync(PupilAssignmentListItemDto assignment)
     {
         if (assignment is null) return;
-        await Shell.Current.GoToAsync($"//assignmentdetail?id={assignment.AssignmentId}");
+        await Shell.Current.GoToAsync($"assignmentdetail?id={assignment.AssignmentId}");
     }
 }

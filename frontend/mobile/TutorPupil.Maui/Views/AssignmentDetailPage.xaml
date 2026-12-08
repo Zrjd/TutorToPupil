@@ -2,67 +2,107 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
-             xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
              x:Class="TutorPupil.Maui.Views.AssignmentDetailPage"
              Title="Задание">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Загрузить" Command="{Binding LoadCommand}" />
+        <ToolbarItem Text="Обновить" Command="{Binding LoadCommand}" />
     </ContentPage.ToolbarItems>
 
     <ScrollView>
-        <VerticalStackLayout Spacing="20" Padding="30">
+        <VerticalStackLayout Spacing="20" Padding="30" MaximumWidthRequest="720" HorizontalOptions="Center">
 
             <Label Text="{Binding ExerciseTitle}" FontSize="24" FontAttributes="Bold" />
-            <Label Text="{Binding ExerciseType}" FontSize="16" TextColor="{StaticResource SecondaryColor}" />
+            <Label Text="{Binding ExerciseType, Converter={StaticResource ExerciseTypeLabelConverter}}" FontSize="16" TextColor="{StaticResource SecondaryColor}" />
 
-            <StackLayout IsVisible="{Binding ExerciseType, Converter={StaticResource EqualityConverter}, ConverterParameter='Vocabulary'}">
-                <Label Text="Словарное упражнение" FontSize="18" FontAttributes="Bold" />
-                <CollectionView ItemsSource="{Binding VocabularyItems}">
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate x:DataType="dto:VocabularyItemDto">
-                            <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
+            <StackLayout IsVisible="{Binding ExerciseType, Converter={StaticResource EqualityConverter}, ConverterParameter='Vocabulary'}"
+                         Spacing="10">
+                <Label Text="Введите перевод" FontSize="18" FontAttributes="Bold" />
+                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding VocabularyAnswers}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:VocabularyAnswerItem">
+                            <Frame Padding="10" BackgroundColor="{StaticResource SurfaceColor}">
                                 <VerticalStackLayout Spacing="5">
                                     <Label Text="{Binding Word}" FontAttributes="Bold" FontSize="16" />
-                                    <Entry Placeholder="Введите перевод" Text="{Binding Translation, Mode=TwoWay}" />
+                                    <Entry Text="{Binding Answer}" Placeholder="Перевод" />
                                 </VerticalStackLayout>
                             </Frame>
                         </DataTemplate>
-                    </CollectionView.ItemTemplate>
-                </CollectionView>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
             </StackLayout>
 
-            <StackLayout IsVisible="{Binding ExerciseType, Converter={StaticResource EqualityConverter}, ConverterParameter='GapFill'}">
-                <Label Text="Упражнение с пропусками" FontSize="18" FontAttributes="Bold" />
-                <CollectionView ItemsSource="{Binding GapFillItems}">
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate x:DataType="dto:GapFillItemDto">
-                            <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
+            <StackLayout IsVisible="{Binding ExerciseType, Converter={StaticResource EqualityConverter}, ConverterParameter='GapFill'}"
+                         Spacing="10">
+                <Label Text="Заполните пропуски" FontSize="18" FontAttributes="Bold" />
+                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding GapFillAnswers}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:GapFillAnswerItem">
+                            <Frame Padding="10" BackgroundColor="{StaticResource SurfaceColor}">
                                 <VerticalStackLayout Spacing="5">
-                                    <Label Text="{Binding Text}" FontSize="16" />
+                                    <Label Text="{Binding Caption}" FontSize="14" TextColor="{StaticResource SecondaryColor}" />
+                                    <Entry Text="{Binding Answer}" Placeholder="Ответ" />
                                 </VerticalStackLayout>
                             </Frame>
                         </DataTemplate>
-                    </CollectionView.ItemTemplate>
-                </CollectionView>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
             </StackLayout>
 
-            <StackLayout IsVisible="{Binding ExerciseType, Converter={StaticResource EqualityConverter}, ConverterParameter='SentenceBuild'}">
-                <Label Text="Сборка предложения" FontSize="18" FontAttributes="Bold" />
-                <CollectionView ItemsSource="{Binding SentenceBuildItems}">
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate x:DataType="dto:SentenceBuildItemDto">
-                            <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
-                                <VerticalStackLayout Spacing="5">
-                                    <Label Text="{Binding Translation}" FontSize="16" />
+            <StackLayout IsVisible="{Binding ExerciseType, Converter={StaticResource EqualityConverter}, ConverterParameter='SentenceBuild'}"
+                         Spacing="10">
+                <Label Text="Соберите предложение" FontSize="18" FontAttributes="Bold" />
+                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding SentenceBuildAnswers}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SentenceBuildAnswerItem">
+                            <Frame Padding="10" BackgroundColor="{StaticResource SurfaceColor}">
+                                <VerticalStackLayout Spacing="8">
+                                    <Label Text="{Binding Translation}" FontSize="16" FontAttributes="Bold" />
+
+                                    <Label Text="{Binding SelectedText}" FontSize="16"
+                                           TextColor="{StaticResource PrimaryColor}" />
+
+                                    <FlexLayout Wrap="Wrap" Direction="Row"
+                                                BindableLayout.ItemsSource="{Binding Words}">
+                                        <BindableLayout.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:SentenceBuildWordItem">
+                                                <Button Text="{Binding Display}"
+                                                        Command="{Binding ToggleCommand}"
+                                                        Margin="0,0,5,5"
+                                                        Padding="10,6"
+                                                        FontSize="15">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button">
+                                                            <Setter Property="BackgroundColor" Value="{StaticResource SurfaceColor}" />
+                                                            <Setter Property="TextColor" Value="{StaticResource TextPrimaryColor}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                                                    <Setter Property="BackgroundColor" Value="{StaticResource PrimaryColor}" />
+                                                                    <Setter Property="TextColor" Value="White" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                            </DataTemplate>
+                                        </BindableLayout.ItemTemplate>
+                                    </FlexLayout>
+
+                                    <Button Text="Сброс" Command="{Binding ClearCommand}"
+                                            BackgroundColor="Transparent"
+                                            TextColor="{StaticResource SecondaryColor}" />
                                 </VerticalStackLayout>
                             </Frame>
                         </DataTemplate>
-                    </CollectionView.ItemTemplate>
-                </CollectionView>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
             </StackLayout>
 
             <Button Text="Отправить ответ" Command="{Binding SubmitCommand}" />
+
+            <Button Text="История попыток" Command="{Binding OpenSubmissionsCommand}"
+                    BackgroundColor="Transparent"
+                    TextColor="{StaticResource SecondaryColor}" />
 
             <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}"
                    IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />

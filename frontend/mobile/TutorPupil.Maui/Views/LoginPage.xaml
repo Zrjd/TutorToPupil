@@ -4,10 +4,11 @@
              xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
              x:Class="TutorPupil.Maui.Views.LoginPage"
              Title="Вход"
+             Shell.FlyoutBehavior="Disabled"
              x:DataType="vm:LoginViewModel">
 
     <ScrollView>
-        <VerticalStackLayout Spacing="20" Padding="30">
+        <VerticalStackLayout Spacing="20" Padding="30" MaximumWidthRequest="480" HorizontalOptions="Center" VerticalOptions="Center">
 
             <Label Text="TutorPupil" FontSize="32" FontAttributes="Bold"
                    TextColor="{StaticResource PrimaryColor}"

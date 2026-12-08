@@ -10,9 +10,15 @@
         <ToolbarItem Text="Обновить" Command="{Binding LoadGroupsCommand}" />
     </ContentPage.ToolbarItems>
 
-    <VerticalStackLayout Spacing="0">
+    <Grid RowDefinitions="*,Auto,Auto">
 
-        <CollectionView ItemsSource="{Binding Items}">
+        <CollectionView Grid.Row="0" ItemsSource="{Binding Items}">
+            <CollectionView.EmptyView>
+                <Label Text="Групп пока нет. Создайте первую ниже."
+                       HorizontalTextAlignment="Center"
+                       Margin="20"
+                       TextColor="{StaticResource SecondaryColor}" />
+            </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="dto:GroupDto">
                     <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
@@ -26,16 +32,17 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <HorizontalStackLayout Spacing="10" Padding="10" BackgroundColor="{StaticResource SurfaceColor}">
-            <Entry Text="{Binding NewGroupName}" Placeholder="Название группы" VerticalOptions="Center" />
-            <Button Text="Создать" Command="{Binding CreateGroupCommand}" />
-        </HorizontalStackLayout>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Padding="10" ColumnSpacing="10" BackgroundColor="{StaticResource SurfaceColor}">
+            <Entry Grid.Column="0" Text="{Binding NewGroupName}" Placeholder="Название группы" VerticalOptions="Center" />
+            <Button Grid.Column="1" Text="Создать" Command="{Binding CreateGroupCommand}" />
+        </Grid>
 
-        <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}"
+        <Label Grid.Row="2" Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}" Margin="10"
                IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
 
-        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        <ActivityIndicator Grid.RowSpan="3" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                           VerticalOptions="Start" HorizontalOptions="Center" />
 
-    </VerticalStackLayout>
+    </Grid>
 
 </ContentPage>

@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 using TutorPupil.Client.Contracts.DTO;
+using TutorPupil.Client.Contracts.Requests;
 using TutorPupil.Client.Services;
 
 namespace TutorPupil.Maui.ViewModels;
@@ -10,10 +11,31 @@ public partial class ChatViewModel : BaseListViewModel<MessageDto>
 {
     private readonly IConversationService _conversationService;
     private int _conversationId;
+    private string _newMessage = string.Empty;
+    private ConversationOption? _selectedConversation;
 
-    public string NewMessage { get; set; } = string.Empty;
+    public ObservableCollection<ConversationOption> Conversations { get; } = new();
 
-    public ICommand LoadMessagesCommand => new AsyncRelayCommand(LoadMessagesAsync);
+    public string NewMessage
+    {
+        get => _newMessage;
+        set => SetProperty(ref _newMessage, value);
+    }
+
+    public ConversationOption? SelectedConversation
+    {
+        get => _selectedConversation;
+        set
+        {
+            if (SetProperty(ref _selectedConversation, value) && value is not null)
+            {
+                _conversationId = value.Id;
+                _ = LoadMessagesAsync();
+            }
+        }
+    }
+
+    public ICommand LoadCommand => new AsyncRelayCommand(LoadConversationsAsync);
     public ICommand SendMessageCommand => new AsyncRelayCommand(SendMessageAsync);
 
     public ChatViewModel(IConversationService conversationService)
@@ -22,10 +44,53 @@ public partial class ChatViewModel : BaseListViewModel<MessageDto>
         Title = "Чат";
     }
 
-    public void SetConversationId(int id) => _conversationId = id;
+    public void SetConversationId(int id)
+    {
+        _conversationId = id;
+        _ = LoadMessagesAsync();
+    }
+
+    public async Task LoadConversationsAsync()
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+        try
+        {
+            var result = await _conversationService.GetMineAsync();
+            if (!result.IsSuccess || result.Value is null)
+            {
+                ErrorMessage = result.Detail ?? "Не удалось загрузить беседы";
+                return;
+            }
+
+            var previousId = SelectedConversation?.Id;
+            Conversations.Clear();
+            foreach (var conversation in result.Value)
+            {
+                Conversations.Add(new ConversationOption(
+                    conversation.Id,
+                    string.IsNullOrWhiteSpace(conversation.Title)
+                        ? $"Беседа #{conversation.Id} ({conversation.Kind})"
+                        : conversation.Title));
+            }
+
+            SelectedConversation = Conversations.FirstOrDefault(c => c.Id == previousId)
+                ?? Conversations.FirstOrDefault();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
 
     public async Task LoadMessagesAsync()
     {
+        if (_conversationId <= 0) return;
+
         IsBusy = true;
         ErrorMessage = null;
         try
@@ -52,13 +117,19 @@ public partial class ChatViewModel : BaseListViewModel<MessageDto>
 
     public async Task SendMessageAsync()
     {
+        if (_conversationId <= 0)
+        {
+            ErrorMessage = "Сначала выберите беседу";
+            return;
+        }
+
         if (string.IsNullOrWhiteSpace(NewMessage)) return;
 
         IsBusy = true;
+        ErrorMessage = null;
         try
         {
-            var result = await _conversationService.SendMessageAsync(_conversationId,
-                new TutorPupil.Client.Contracts.Requests.SendMessageRequest(NewMessage));
+            var result = await _conversationService.SendMessageAsync(_conversationId, new SendMessageRequest(NewMessage));
             if (result.IsSuccess && result.Value is not null)
             {
                 Items.Add(result.Value);
@@ -79,3 +150,5 @@ public partial class ChatViewModel : BaseListViewModel<MessageDto>
         }
     }
 }
+
+public sealed record ConversationOption(int Id, string Display);

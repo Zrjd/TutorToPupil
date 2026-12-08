@@ -2,6 +2,7 @@ using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 using TutorPupil.Client.Contracts;
 using TutorPupil.Client.Services;
+using TutorPupil.Maui.Services;
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -9,9 +10,20 @@ public partial class LoginViewModel : BaseViewModel
 {
     private readonly AuthService _authService;
     private readonly IServiceProvider _serviceProvider;
+    private string _email = string.Empty;
+    private string _password = string.Empty;
 
-    public string Email { get; set; } = string.Empty;
-    public string Password { get; set; } = string.Empty;
+    public string Email
+    {
+        get => _email;
+        set => SetProperty(ref _email, value);
+    }
+
+    public string Password
+    {
+        get => _password;
+        set => SetProperty(ref _password, value);
+    }
 
     public ICommand LoginCommand => new AsyncRelayCommand(LoginAsync);
     public ICommand NavigateToRegisterCommand => new Command(() => Shell.Current.GoToAsync("//register"));
@@ -35,9 +47,15 @@ public partial class LoginViewModel : BaseViewModel
                 Email = Email,
                 Password = Password
             });
+
             if (result.IsSuccess)
             {
-                await Shell.Current.GoToAsync("//assignments");
+                var role = JwtClaims.ReadRole(result.Value?.Token);
+                var home = string.Equals(role, "Tutor", StringComparison.OrdinalIgnoreCase)
+                    ? "//exercises"
+                    : "//assignments";
+
+                await Shell.Current.GoToAsync(home);
             }
             else
             {

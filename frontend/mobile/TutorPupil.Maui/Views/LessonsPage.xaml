@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
              xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
              x:Class="TutorPupil.Maui.Views.LessonsPage"
              Title="Мои уроки">
@@ -10,25 +9,36 @@
         <ToolbarItem Text="Обновить" Command="{Binding LoadLessonsCommand}" />
     </ContentPage.ToolbarItems>
 
-    <RefreshView IsRefreshing="{Binding IsBusy}" Command="{Binding LoadLessonsCommand}">
-        <CollectionView ItemsSource="{Binding Items}">
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="dto:LessonDto">
-                    <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
-                        <VerticalStackLayout Spacing="5">
-                            <Label Text="{Binding Status}" FontAttributes="Bold" FontSize="16" />
-                            <Label Text="{Binding ScheduledAt, StringFormat='{0:dd.MM.yyyy HH:mm}'}" FontSize="16" />
-                            <Label Text="{Binding DurationMinutes, StringFormat='{0} мин'}" FontSize="14" TextColor="{StaticResource SecondaryColor}" />
-                        </VerticalStackLayout>
-                    </Frame>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
-    </RefreshView>
+    <Grid RowDefinitions="*,Auto">
 
-    <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}"
-           IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+        <RefreshView Grid.Row="0" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadLessonsCommand}">
+            <CollectionView ItemsSource="{Binding Items}">
+                <CollectionView.EmptyView>
+                    <Label Text="Уроков пока нет."
+                           HorizontalTextAlignment="Center"
+                           Margin="20"
+                           TextColor="{StaticResource SecondaryColor}" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="dto:LessonDto">
+                        <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="{Binding Status}" FontAttributes="Bold" FontSize="16" />
+                                <Label Text="{Binding ScheduledAt, StringFormat='{0:dd.MM.yyyy HH:mm}'}" FontSize="16" />
+                                <Label Text="{Binding DurationMinutes, StringFormat='{0} мин'}" FontSize="14" TextColor="{StaticResource SecondaryColor}" />
+                            </VerticalStackLayout>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
 
-    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        <Label Grid.Row="1" Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}" Margin="10"
+               IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+
+        <ActivityIndicator Grid.RowSpan="2" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                           VerticalOptions="Start" HorizontalOptions="Center" />
+
+    </Grid>
 
 </ContentPage>

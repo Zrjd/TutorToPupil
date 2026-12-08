@@ -27,10 +27,9 @@
             "type": "blazorwasm",
             "request": "launch",
             "cwd": "${workspaceFolder}/frontend/web/TutorPupil.Web.Client",
-            "dotNetConfig": {
-                "prelaunchTask": "build-web"
-            },
+            "preLaunchTask": "build-web",
             "url": "http://localhost:5123",
+            "timeout": 60000,
             "webRoot": "${workspaceFolder}/frontend/web/TutorPupil.Web.Client/wwwroot",
             "browser": "edge",
             "env": {

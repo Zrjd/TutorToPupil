@@ -2,22 +2,30 @@ using TutorPupil.Maui.ViewModels;
 
 namespace TutorPupil.Maui.Views;
 
-public partial class ExerciseDetailPage : ContentPage
+public partial class ExerciseDetailPage : ContentPage, IQueryAttributable
 {
+    private int _exerciseId;
+
     public ExerciseDetailPage()
     {
         InitializeComponent();
         BindingContext = MauiProgram.Services.GetRequiredService<ExerciseDetailViewModel>();
     }
 
-    protected override void OnNavigatedTo(NavigatedToEventArgs args)
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (query.TryGetValue("id", out var raw) && int.TryParse(Convert.ToString(raw), out var id))
+        {
+            _exerciseId = id;
+        }
+    }
+
+    protected override async void OnNavigatedTo(NavigatedToEventArgs args)
     {
         base.OnNavigatedTo(args);
-        if (BindingContext is ExerciseDetailViewModel vm &&
-            Shell.Current.CurrentState.Location.OriginalString.Contains("id="))
-        {
-            var id = int.Parse(Shell.Current.CurrentState.Location.OriginalString.Split("id=")[1].Split('&')[0]);
-            vm.SetExerciseId(id);
-        }
+        if (BindingContext is not ExerciseDetailViewModel vm) return;
+
+        vm.SetExerciseId(_exerciseId);
+        await vm.LoadAsync();
     }
 }

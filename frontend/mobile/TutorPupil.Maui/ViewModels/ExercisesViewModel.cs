@@ -53,11 +53,11 @@ public partial class ExercisesViewModel : BaseListViewModel<ExerciseDto>
     private async Task OpenExerciseAsync(ExerciseDto? exercise)
     {
         if (exercise is null) return;
-        await Shell.Current.GoToAsync($"//exercisedetail?id={exercise.Id}");
+        await Shell.Current.GoToAsync($"exercisedetail?id={exercise.Id}");
     }
 
     private async Task CreateExercise(string type)
     {
-        await Shell.Current.GoToAsync($"//createexercise?type={type}");
+        await Shell.Current.GoToAsync($"createexercise?type={type}");
     }
 }

@@ -10,23 +10,31 @@
         <ToolbarItem Text="Обновить" Command="{Binding LoadExercisesCommand}" />
     </ContentPage.ToolbarItems>
 
-    <VerticalStackLayout Spacing="0">
+    <Grid RowDefinitions="Auto,*,Auto,Auto">
 
-        <StackLayout Padding="10" BackgroundColor="{StaticResource SurfaceColor}">
+        <VerticalStackLayout Grid.Row="0" Padding="10" Spacing="5" BackgroundColor="{StaticResource SurfaceColor}">
             <Label Text="Тип" FontSize="14" TextColor="{StaticResource SecondaryColor}" />
             <Entry Text="{Binding FilterType}" Placeholder="Vocabulary, GapFill, SentenceBuild" />
-            <CheckBox IsChecked="{Binding IncludeArchived}" />
-            <Label Text="Включить архив" FontSize="14" />
+            <HorizontalStackLayout Spacing="10">
+                <CheckBox IsChecked="{Binding IncludeArchived}" VerticalOptions="Center" />
+                <Label Text="Включить архив" FontSize="14" VerticalOptions="Center" />
+            </HorizontalStackLayout>
             <Button Text="Загрузить" Command="{Binding LoadExercisesCommand}" />
-        </StackLayout>
+        </VerticalStackLayout>
 
-        <CollectionView ItemsSource="{Binding Items}">
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Items}">
+            <CollectionView.EmptyView>
+                <Label Text="Упражнений пока нет."
+                       HorizontalTextAlignment="Center"
+                       Margin="20"
+                       TextColor="{StaticResource SecondaryColor}" />
+            </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="dto:ExerciseDto">
                     <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
                         <VerticalStackLayout Spacing="5">
                             <Label Text="{Binding Title}" FontAttributes="Bold" FontSize="18" />
-                            <Label Text="{Binding Type}" FontSize="14" TextColor="{StaticResource SecondaryColor}" />
+                            <Label Text="{Binding Type, Converter={StaticResource ExerciseTypeLabelConverter}}" FontSize="14" TextColor="{StaticResource SecondaryColor}" />
                             <Label Text="{Binding IsArchived, StringFormat='Архив: {0}'}" FontSize="14" />
                             <Button Text="Открыть" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ExercisesViewModel}}, Path=OpenExerciseCommand}" CommandParameter="{Binding .}" />
                         </VerticalStackLayout>
@@ -35,18 +43,19 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <StackLayout Padding="10" BackgroundColor="{StaticResource SurfaceColor}" Spacing="10">
+        <VerticalStackLayout Grid.Row="2" Padding="10" BackgroundColor="{StaticResource SurfaceColor}" Spacing="10">
             <Label Text="Создать упражнение" FontSize="18" FontAttributes="Bold" />
             <Button Text="Словарное" Command="{Binding CreateVocabularyCommand}" />
             <Button Text="С пропусками" Command="{Binding CreateGapFillCommand}" />
             <Button Text="Сборка предложения" Command="{Binding CreateSentenceBuildCommand}" />
-        </StackLayout>
+        </VerticalStackLayout>
 
-        <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}"
+        <Label Grid.Row="3" Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}" Margin="10"
                IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
 
-        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        <ActivityIndicator Grid.RowSpan="4" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                           VerticalOptions="Start" HorizontalOptions="Center" />
 
-    </VerticalStackLayout>
+    </Grid>
 
 </ContentPage>

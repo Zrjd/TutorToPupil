@@ -13,6 +13,7 @@
             <conv:InverseBoolConverter x:Key="InverseBoolConverter" />
             <conv:StringToBoolConverter x:Key="StringToBoolConverter" />
             <conv:EqualityConverter x:Key="EqualityConverter" />
+            <conv:ExerciseTypeLabelConverter x:Key="ExerciseTypeLabelConverter" />
             <x:Array x:Key="ExerciseTypes" Type="{x:Type x:String}">
                 <x:String>Vocabulary</x:String>
                 <x:String>GapFill</x:String>

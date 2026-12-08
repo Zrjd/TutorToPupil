@@ -3,9 +3,9 @@ using Android.Content.PM;
 
 namespace TutorPupil.Maui;
 
-// No Theme attribute: Maui.MainTheme/Maui.SplashTheme resources are generated only from
-// MauiIcon/MauiSplashScreen items, which are commented out in the csproj.
+// AppCompat theme required by the Shell flyout's Material AppBarLayout.
 [Activity(
+    Theme = "@style/TutorPupilTheme",
     MainLauncher = true,
     LaunchMode = LaunchMode.SingleTop,
     ConfigurationChanges = ConfigChanges.ScreenSize

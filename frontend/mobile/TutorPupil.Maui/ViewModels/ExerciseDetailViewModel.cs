@@ -102,7 +102,7 @@ public partial class ExerciseDetailViewModel : BaseViewModel
     private async Task EditAsync()
     {
         if (Exercise is null) return;
-        await Shell.Current.GoToAsync($"//createexercise?id={Exercise.Id}&type={Exercise.Type}");
+        await Shell.Current.GoToAsync($"createexercise?id={Exercise.Id}&type={Exercise.Type}");
     }
 
     private async Task ArchiveAsync()

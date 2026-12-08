@@ -22,6 +22,21 @@ public class StringToBoolConverter : IValueConverter
         throw new NotImplementedException();
 }
 
+public class ExerciseTypeLabelConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        value?.ToString() switch
+        {
+            "Vocabulary" => "Словарь",
+            "GapFill" => "Пропуски",
+            "SentenceBuild" => "Сборка предложения",
+            var other => other ?? string.Empty
+        };
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        throw new NotImplementedException();
+}
+
 public class EqualityConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>

@@ -12,7 +12,7 @@ public partial class DictionaryViewModel : BaseListViewModel<DictionaryEntryDto>
     private readonly IDictionaryService _dictionaryService;
 
     public ICommand LoadDictionaryCommand => new AsyncRelayCommand(LoadDictionaryAsync);
-    public ICommand CreateEntryCommand => new AsyncRelayCommand(() => Shell.Current.GoToAsync("//dictionarydetail"));
+    public ICommand CreateEntryCommand => new AsyncRelayCommand(() => Shell.Current.GoToAsync("dictionarydetail"));
 
     public string? SourceLanguage { get; set; }
     public string? TargetLanguage { get; set; }

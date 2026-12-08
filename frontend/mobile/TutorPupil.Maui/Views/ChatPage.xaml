@@ -6,25 +6,47 @@
              x:Class="TutorPupil.Maui.Views.ChatPage"
              Title="Чат">
 
-    <VerticalStackLayout Spacing="0">
+    <Grid RowDefinitions="Auto,*,Auto,Auto">
 
-        <CollectionView ItemsSource="{Binding Items}">
+        <Grid Grid.Row="0" Padding="10" ColumnDefinitions="*,Auto" ColumnSpacing="10" BackgroundColor="{StaticResource SurfaceColor}">
+            <Picker Grid.Column="0" Title="Выберите беседу"
+                    ItemsSource="{Binding Conversations}"
+                    ItemDisplayBinding="{Binding Display}"
+                    SelectedItem="{Binding SelectedConversation}"
+                    VerticalOptions="Center" />
+            <Button Grid.Column="1" Text="Обновить" Command="{Binding LoadCommand}" />
+        </Grid>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Items}">
+            <CollectionView.EmptyView>
+                <Label Text="Сообщений пока нет."
+                       HorizontalTextAlignment="Center"
+                       Margin="20"
+                       TextColor="{StaticResource SecondaryColor}" />
+            </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="dto:MessageDto">
                     <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource PrimaryColor}">
-                        <Label Text="{Binding Body}" TextColor="White" FontSize="16" />
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{Binding Body}" TextColor="White" FontSize="16" />
+                            <Label Text="{Binding SentAt, StringFormat='{0:dd.MM HH:mm}'}" TextColor="#D6E4F5" FontSize="12" />
+                        </VerticalStackLayout>
                     </Frame>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <HorizontalStackLayout Spacing="10" Padding="10" BackgroundColor="{StaticResource SurfaceColor}">
-            <Entry Text="{Binding NewMessage}" Placeholder="Сочиньте сообщение..." VerticalOptions="Center" />
-            <Button Text="Отправить" Command="{Binding SendMessageCommand}" />
-        </HorizontalStackLayout>
+        <Grid Grid.Row="2" Padding="10" ColumnDefinitions="*,Auto" ColumnSpacing="10" BackgroundColor="{StaticResource SurfaceColor}">
+            <Entry Grid.Column="0" Text="{Binding NewMessage}" Placeholder="Сообщение..." VerticalOptions="Center" />
+            <Button Grid.Column="1" Text="Отправить" Command="{Binding SendMessageCommand}" />
+        </Grid>
 
-        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        <Label Grid.Row="3" Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}" Margin="10"
+               IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
 
-    </VerticalStackLayout>
+        <ActivityIndicator Grid.RowSpan="4" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                           VerticalOptions="Start" HorizontalOptions="Center" />
+
+    </Grid>
 
 </ContentPage>

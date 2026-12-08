@@ -77,6 +77,6 @@ public partial class GroupsViewModel : BaseListViewModel<GroupDto>
     private async Task OpenGroupAsync(GroupDto? group)
     {
         if (group is null) return;
-        await Shell.Current.GoToAsync($"//groupdetail?id={group.Id}");
+        await Shell.Current.GoToAsync($"groupdetail?id={group.Id}");
     }
 }

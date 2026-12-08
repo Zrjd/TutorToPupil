@@ -10,26 +10,42 @@
         <ToolbarItem Text="Обновить" Command="{Binding LoadAssignmentsCommand}" />
     </ContentPage.ToolbarItems>
 
-    <RefreshView IsRefreshing="{Binding IsBusy}" Command="{Binding LoadAssignmentsCommand}">
-        <CollectionView ItemsSource="{Binding Items}">
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="dto:PupilAssignmentListItemDto">
-                    <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
-                        <VerticalStackLayout Spacing="5">
-                            <Label Text="{Binding ExerciseTitle}" FontAttributes="Bold" FontSize="18" />
-                            <Label Text="{Binding ExerciseType}" FontSize="14" TextColor="{StaticResource SecondaryColor}" />
-                            <Label Text="{Binding BestScore, StringFormat='Лучший результат: {0}/{1}', ConverterParameter={Binding MaxScore}}" FontSize="14" />
-                            <Button Text="Открыть" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AssignmentsViewModel}}, Path=OpenAssignmentCommand}" CommandParameter="{Binding .}" />
-                        </VerticalStackLayout>
-                    </Frame>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
-    </RefreshView>
+    <Grid RowDefinitions="*,Auto">
 
-    <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}"
-           IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+        <RefreshView Grid.Row="0" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadAssignmentsCommand}">
+            <CollectionView ItemsSource="{Binding Items}">
+                <CollectionView.EmptyView>
+                    <Label Text="Заданий пока нет. Потяните вниз, чтобы обновить."
+                           HorizontalTextAlignment="Center"
+                           Margin="20"
+                           TextColor="{StaticResource SecondaryColor}" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="dto:PupilAssignmentListItemDto">
+                        <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="{Binding ExerciseTitle}" FontAttributes="Bold" FontSize="18" />
+                                <Label Text="{Binding ExerciseType, Converter={StaticResource ExerciseTypeLabelConverter}}" FontSize="14" TextColor="{StaticResource SecondaryColor}" />
+                                <HorizontalStackLayout Spacing="4">
+                                    <Label Text="Лучший результат:" FontSize="14" />
+                                    <Label Text="{Binding BestScore, StringFormat='{0}'}" FontSize="14" FontAttributes="Bold" />
+                                    <Label Text="/" FontSize="14" />
+                                    <Label Text="{Binding MaxScore, StringFormat='{0}'}" FontSize="14" FontAttributes="Bold" />
+                                </HorizontalStackLayout>
+                                <Button Text="Открыть" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AssignmentsViewModel}}, Path=OpenAssignmentCommand}" CommandParameter="{Binding .}" />
+                            </VerticalStackLayout>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
 
-    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        <Label Grid.Row="1" Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}" Margin="10"
+               IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+
+        <ActivityIndicator Grid.RowSpan="2" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                           VerticalOptions="Start" HorizontalOptions="Center" />
+
+    </Grid>
 
 </ContentPage>

@@ -457,8 +457,8 @@ namespace TutorPupil.Infrastructure.Data
             {
                 ExerciseTypes.Vocabulary => await _db.VocabularyItems
                     .AsNoTracking().CountAsync(i => i.ExerciseId == exercise.Id),
-                ExerciseTypes.GapFill => await _db.GapFillItems
-                    .AsNoTracking().CountAsync(i => i.ExerciseId == exercise.Id),
+                ExerciseTypes.GapFill => await _db.GapFillBlanks
+                    .AsNoTracking().CountAsync(b => b.Item.ExerciseId == exercise.Id),
                 ExerciseTypes.SentenceBuild => await _db.SentenceBuildItems
                     .AsNoTracking().CountAsync(i => i.ExerciseId == exercise.Id),
                 _ => 0

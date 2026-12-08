@@ -2,22 +2,30 @@ using TutorPupil.Maui.ViewModels;
 
 namespace TutorPupil.Maui.Views;
 
-public partial class GroupDetailPage : ContentPage
+public partial class GroupDetailPage : ContentPage, IQueryAttributable
 {
+    private int _groupId;
+
     public GroupDetailPage()
     {
         InitializeComponent();
         BindingContext = MauiProgram.Services.GetRequiredService<GroupDetailViewModel>();
     }
 
-    protected override void OnNavigatedTo(NavigatedToEventArgs args)
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (query.TryGetValue("id", out var raw) && int.TryParse(Convert.ToString(raw), out var id))
+        {
+            _groupId = id;
+        }
+    }
+
+    protected override async void OnNavigatedTo(NavigatedToEventArgs args)
     {
         base.OnNavigatedTo(args);
-        if (BindingContext is GroupDetailViewModel vm &&
-            Shell.Current.CurrentState.Location.OriginalString.Contains("id="))
-        {
-            var id = int.Parse(Shell.Current.CurrentState.Location.OriginalString.Split("id=")[1].Split('&')[0]);
-            vm.SetGroupId(id);
-        }
+        if (BindingContext is not GroupDetailViewModel vm) return;
+
+        vm.SetGroupId(_groupId);
+        await vm.LoadAsync();
     }
 }
