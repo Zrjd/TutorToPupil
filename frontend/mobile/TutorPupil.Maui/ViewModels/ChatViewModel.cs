@@ -89,13 +89,22 @@ public partial class ChatViewModel : BaseListViewModel<MessageDto>
 
     public async Task LoadMessagesAsync()
     {
-        if (_conversationId <= 0) return;
+        var conversationId = _conversationId;
+        if (conversationId <= 0) return;
 
         IsBusy = true;
         ErrorMessage = null;
         try
         {
-            var result = await _conversationService.GetMessagesAsync(_conversationId);
+            var result = await _conversationService.GetMessagesAsync(conversationId);
+
+            // The user may have switched conversations while this request was
+            // in flight; never let an older response overwrite the new list.
+            if (conversationId != _conversationId)
+            {
+                return;
+            }
+
             if (result.IsSuccess && result.Value is not null)
             {
                 Items = new ObservableCollection<MessageDto>(result.Value);

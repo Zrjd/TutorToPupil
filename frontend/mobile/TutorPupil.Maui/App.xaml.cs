@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 namespace TutorPupil.Maui;
 
 public partial class App : Application
@@ -6,11 +8,22 @@ public partial class App : Application
     {
         InitializeComponent();
 
-        MainPage = new AppShell();
+        var shell = new AppShell();
+        MainPage = shell;
 
-        // Restore the JWT from SecureStorage after a restart,
-        // otherwise every API call returns 401 until the next login.
-        _ = RestoreSessionAsync();
+        // Restore the JWT from SecureStorage after the shell is visible.
+        // Navigating before the window exists silently leaves the user on login.
+        shell.Loaded += OnShellLoaded;
+    }
+
+    private async void OnShellLoaded(object? sender, EventArgs e)
+    {
+        if (sender is AppShell shell)
+        {
+            shell.Loaded -= OnShellLoaded;
+        }
+
+        await RestoreSessionAsync();
     }
 
     private static async Task RestoreSessionAsync()
@@ -35,9 +48,10 @@ public partial class App : Application
 
             await MainThread.InvokeOnMainThreadAsync(() => Shell.Current.GoToAsync(home));
         }
-        catch
+        catch (Exception ex)
         {
-            // A broken token must never block application start.
+            // A broken token must never block application start, but record it.
+            Debug.WriteLine($"Session restore failed: {ex}");
         }
     }
 }

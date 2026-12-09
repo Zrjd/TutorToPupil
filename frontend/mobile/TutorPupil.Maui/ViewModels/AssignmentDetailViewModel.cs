@@ -88,8 +88,19 @@ public partial class AssignmentDetailViewModel : BaseViewModel
 
             case "GapFill":
                 if (Detail.Exercise.GapFillBlanks is not null)
-                    foreach (var blank in Detail.Exercise.GapFillBlanks.OrderBy(b => b.ItemId).ThenBy(b => b.Position))
-                        GapFillAnswers.Add(new GapFillAnswerItem(blank));
+                {
+                    var items = (Detail.Exercise.GapFillItems ?? Array.Empty<GapFillItemDto>())
+                        .OrderBy(i => i.Order)
+                        .ToDictionary(i => i.Id);
+                    foreach (var blank in Detail.Exercise.GapFillBlanks
+                                 .OrderBy(b => items.TryGetValue(b.ItemId, out var item) ? item.Order : int.MaxValue)
+                                 .ThenBy(b => b.Position))
+                    {
+                        GapFillAnswers.Add(new GapFillAnswerItem(
+                            blank,
+                            items.TryGetValue(blank.ItemId, out var sentence) ? sentence.Text : string.Empty));
+                    }
+                }
                 break;
 
             case "SentenceBuild":
@@ -202,9 +213,14 @@ public sealed class GapFillAnswerItem : BaseViewModel
 {
     private string _answer = string.Empty;
 
-    public GapFillAnswerItem(GapFillBlankDto blank) => Blank = blank;
+    public GapFillAnswerItem(GapFillBlankDto blank, string sentenceText)
+    {
+        Blank = blank;
+        SentenceText = sentenceText;
+    }
 
     public GapFillBlankDto Blank { get; }
+    public string SentenceText { get; }
     public string Caption => $"Пропуск {Blank.Position}";
 
     public string Answer
@@ -251,7 +267,13 @@ public sealed class SentenceBuildAnswerItem : BaseViewModel
         else
         {
             word.IsSelected = true;
-            word.SelectionOrder = Words.Count(w => w.IsSelected);
+            // Continue after the highest order still in use, so deselecting a
+            // middle word and picking it again never reuses an order number.
+            word.SelectionOrder = Words
+                .Where(w => w.IsSelected)
+                .Select(w => w.SelectionOrder)
+                .DefaultIfEmpty(0)
+                .Max() + 1;
         }
 
         OnPropertyChanged(nameof(SelectedText));

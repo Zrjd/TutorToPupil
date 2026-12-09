@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <!-- Shell flyout uses Material AppBarLayout, which requires an AppCompat theme. -->
-  <style name="TutorPupilTheme" parent="Theme.AppCompat.Light.NoActionBar">
+  <!-- Use MAUI's AppCompat-based no-action-bar theme so Shell keeps its
+       Material styles (app bar, buttons, dialogs, edge-to-edge opt-out). -->
+  <style name="TutorPupilTheme" parent="Maui.MainTheme.NoActionBar">
     <item name="colorPrimary">#0066CC</item>
     <item name="colorPrimaryDark">#004C99</item>
     <item name="colorAccent">#0066CC</item>
