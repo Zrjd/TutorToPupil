@@ -10,6 +10,9 @@ public class GapFillItemEntity
     /// <summary>Sentence with ___ marking each blank.</summary>
     public string Text { get; set; } = string.Empty;
 
+    /// <summary>JSON array of extra words shown in the pupil word bank but not accepted.</summary>
+    public string Distractors { get; set; } = "[]";
+
     public ExerciseEntity Exercise { get; set; } = null!;
     public ICollection<GapFillBlankEntity> Blanks { get; set; } = new List<GapFillBlankEntity>();
 }

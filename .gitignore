@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 
 # Local development settings (JWT keys, CORS overrides). Keep a template instead.
 Backend/src/TutorPupil.Api/appsettings.Development.json
+
+# Brainstorming mockups
+.superpowers/

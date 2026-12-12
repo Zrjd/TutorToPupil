@@ -17,7 +17,7 @@ namespace TutorPupil.Infrastructure.Data
             return await _db.GapFillItems
                 .AsNoTracking()
                 .Select(i => new GapFillItemDto(
-                    i.Id, i.ExerciseId, i.Order, i.Text))
+                    i.Id, i.ExerciseId, i.Order, i.Text, i.Distractors))
                 .ToListAsync();
         }
 
@@ -25,7 +25,7 @@ namespace TutorPupil.Infrastructure.Data
         {
             var i = await _db.GapFillItems.FindAsync(id);
             return i is null ? null : new GapFillItemDto(
-                i.Id, i.ExerciseId, i.Order, i.Text);
+                i.Id, i.ExerciseId, i.Order, i.Text, i.Distractors);
         }
 
         public async Task<GapFillItemDto> CreateAsync(int exerciseId, int order, string text)
@@ -39,7 +39,7 @@ namespace TutorPupil.Infrastructure.Data
             _db.GapFillItems.Add(entity);
             await _db.SaveChangesAsync();
             return new GapFillItemDto(
-                entity.Id, entity.ExerciseId, entity.Order, entity.Text);
+                entity.Id, entity.ExerciseId, entity.Order, entity.Text, entity.Distractors);
         }
     }
 }

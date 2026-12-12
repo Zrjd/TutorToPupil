@@ -4,6 +4,7 @@
              xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
              xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
              x:Class="TutorPupil.Maui.Views.DictionaryPage"
+             BackgroundColor="{DynamicResource PageBackgroundColor}"
              Title="Словарь">
 
     <ContentPage.ToolbarItems>
@@ -13,34 +14,35 @@
 
     <Grid RowDefinitions="Auto,*,Auto,Auto">
 
-        <VerticalStackLayout Grid.Row="0" Padding="10" Spacing="5" BackgroundColor="{StaticResource SurfaceColor}">
-            <Entry Text="{Binding SourceLanguage}" Placeholder="Язык оригинала (ISO)" />
-            <Entry Text="{Binding TargetLanguage}" Placeholder="Язык перевода (ISO)" />
-            <Entry Text="{Binding Query}" Placeholder="Поиск" />
-            <HorizontalStackLayout Spacing="10">
-                <CheckBox IsChecked="{Binding IncludeArchived}" VerticalOptions="Center" />
-                <Label Text="Включить архив" FontSize="14" VerticalOptions="Center" />
-            </HorizontalStackLayout>
-            <Button Text="Загрузить" Command="{Binding LoadDictionaryCommand}" />
-        </VerticalStackLayout>
+        <Frame Grid.Row="0" Margin="16,12,16,8">
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Поиск" Style="{StaticResource SectionTitle}" />
+                <Entry Text="{Binding SourceLanguage}" Placeholder="Язык оригинала (ISO)" />
+                <Entry Text="{Binding TargetLanguage}" Placeholder="Язык перевода (ISO)" />
+                <Entry Text="{Binding Query}" Placeholder="Поиск" />
+                <HorizontalStackLayout Spacing="8">
+                    <CheckBox IsChecked="{Binding IncludeArchived}" VerticalOptions="Center" />
+                    <Label Text="Включить архив" Style="{StaticResource MutedLabel}" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <Button Text="Загрузить" Command="{Binding LoadDictionaryCommand}" />
+            </VerticalStackLayout>
+        </Frame>
 
         <CollectionView Grid.Row="1" ItemsSource="{Binding Items}">
             <CollectionView.EmptyView>
                 <Label Text="Словарных записей пока нет."
-                       HorizontalTextAlignment="Center"
-                       Margin="20"
-                       TextColor="{StaticResource SecondaryColor}" />
+                       Style="{StaticResource EmptyLabel}" />
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="dto:DictionaryEntryDto">
-                    <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
-                        <VerticalStackLayout Spacing="5">
-                            <Label Text="{Binding Word}" FontAttributes="Bold" FontSize="18" />
-                            <Label Text="{Binding Translation}" FontSize="16" />
+                    <Frame Margin="16,0,16,10">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="{Binding Word}" Style="{StaticResource CardTitle}" />
+                            <Label Text="{Binding Translation}" />
                             <HorizontalStackLayout Spacing="4">
-                                <Label Text="{Binding SourceLanguage}" FontSize="14" TextColor="{StaticResource SecondaryColor}" />
-                                <Label Text="→" FontSize="14" TextColor="{StaticResource SecondaryColor}" />
-                                <Label Text="{Binding TargetLanguage}" FontSize="14" TextColor="{StaticResource SecondaryColor}" />
+                                <Label Text="{Binding SourceLanguage}" Style="{StaticResource MutedLabel}" />
+                                <Label Text="→" Style="{StaticResource MutedLabel}" />
+                                <Label Text="{Binding TargetLanguage}" Style="{StaticResource MutedLabel}" />
                             </HorizontalStackLayout>
                         </VerticalStackLayout>
                     </Frame>
@@ -48,10 +50,10 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <Label Grid.Row="2" Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}" Margin="10"
+        <Label Grid.Row="2" Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}" Margin="16,8"
                IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
 
-        <ActivityIndicator Grid.RowSpan="3" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+        <ActivityIndicator Grid.RowSpan="4" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
                            VerticalOptions="Start" HorizontalOptions="Center" />
 
     </Grid>

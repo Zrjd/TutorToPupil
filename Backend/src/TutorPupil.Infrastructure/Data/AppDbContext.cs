@@ -167,6 +167,7 @@ public class AppDbContext : IdentityDbContext<UserEntity, IdentityRole<int>, int
         modelBuilder.Entity<GapFillItemEntity>(e =>
         {
             e.Property(x => x.Text).HasMaxLength(1000).IsRequired();
+            e.Property(x => x.Distractors).HasColumnType("jsonb").IsRequired().HasDefaultValue("[]");
             e.HasIndex(x => new { x.ExerciseId, x.Order }).IsUnique();
 
             e.HasOne(x => x.Exercise)

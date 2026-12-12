@@ -7,6 +7,7 @@ public class CreateGapFillExerciseRequestValidator : AbstractValidator<CreateGap
 {
     public const int MaxItems = 200;
     public const int MaxBlanksPerItem = 20;
+    public const int MaxDistractorsPerItem = 50;
     private const string BlankMarker = "___";
 
     public CreateGapFillExerciseRequestValidator()
@@ -35,6 +36,14 @@ public class CreateGapFillExerciseRequestValidator : AbstractValidator<CreateGap
                 .Must(i => CountBlanks(i.Text) == (i.Blanks?.Count ?? 0))
                 .WithName("Blanks")
                 .WithMessage($"Количество пропусков {BlankMarker} в тексте должно совпадать с числом пропусков.");
+
+            item.RuleFor(i => i.Distractors)
+                .Must(d => d is null || d.All(word => !string.IsNullOrWhiteSpace(word)))
+                .WithMessage("Лишнее слово не может быть пустым.")
+                .Must(d => d is null || d.All(word => word.Length <= 200))
+                .WithMessage("Лишнее слово не может быть длиннее 200 символов.")
+                .Must(d => d is null || d.Count <= MaxDistractorsPerItem)
+                .WithMessage($"В предложении не может быть больше {MaxDistractorsPerItem} лишних слов.");
 
             item.RuleForEach(i => i.Blanks).ChildRules(blank =>
             {

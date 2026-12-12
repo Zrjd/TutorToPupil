@@ -4,6 +4,7 @@
              xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
              xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
              x:Class="TutorPupil.Maui.Views.GroupDetailPage"
+             BackgroundColor="{DynamicResource PageBackgroundColor}"
              Title="Группа">
 
     <ContentPage.ToolbarItems>
@@ -11,34 +12,60 @@
     </ContentPage.ToolbarItems>
 
     <ScrollView>
-        <VerticalStackLayout Spacing="20" Padding="30">
+        <VerticalStackLayout Spacing="20" Padding="20,24" MaximumWidthRequest="720" HorizontalOptions="Fill">
 
-            <Label Text="{Binding Group.Name}" FontSize="24" FontAttributes="Bold" />
-            <Label Text="{Binding Group.IsArchived, StringFormat='Статус: {0}'}" FontSize="16" TextColor="{StaticResource SecondaryColor}" />
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{Binding Group.Name}" Style="{StaticResource PageTitle}" />
+                <Label Text="В архиве"
+                       Style="{StaticResource BadgeLabel}"
+                       IsVisible="{Binding Group.IsArchived}"
+                       HorizontalOptions="Start" />
+            </VerticalStackLayout>
 
-            <Label Text="Участники" FontSize="18" FontAttributes="Bold" />
+            <Label Text="Участники" Style="{StaticResource SectionTitle}" />
+
             <CollectionView ItemsSource="{Binding Members}">
+                <CollectionView.EmptyView>
+                    <Label Text="В группе пока нет участников."
+                           Style="{StaticResource EmptyLabel}" />
+                </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="dto:GroupMemberDto">
-                        <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
-                            <HorizontalStackLayout>
-                                <Label Text="{Binding PupilName}" FontSize="16" VerticalOptions="Center" />
-                                <Button Text="Удалить" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GroupDetailViewModel}}, Path=RemoveMemberCommand}" CommandParameter="{Binding Id}" BackgroundColor="{StaticResource DangerColor}" TextColor="White" WidthRequest="80" />
-                            </HorizontalStackLayout>
+                        <Frame Margin="0,0,0,10">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Label Grid.Column="0" Text="{Binding PupilName}"
+                                       VerticalOptions="Center" />
+                                <Button Grid.Column="1" Text="Удалить"
+                                        Style="{StaticResource LinkButton}"
+                                        TextColor="{DynamicResource DangerColor}"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GroupDetailViewModel}}, Path=RemoveMemberCommand}"
+                                        CommandParameter="{Binding Id}" />
+                            </Grid>
                         </Frame>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
             </CollectionView>
 
-            <HorizontalStackLayout Spacing="10" Padding="10" BackgroundColor="{StaticResource SurfaceColor}">
-                <Entry Text="{Binding NewMemberId}" Placeholder="ID ученика" Keyboard="Numeric" VerticalOptions="Center" />
-                <Button Text="Добавить" Command="{Binding AddMemberCommand}" />
-            </HorizontalStackLayout>
+            <Frame>
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Добавить участника" Style="{StaticResource SectionTitle}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <Entry Grid.Column="0" Text="{Binding NewMemberId}" Placeholder="ID ученика" Keyboard="Numeric" VerticalOptions="Center" />
+                        <Button Grid.Column="1" Text="Добавить" Command="{Binding AddMemberCommand}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Frame>
 
-            <Button Text="В архив" Command="{Binding ArchiveCommand}" BackgroundColor="{StaticResource WarningColor}" />
-            <Button Text="Из архива" Command="{Binding UnarchiveCommand}" BackgroundColor="{StaticResource SuccessColor}" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button Grid.Column="0" Text="В архив" Command="{Binding ArchiveCommand}"
+                        IsVisible="{Binding Group.IsArchived, Converter={StaticResource InverseBoolConverter}}"
+                        BackgroundColor="{DynamicResource WarningColor}" />
+                <Button Grid.Column="1" Text="Из архива" Command="{Binding UnarchiveCommand}"
+                        IsVisible="{Binding Group.IsArchived}"
+                        BackgroundColor="{DynamicResource SuccessColor}" />
+            </Grid>
 
-            <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}"
+            <Label Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}"
                    IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
 
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />

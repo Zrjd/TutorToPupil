@@ -1,36 +1,47 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-                    xmlns:styles="clr-namespace:TutorPupil.Maui.Resources.Styles"
                     x:Class="TutorPupil.Maui.Resources.Styles.Styles">
 
-    <ResourceDictionary.MergedDictionaries>
-        <styles:Colors />
-    </ResourceDictionary.MergedDictionaries>
+    <!-- Implicit styles live in the mood dictionaries (TutorStyles/PupilStyles).
+         This file only holds styles shared by every theme. -->
 
-    <Style TargetType="Label">
-        <Setter Property="TextColor" Value="{StaticResource TextPrimaryColor}" />
-        <Setter Property="FontSize" Value="16" />
+    <!-- Auth screens -->
+    <Style x:Key="AuthFieldBorder" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{DynamicResource SurfaceColor}" />
+        <Setter Property="Stroke" Value="{DynamicResource BorderColor}" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+        <Setter Property="Padding" Value="14,2" />
     </Style>
 
-    <Style TargetType="Entry">
-        <Setter Property="TextColor" Value="{StaticResource TextPrimaryColor}" />
-        <Setter Property="PlaceholderColor" Value="{StaticResource TextSecondaryColor}" />
+    <Style x:Key="AuthEntry" TargetType="Entry">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimaryColor}" />
+        <Setter Property="PlaceholderColor" Value="{DynamicResource PlaceholderColor}" />
         <Setter Property="FontSize" Value="16" />
-        <Setter Property="Margin" Value="0, 10" />
+        <Setter Property="Margin" Value="0" />
     </Style>
 
-    <Style TargetType="Button">
-        <Setter Property="BackgroundColor" Value="{StaticResource PrimaryColor}" />
-        <Setter Property="TextColor" Value="White" />
+    <Style x:Key="AuthPrimaryButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{DynamicResource PrimaryColor}" />
+        <Setter Property="TextColor" Value="{DynamicResource OnPrimaryColor}" />
         <Setter Property="FontSize" Value="16" />
-        <Setter Property="Margin" Value="0, 10" />
-        <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="Padding" Value="12" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="HeightRequest" Value="52" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="Margin" Value="0" />
     </Style>
 
-    <Style TargetType="ActivityIndicator">
-        <Setter Property="Color" Value="{StaticResource PrimaryColor}" />
+    <Style x:Key="AuthLinkButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{DynamicResource PrimaryColor}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="4" />
+        <Setter Property="Margin" Value="0" />
     </Style>
 
 </ResourceDictionary>

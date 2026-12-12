@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
              x:Class="TutorPupil.Maui.Views.ExerciseDetailPage"
+             BackgroundColor="{DynamicResource PageBackgroundColor}"
              Title="Упражнение">
 
     <ContentPage.ToolbarItems>
@@ -10,21 +11,27 @@
     </ContentPage.ToolbarItems>
 
     <ScrollView>
-        <VerticalStackLayout Spacing="20" Padding="30" MaximumWidthRequest="720" HorizontalOptions="Center">
+        <VerticalStackLayout Spacing="20" Padding="20,24" MaximumWidthRequest="720" HorizontalOptions="Fill">
 
-            <Label Text="{Binding Exercise.Title}" FontSize="24" FontAttributes="Bold" />
-            <Label Text="{Binding Exercise.Type, Converter={StaticResource ExerciseTypeLabelConverter}}" FontSize="16" TextColor="{StaticResource SecondaryColor}" />
-            <Label Text="{Binding Exercise.IsArchived, StringFormat='Архив: {0}'}" FontSize="14" />
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{Binding Exercise.Title}" Style="{StaticResource PageTitle}" />
+                <Label Text="{Binding Exercise.Type, Converter={StaticResource ExerciseTypeLabelConverter}}"
+                       Style="{StaticResource MutedLabel}" />
+                <Label Text="В архиве"
+                       Style="{StaticResource BadgeLabel}"
+                       IsVisible="{Binding Exercise.IsArchived}"
+                       HorizontalOptions="Start" />
+            </VerticalStackLayout>
 
-            <StackLayout IsVisible="{Binding Exercise.Type, Converter={StaticResource EqualityConverter}, ConverterParameter='Vocabulary'}" Spacing="5">
-                <Label Text="Словарные элементы" FontSize="18" FontAttributes="Bold" />
-                <VerticalStackLayout Spacing="5" BindableLayout.ItemsSource="{Binding VocabularyItems}">
+            <StackLayout IsVisible="{Binding Exercise.Type, Converter={StaticResource EqualityConverter}, ConverterParameter='Vocabulary'}" Spacing="10">
+                <Label Text="Словарные элементы" Style="{StaticResource SectionTitle}" />
+                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding VocabularyItems}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="dto:VocabularyItemDto">
-                            <Frame Padding="10" BackgroundColor="{StaticResource SurfaceColor}">
-                                <VerticalStackLayout Spacing="5">
-                                    <Label Text="{Binding Word}" FontAttributes="Bold" FontSize="16" />
-                                    <Label Text="{Binding Translation}" FontSize="16" />
+                            <Frame>
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="{Binding Word}" Style="{StaticResource CardTitle}" />
+                                    <Label Text="{Binding Translation}" />
                                 </VerticalStackLayout>
                             </Frame>
                         </DataTemplate>
@@ -32,26 +39,26 @@
                 </VerticalStackLayout>
             </StackLayout>
 
-            <StackLayout IsVisible="{Binding Exercise.Type, Converter={StaticResource EqualityConverter}, ConverterParameter='GapFill'}" Spacing="5">
-                <Label Text="Предложения с пропусками" FontSize="18" FontAttributes="Bold" />
-                <VerticalStackLayout Spacing="5" BindableLayout.ItemsSource="{Binding GapFillItems}">
+            <StackLayout IsVisible="{Binding Exercise.Type, Converter={StaticResource EqualityConverter}, ConverterParameter='GapFill'}" Spacing="10">
+                <Label Text="Предложения с пропусками" Style="{StaticResource SectionTitle}" />
+                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding GapFillItems}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="dto:GapFillItemDto">
-                            <Frame Padding="10" BackgroundColor="{StaticResource SurfaceColor}">
-                                <Label Text="{Binding Text}" FontSize="16" />
+                            <Frame>
+                                <Label Text="{Binding Text}" />
                             </Frame>
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
             </StackLayout>
 
-            <StackLayout IsVisible="{Binding Exercise.Type, Converter={StaticResource EqualityConverter}, ConverterParameter='SentenceBuild'}" Spacing="5">
-                <Label Text="Предложения для сборки" FontSize="18" FontAttributes="Bold" />
-                <VerticalStackLayout Spacing="5" BindableLayout.ItemsSource="{Binding SentenceBuildItems}">
+            <StackLayout IsVisible="{Binding Exercise.Type, Converter={StaticResource EqualityConverter}, ConverterParameter='SentenceBuild'}" Spacing="10">
+                <Label Text="Предложения для сборки" Style="{StaticResource SectionTitle}" />
+                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding SentenceBuildItems}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="dto:SentenceBuildItemDto">
-                            <Frame Padding="10" BackgroundColor="{StaticResource SurfaceColor}">
-                                <Label Text="{Binding Translation}" FontSize="16" />
+                            <Frame>
+                                <Label Text="{Binding Translation}" />
                             </Frame>
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
@@ -62,13 +69,13 @@
 
             <Button Text="Вернуть из архива" Command="{Binding UnarchiveCommand}"
                     IsVisible="{Binding Exercise.IsArchived}"
-                    BackgroundColor="{StaticResource SuccessColor}" />
+                    BackgroundColor="{DynamicResource SuccessColor}" />
 
             <Button Text="В архив" Command="{Binding ArchiveCommand}"
                     IsVisible="{Binding Exercise.IsArchived, Converter={StaticResource InverseBoolConverter}}"
-                    BackgroundColor="{StaticResource WarningColor}" />
+                    BackgroundColor="{DynamicResource WarningColor}" />
 
-            <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}"
+            <Label Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}"
                    IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
 
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />

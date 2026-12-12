@@ -4,6 +4,7 @@
              xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
              xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
              x:Class="TutorPupil.Maui.Views.AssignmentsPage"
+             BackgroundColor="{DynamicResource PageBackgroundColor}"
              Title="Мои задания">
 
     <ContentPage.ToolbarItems>
@@ -13,26 +14,41 @@
     <Grid RowDefinitions="*,Auto">
 
         <RefreshView Grid.Row="0" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadAssignmentsCommand}">
-            <CollectionView ItemsSource="{Binding Items}">
+            <CollectionView ItemsSource="{Binding Items}" Margin="0,8,0,0">
                 <CollectionView.EmptyView>
                     <Label Text="Заданий пока нет. Потяните вниз, чтобы обновить."
-                           HorizontalTextAlignment="Center"
-                           Margin="20"
-                           TextColor="{StaticResource SecondaryColor}" />
+                           Style="{StaticResource EmptyLabel}" />
                 </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="dto:PupilAssignmentListItemDto">
-                        <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
-                            <VerticalStackLayout Spacing="5">
-                                <Label Text="{Binding ExerciseTitle}" FontAttributes="Bold" FontSize="18" />
-                                <Label Text="{Binding ExerciseType, Converter={StaticResource ExerciseTypeLabelConverter}}" FontSize="14" TextColor="{StaticResource SecondaryColor}" />
+                        <Frame Margin="16,0,16,10">
+                            <VerticalStackLayout Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <Label Grid.Column="0" Text="{Binding ExerciseTitle}"
+                                           Style="{StaticResource CardTitle}" />
+                                    <Label Grid.Column="1" Text="Заблокировано"
+                                           Style="{StaticResource BadgeLabel}"
+                                           IsVisible="{Binding IsLocked}"
+                                           VerticalOptions="Center" />
+                                </Grid>
+
+                                <Label Text="{Binding ExerciseType, Converter={StaticResource ExerciseTypeLabelConverter}}"
+                                       Style="{StaticResource MutedLabel}" />
+
                                 <HorizontalStackLayout Spacing="4">
-                                    <Label Text="Лучший результат:" FontSize="14" />
-                                    <Label Text="{Binding BestScore, StringFormat='{0}'}" FontSize="14" FontAttributes="Bold" />
-                                    <Label Text="/" FontSize="14" />
-                                    <Label Text="{Binding MaxScore, StringFormat='{0}'}" FontSize="14" FontAttributes="Bold" />
+                                    <Label Text="Лучший результат:" Style="{StaticResource MutedLabel}" />
+                                    <Label Text="{Binding BestScore, StringFormat='{0}'}"
+                                           Style="{StaticResource MutedLabel}" FontAttributes="Bold" />
+                                    <Label Text="/" Style="{StaticResource MutedLabel}" />
+                                    <Label Text="{Binding MaxScore, StringFormat='{0}'}"
+                                           Style="{StaticResource MutedLabel}" FontAttributes="Bold" />
                                 </HorizontalStackLayout>
-                                <Button Text="Открыть" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AssignmentsViewModel}}, Path=OpenAssignmentCommand}" CommandParameter="{Binding .}" />
+
+                                <Button Text="Открыть"
+                                        Style="{StaticResource LinkButton}"
+                                        HorizontalOptions="Start"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AssignmentsViewModel}}, Path=OpenAssignmentCommand}"
+                                        CommandParameter="{Binding .}" />
                             </VerticalStackLayout>
                         </Frame>
                     </DataTemplate>
@@ -40,7 +56,7 @@
             </CollectionView>
         </RefreshView>
 
-        <Label Grid.Row="1" Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}" Margin="10"
+        <Label Grid.Row="1" Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}" Margin="16,8"
                IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
 
         <ActivityIndicator Grid.RowSpan="2" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"

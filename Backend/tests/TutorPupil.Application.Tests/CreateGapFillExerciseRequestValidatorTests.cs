@@ -65,4 +65,58 @@ public class CreateGapFillExerciseRequestValidatorTests
 
         result.ShouldHaveValidationErrorFor(x => x.Title);
     }
+
+    [Fact]
+    public void Distractors_are_optional_and_allowed()
+    {
+        var request = new CreateGapFillExerciseRequest("Daily routine", new List<CreateGapFillItemRequest>
+        {
+            new("I ___ to school.", new List<CreateGapFillBlankRequest>
+            {
+                new(new List<string> { "go" })
+            },
+            new List<string> { "run", "sleep" })
+        });
+
+        var result = _validator.TestValidate(request);
+
+        result.ShouldNotHaveAnyValidationErrors();
+    }
+
+    [Fact]
+    public void Blank_distractor_is_rejected()
+    {
+        var request = new CreateGapFillExerciseRequest("Daily routine", new List<CreateGapFillItemRequest>
+        {
+            new("I ___ to school.", new List<CreateGapFillBlankRequest>
+            {
+                new(new List<string> { "go" })
+            },
+            new List<string> { " " })
+        });
+
+        var result = _validator.TestValidate(request);
+
+        Assert.False(result.IsValid);
+    }
+
+    [Fact]
+    public void Too_many_distractors_are_rejected()
+    {
+        var distractors = Enumerable.Range(0, CreateGapFillExerciseRequestValidator.MaxDistractorsPerItem + 1)
+            .Select(i => $"word{i}")
+            .ToList();
+        var request = new CreateGapFillExerciseRequest("Daily routine", new List<CreateGapFillItemRequest>
+        {
+            new("I ___ to school.", new List<CreateGapFillBlankRequest>
+            {
+                new(new List<string> { "go" })
+            },
+            distractors)
+        });
+
+        var result = _validator.TestValidate(request);
+
+        Assert.False(result.IsValid);
+    }
 }

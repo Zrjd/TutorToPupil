@@ -1,41 +1,48 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
              xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
              x:Class="TutorPupil.Maui.Views.SubmissionsPage"
+             BackgroundColor="{DynamicResource PageBackgroundColor}"
              Title="История попыток">
 
     <Grid RowDefinitions="*,Auto">
 
         <RefreshView Grid.Row="0" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadSubmissionsCommand}">
-            <CollectionView ItemsSource="{Binding Items}">
+            <CollectionView ItemsSource="{Binding Items}" Margin="0,8,0,0">
                 <CollectionView.EmptyView>
                     <Label Text="Попыток пока нет."
-                           HorizontalTextAlignment="Center"
-                           Margin="20"
-                           TextColor="{StaticResource SecondaryColor}" />
+                           Style="{StaticResource EmptyLabel}" />
                 </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="dto:SubmissionResultDto">
-                        <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
-                            <VerticalStackLayout Spacing="5">
-                                <HorizontalStackLayout Spacing="4">
-                                    <Label Text="Оценка:" FontAttributes="Bold" />
-                                    <Label Text="{Binding Submission.Score}" FontAttributes="Bold" />
-                                    <Label Text="/" FontAttributes="Bold" />
-                                    <Label Text="{Binding Submission.MaxScore}" FontAttributes="Bold" />
+                        <Frame Margin="16,0,16,10">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="4">
+                                <Label Grid.Row="0" Grid.Column="0"
+                                       Text="{Binding Submission.SubmittedAt, StringFormat='{0:dd.MM.yyyy HH:mm}'}"
+                                       Style="{StaticResource CardTitle}" />
+                                <HorizontalStackLayout Grid.Row="0" Grid.Column="1" Spacing="3">
+                                    <Label Text="{Binding Submission.Score}"
+                                           TextColor="{DynamicResource PrimaryColor}"
+                                           FontAttributes="Bold" FontSize="18" />
+                                    <Label Text="/"
+                                           TextColor="{DynamicResource PrimaryColor}"
+                                           FontSize="18" />
+                                    <Label Text="{Binding Submission.MaxScore}"
+                                           TextColor="{DynamicResource PrimaryColor}"
+                                           FontSize="18" />
                                 </HorizontalStackLayout>
-                                <Label Text="{Binding Submission.Status}" FontSize="14" TextColor="{StaticResource SecondaryColor}" />
-                                <Label Text="{Binding Submission.SubmittedAt, StringFormat='{0:dd.MM.yyyy HH:mm}'}" FontSize="14" />
-                            </VerticalStackLayout>
+                                <Label Grid.Row="1" Grid.ColumnSpan="2"
+                                       Text="{Binding Submission.Status}"
+                                       Style="{StaticResource MutedLabel}" />
+                            </Grid>
                         </Frame>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
             </CollectionView>
         </RefreshView>
 
-        <Label Grid.Row="1" Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}" Margin="10"
+        <Label Grid.Row="1" Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}" Margin="16,8"
                IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
 
         <ActivityIndicator Grid.RowSpan="2" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"

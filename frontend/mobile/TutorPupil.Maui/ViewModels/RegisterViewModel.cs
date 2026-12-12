@@ -12,17 +12,31 @@ public partial class RegisterViewModel : BaseViewModel
     public string Email { get; set; } = string.Empty;
     public string Password { get; set; } = string.Empty;
     public string FullName { get; set; } = string.Empty;
-    public string Role { get; set; } = "Pupil";
 
-    public List<string> Roles { get; } = new() { "Pupil", "Tutor" };
+    public List<RoleOption> Roles { get; } = new()
+    {
+        new RoleOption("Pupil", "Ученик"),
+        new RoleOption("Tutor", "Учитель")
+    };
+
+    public RoleOption SelectedRole { get; set; } = null!;
 
     public ICommand RegisterCommand => new AsyncRelayCommand(RegisterAsync);
     public ICommand NavigateToLoginCommand => new Command(() => Shell.Current.GoToAsync("//login"));
+
+    public string RegisterButtonText => IsBusy ? "Создание…" : "Зарегистрироваться";
 
     public RegisterViewModel(AuthService authService)
     {
         _authService = authService;
         Title = "Регистрация";
+        SelectedRole = Roles[0];
+
+        PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(IsBusy))
+                OnPropertyChanged(nameof(RegisterButtonText));
+        };
     }
 
     private async Task RegisterAsync()
@@ -37,7 +51,7 @@ public partial class RegisterViewModel : BaseViewModel
                 Email = Email,
                 Password = Password,
                 FullName = FullName,
-                Role = Role
+                Role = SelectedRole?.Value ?? "Pupil"
             });
             if (result.IsSuccess)
             {
@@ -59,3 +73,6 @@ public partial class RegisterViewModel : BaseViewModel
         }
     }
 }
+
+/// <summary>Роль при регистрации: значение для API и подпись для интерфейса.</summary>
+public sealed record RoleOption(string Value, string Display);

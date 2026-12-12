@@ -4,6 +4,7 @@
              xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
              xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
              x:Class="TutorPupil.Maui.Views.ExercisesPage"
+             BackgroundColor="{DynamicResource PageBackgroundColor}"
              Title="Упражнения">
 
     <ContentPage.ToolbarItems>
@@ -12,45 +13,59 @@
 
     <Grid RowDefinitions="Auto,*,Auto,Auto">
 
-        <VerticalStackLayout Grid.Row="0" Padding="10" Spacing="5" BackgroundColor="{StaticResource SurfaceColor}">
-            <Label Text="Тип" FontSize="14" TextColor="{StaticResource SecondaryColor}" />
-            <Entry Text="{Binding FilterType}" Placeholder="Vocabulary, GapFill, SentenceBuild" />
-            <HorizontalStackLayout Spacing="10">
-                <CheckBox IsChecked="{Binding IncludeArchived}" VerticalOptions="Center" />
-                <Label Text="Включить архив" FontSize="14" VerticalOptions="Center" />
-            </HorizontalStackLayout>
-            <Button Text="Загрузить" Command="{Binding LoadExercisesCommand}" />
-        </VerticalStackLayout>
+        <Frame Grid.Row="0" Margin="16,12,16,8">
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Фильтр" Style="{StaticResource SectionTitle}" />
+                <Label Text="Тип" Style="{StaticResource MutedLabel}" />
+                <Entry Text="{Binding FilterType}" Placeholder="Vocabulary, GapFill, SentenceBuild" />
+                <HorizontalStackLayout Spacing="8">
+                    <CheckBox IsChecked="{Binding IncludeArchived}" VerticalOptions="Center" />
+                    <Label Text="Включить архив" Style="{StaticResource MutedLabel}" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <Button Text="Загрузить" Command="{Binding LoadExercisesCommand}" />
+            </VerticalStackLayout>
+        </Frame>
 
         <CollectionView Grid.Row="1" ItemsSource="{Binding Items}">
             <CollectionView.EmptyView>
                 <Label Text="Упражнений пока нет."
-                       HorizontalTextAlignment="Center"
-                       Margin="20"
-                       TextColor="{StaticResource SecondaryColor}" />
+                       Style="{StaticResource EmptyLabel}" />
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="dto:ExerciseDto">
-                    <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource SurfaceColor}">
-                        <VerticalStackLayout Spacing="5">
-                            <Label Text="{Binding Title}" FontAttributes="Bold" FontSize="18" />
-                            <Label Text="{Binding Type, Converter={StaticResource ExerciseTypeLabelConverter}}" FontSize="14" TextColor="{StaticResource SecondaryColor}" />
-                            <Label Text="{Binding IsArchived, StringFormat='Архив: {0}'}" FontSize="14" />
-                            <Button Text="Открыть" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ExercisesViewModel}}, Path=OpenExerciseCommand}" CommandParameter="{Binding .}" />
+                    <Frame Margin="16,0,16,10">
+                        <VerticalStackLayout Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Label Grid.Column="0" Text="{Binding Title}"
+                                       Style="{StaticResource CardTitle}" />
+                                <Label Grid.Column="1" Text="В архиве"
+                                       Style="{StaticResource BadgeLabel}"
+                                       IsVisible="{Binding IsArchived}"
+                                       VerticalOptions="Center" />
+                            </Grid>
+                            <Label Text="{Binding Type, Converter={StaticResource ExerciseTypeLabelConverter}}"
+                                   Style="{StaticResource MutedLabel}" />
+                            <Button Text="Открыть"
+                                    Style="{StaticResource LinkButton}"
+                                    HorizontalOptions="Start"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ExercisesViewModel}}, Path=OpenExerciseCommand}"
+                                    CommandParameter="{Binding .}" />
                         </VerticalStackLayout>
                     </Frame>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <VerticalStackLayout Grid.Row="2" Padding="10" BackgroundColor="{StaticResource SurfaceColor}" Spacing="10">
-            <Label Text="Создать упражнение" FontSize="18" FontAttributes="Bold" />
-            <Button Text="Словарное" Command="{Binding CreateVocabularyCommand}" />
-            <Button Text="С пропусками" Command="{Binding CreateGapFillCommand}" />
-            <Button Text="Сборка предложения" Command="{Binding CreateSentenceBuildCommand}" />
-        </VerticalStackLayout>
+        <Frame Grid.Row="2" Margin="16,8,16,12">
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Создать упражнение" Style="{StaticResource SectionTitle}" />
+                <Button Text="Словарное" Command="{Binding CreateVocabularyCommand}" />
+                <Button Text="С пропусками" Command="{Binding CreateGapFillCommand}" />
+                <Button Text="Сборка предложения" Command="{Binding CreateSentenceBuildCommand}" />
+            </VerticalStackLayout>
+        </Frame>
 
-        <Label Grid.Row="3" Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}" Margin="10"
+        <Label Grid.Row="3" Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}" Margin="16,8"
                IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
 
         <ActivityIndicator Grid.RowSpan="4" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"

@@ -4,6 +4,13 @@
        xmlns:views="clr-namespace:TutorPupil.Maui.Views"
        x:Class="TutorPupil.Maui.AppShell"
        FlyoutBehavior="Flyout"
+       BackgroundColor="{DynamicResource PageBackgroundColor}"
+       Shell.BackgroundColor="{DynamicResource ShellBackgroundColor}"
+       Shell.ForegroundColor="{DynamicResource ShellForegroundColor}"
+       Shell.TitleColor="{DynamicResource ShellForegroundColor}"
+       Shell.UnselectedColor="{DynamicResource ShellUnselectedColor}"
+       Shell.DisabledColor="{DynamicResource TextSecondaryColor}"
+       Shell.FlyoutBackgroundColor="{DynamicResource SurfaceColor}"
        Title="TutorPupil">
 
     <ShellContent Title="Вход"

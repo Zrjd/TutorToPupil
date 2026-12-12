@@ -28,11 +28,19 @@ public partial class LoginViewModel : BaseViewModel
     public ICommand LoginCommand => new AsyncRelayCommand(LoginAsync);
     public ICommand NavigateToRegisterCommand => new Command(() => Shell.Current.GoToAsync("//register"));
 
+    public string LoginButtonText => IsBusy ? "Вход…" : "Войти";
+
     public LoginViewModel(AuthService authService, IServiceProvider serviceProvider)
     {
         _authService = authService;
         _serviceProvider = serviceProvider;
         Title = "Вход";
+
+        PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(IsBusy))
+                OnPropertyChanged(nameof(LoginButtonText));
+        };
     }
 
     private async Task LoginAsync()
@@ -51,11 +59,15 @@ public partial class LoginViewModel : BaseViewModel
             if (result.IsSuccess)
             {
                 var role = JwtClaims.ReadRole(result.Value?.Token);
+                ThemeManager.ApplyRoleDefault(role);
                 var home = string.Equals(role, "Tutor", StringComparison.OrdinalIgnoreCase)
                     ? "//exercises"
                     : "//assignments";
 
-                await Shell.Current.GoToAsync(home);
+                // Rebuild the shell so the restored page gets a normal navigation
+                // bar and the latest palette. Logging in from a page that hides the
+                // bar leaves the bar hidden on the next page otherwise.
+                await ThemeManager.ReloadShellAsync(home);
             }
             else
             {

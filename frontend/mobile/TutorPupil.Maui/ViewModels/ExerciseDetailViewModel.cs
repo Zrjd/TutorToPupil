@@ -12,8 +12,20 @@ public partial class ExerciseDetailViewModel : BaseViewModel
     private readonly IExerciseService _exerciseService;
     private int _exerciseId;
 
-    public ExerciseDto? Exercise { get; private set; }
-    public ExerciseDetailDto? Detail { get; private set; }
+    private ExerciseDto? _exercise;
+    private ExerciseDetailDto? _detail;
+
+    public ExerciseDto? Exercise
+    {
+        get => _exercise;
+        private set => SetProperty(ref _exercise, value);
+    }
+
+    public ExerciseDetailDto? Detail
+    {
+        get => _detail;
+        private set => SetProperty(ref _detail, value);
+    }
 
     public ObservableCollection<VocabularyItemDto> VocabularyItems { get; } = new();
     public ObservableCollection<GapFillItemDto> GapFillItems { get; } = new();

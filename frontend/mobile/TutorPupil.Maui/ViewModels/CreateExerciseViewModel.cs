@@ -119,6 +119,7 @@ public partial class CreateExerciseViewModel : BaseViewModel
                 foreach (var item in detail.GapFillItems.OrderBy(i => i.Order))
                 {
                     var editor = CreateGapFillEditor(item.Id, item.Text);
+                    editor.DistractorsText = ParseAnswers(item.Distractors);
                     foreach (var blank in blanks.Where(b => b.ItemId == item.Id).OrderBy(b => b.Position))
                         editor.Blanks.Add(CreateBlankEditor(editor, ParseAnswers(blank.AcceptedAnswers)));
                     GapFillItems.Add(editor);
@@ -277,6 +278,9 @@ public partial class CreateExerciseViewModel : BaseViewModel
                         b.AnswersText
                             .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                             .ToList()))
+                    .ToList(),
+                i.DistractorsText
+                    .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                     .ToList()))
             .ToList());
 
@@ -308,11 +312,20 @@ public sealed class VocabularyItemEditor : BaseViewModel
 public sealed class GapFillItemEditor : BaseViewModel
 {
     private string _text = string.Empty;
+    private string _distractorsText = string.Empty;
 
     public GapFillItemEditor(int id) => Id = id;
 
     public int Id { get; }
     public string Text { get => _text; set => SetProperty(ref _text, value); }
+
+    /// <summary>Extra bank words typed as one line separated by semicolons.</summary>
+    public string DistractorsText
+    {
+        get => _distractorsText;
+        set => SetProperty(ref _distractorsText, value);
+    }
+
     public ObservableCollection<GapFillBlankEditor> Blanks { get; } = new();
     public ICommand? RemoveCommand { get; set; }
     public ICommand? AddBlankCommand { get; set; }

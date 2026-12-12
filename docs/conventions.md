@@ -86,6 +86,19 @@ catch (Exception) { }
 Tests use EF Core InMemory. PostgreSQL integration tests are optional and need
 Docker.
 
+## Frontend theming
+
+- Theme palettes live in `frontend/mobile/TutorPupil.Maui/Resources/Themes/`:
+  four colour dictionaries (tutor/pupil × light/dark) and two mood style sets.
+- Use `{DynamicResource Key}`, never `{StaticResource Key}`, for colours in
+  views and styles.
+- Never hardcode colour literals in pages; add a semantic key to all four
+  palettes instead.
+- Switch themes only through `ThemeManager`; it persists the choice and swaps
+  the dictionaries so every page updates.
+- The signed-in role picks the default mood after login. A manual choice in
+  the profile overrides it.
+
 ## Forbidden
 
 - Business logic in controllers.

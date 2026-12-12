@@ -3,95 +3,113 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
              x:Class="TutorPupil.Maui.Views.CreateExercisePage"
+             BackgroundColor="{DynamicResource PageBackgroundColor}"
              Title="Упражнение">
 
     <ScrollView>
-        <VerticalStackLayout Spacing="20" Padding="30" MaximumWidthRequest="720" HorizontalOptions="Center">
+        <VerticalStackLayout Spacing="20" Padding="20,24" MaximumWidthRequest="720" HorizontalOptions="Fill">
 
-            <Label Text="{Binding Title}" FontSize="24" FontAttributes="Bold" />
+            <Label Text="{Binding Title}" Style="{StaticResource PageTitle}" />
 
-            <Entry Text="{Binding ExerciseTitle}" Placeholder="Название упражнения" />
-
-            <Picker Title="Тип" ItemsSource="{Binding Source={StaticResource ExerciseTypes}}" SelectedItem="{Binding ExerciseType}" />
-
-            <StackLayout IsVisible="{Binding IsVocabulary}" Spacing="10">
-                <Label Text="Элементы (слово — перевод)" FontSize="18" FontAttributes="Bold" />
-                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding VocabularyItems}">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="vm:VocabularyItemEditor">
-                            <Frame Padding="10" BackgroundColor="{StaticResource SurfaceColor}">
-                                <VerticalStackLayout Spacing="5">
-                                    <Entry Text="{Binding Word}" Placeholder="Слово" />
-                                    <Entry Text="{Binding Translation}" Placeholder="Перевод" />
-                                    <Button Text="Удалить" Command="{Binding RemoveCommand}"
-                                            BackgroundColor="{StaticResource DangerColor}" />
-                                </VerticalStackLayout>
-                            </Frame>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
+            <Frame>
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Основное" Style="{StaticResource SectionTitle}" />
+                    <Entry Text="{Binding ExerciseTitle}" Placeholder="Название упражнения" />
+                    <Picker Title="Тип" ItemsSource="{Binding Source={StaticResource ExerciseTypes}}" SelectedItem="{Binding ExerciseType}" />
                 </VerticalStackLayout>
-                <Button Text="+ Добавить элемент" Command="{Binding AddVocabularyItemCommand}" />
-                <Entry Text="{Binding SourceLanguage}" Placeholder="Язык оригинала (ISO)" />
-                <Entry Text="{Binding TargetLanguage}" Placeholder="Язык перевода (ISO)" />
-            </StackLayout>
+            </Frame>
 
-            <StackLayout IsVisible="{Binding IsGapFill}" Spacing="10">
-                <Label Text="Предложения с пропусками" FontSize="18" FontAttributes="Bold" />
-                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding GapFillItems}">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="vm:GapFillItemEditor">
-                            <Frame Padding="10" BackgroundColor="{StaticResource SurfaceColor}">
-                                <VerticalStackLayout Spacing="5">
-                                    <Entry Text="{Binding Text}" Placeholder="Текст с ___ вместо пропуска" />
-
-                                    <VerticalStackLayout Spacing="5" BindableLayout.ItemsSource="{Binding Blanks}">
-                                        <BindableLayout.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:GapFillBlankEditor">
-                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="5">
-                                                    <Entry Grid.Column="0" Text="{Binding AnswersText}"
-                                                           Placeholder="Ответы через ; (синонимы)" />
-                                                    <Button Grid.Column="1" Text="X" Command="{Binding RemoveCommand}"
-                                                            BackgroundColor="{StaticResource DangerColor}" WidthRequest="50" />
-                                                </Grid>
-                                            </DataTemplate>
-                                        </BindableLayout.ItemTemplate>
-                                    </VerticalStackLayout>
-
-                                    <HorizontalStackLayout Spacing="10">
-                                        <Button Text="+ Пропуск" Command="{Binding AddBlankCommand}" />
+            <Frame IsVisible="{Binding IsVocabulary}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Элементы (слово — перевод)" Style="{StaticResource SectionTitle}" />
+                    <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding VocabularyItems}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:VocabularyItemEditor">
+                                <Frame BackgroundColor="{DynamicResource SurfaceMutedColor}">
+                                    <VerticalStackLayout Spacing="6">
+                                        <Entry Text="{Binding Word}" Placeholder="Слово" />
+                                        <Entry Text="{Binding Translation}" Placeholder="Перевод" />
                                         <Button Text="Удалить" Command="{Binding RemoveCommand}"
-                                                BackgroundColor="{StaticResource DangerColor}" />
-                                    </HorizontalStackLayout>
-                                </VerticalStackLayout>
-                            </Frame>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
+                                                BackgroundColor="{DynamicResource DangerColor}" />
+                                    </VerticalStackLayout>
+                                </Frame>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Button Text="+ Добавить элемент" Command="{Binding AddVocabularyItemCommand}"
+                            Style="{StaticResource LinkButton}" HorizontalOptions="Start" />
+                    <Entry Text="{Binding SourceLanguage}" Placeholder="Язык оригинала (ISO)" />
+                    <Entry Text="{Binding TargetLanguage}" Placeholder="Язык перевода (ISO)" />
                 </VerticalStackLayout>
-                <Button Text="+ Добавить предложение" Command="{Binding AddGapFillItemCommand}" />
-            </StackLayout>
+            </Frame>
 
-            <StackLayout IsVisible="{Binding IsSentenceBuild}" Spacing="10">
-                <Label Text="Предложения для сборки" FontSize="18" FontAttributes="Bold" />
-                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding SentenceBuildItems}">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="vm:SentenceBuildItemEditor">
-                            <Frame Padding="10" BackgroundColor="{StaticResource SurfaceColor}">
-                                <VerticalStackLayout Spacing="5">
-                                    <Entry Text="{Binding Translation}" Placeholder="Перевод предложения" />
-                                    <Entry Text="{Binding WordsText}" Placeholder="Слова в правильном порядке, через пробел" />
-                                    <Button Text="Удалить" Command="{Binding RemoveCommand}"
-                                            BackgroundColor="{StaticResource DangerColor}" />
-                                </VerticalStackLayout>
-                            </Frame>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
+            <Frame IsVisible="{Binding IsGapFill}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Предложения с пропусками" Style="{StaticResource SectionTitle}" />
+                    <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding GapFillItems}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:GapFillItemEditor">
+                                <Frame BackgroundColor="{DynamicResource SurfaceMutedColor}">
+                                    <VerticalStackLayout Spacing="6">
+                                        <Entry Text="{Binding Text}" Placeholder="Текст с ___ вместо пропуска" />
+                                        <Entry Text="{Binding DistractorsText}" Placeholder="Лишние слова через ; (необязательно)" />
+
+                                        <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Blanks}">
+                                            <BindableLayout.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:GapFillBlankEditor">
+                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                        <Entry Grid.Column="0" Text="{Binding AnswersText}"
+                                                               Placeholder="Ответы через ; (синонимы)" />
+                                                        <Button Grid.Column="1" Text="X" Command="{Binding RemoveCommand}"
+                                                                BackgroundColor="{DynamicResource DangerColor}"
+                                                                WidthRequest="52" Padding="0" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </BindableLayout.ItemTemplate>
+                                        </VerticalStackLayout>
+
+                                        <HorizontalStackLayout Spacing="10">
+                                            <Button Text="+ Пропуск" Command="{Binding AddBlankCommand}"
+                                                    Style="{StaticResource LinkButton}" />
+                                            <Button Text="Удалить" Command="{Binding RemoveCommand}"
+                                                    Style="{StaticResource LinkButton}"
+                                                    TextColor="{DynamicResource DangerColor}" />
+                                        </HorizontalStackLayout>
+                                    </VerticalStackLayout>
+                                </Frame>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Button Text="+ Добавить предложение" Command="{Binding AddGapFillItemCommand}"
+                            Style="{StaticResource LinkButton}" HorizontalOptions="Start" />
                 </VerticalStackLayout>
-                <Button Text="+ Добавить предложение" Command="{Binding AddSentenceBuildItemCommand}" />
-            </StackLayout>
+            </Frame>
+
+            <Frame IsVisible="{Binding IsSentenceBuild}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Предложения для сборки" Style="{StaticResource SectionTitle}" />
+                    <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding SentenceBuildItems}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SentenceBuildItemEditor">
+                                <Frame BackgroundColor="{DynamicResource SurfaceMutedColor}">
+                                    <VerticalStackLayout Spacing="6">
+                                        <Entry Text="{Binding Translation}" Placeholder="Перевод предложения" />
+                                        <Entry Text="{Binding WordsText}" Placeholder="Слова в правильном порядке, через пробел" />
+                                        <Button Text="Удалить" Command="{Binding RemoveCommand}"
+                                                BackgroundColor="{DynamicResource DangerColor}" />
+                                    </VerticalStackLayout>
+                                </Frame>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Button Text="+ Добавить предложение" Command="{Binding AddSentenceBuildItemCommand}"
+                            Style="{StaticResource LinkButton}" HorizontalOptions="Start" />
+                </VerticalStackLayout>
+            </Frame>
 
             <Button Text="Сохранить" Command="{Binding SaveCommand}" />
 
-            <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}"
+            <Label Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}"
                    IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
 
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />

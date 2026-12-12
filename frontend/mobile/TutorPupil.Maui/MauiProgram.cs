@@ -14,6 +14,21 @@ public static class MauiProgram
         var builder = MauiApp.CreateBuilder();
         builder.UseMauiApp<App>();
 
+#if ANDROID
+        // The auth screens draw their own rounded field border, so remove the
+        // platform underline only from entries marked with StyleId="AuthEntry".
+        Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping(
+            "AuthEntryBorderless",
+            (handler, view) =>
+            {
+                if ((view as Microsoft.Maui.Controls.Element)?.StyleId == "AuthEntry")
+                {
+                    handler.PlatformView.BackgroundTintList =
+                        Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
+                }
+            });
+#endif
+
         var baseUrl = Operators.GetApiBaseUrl();
 
         // Single shared HttpClient: the token set by AuthService must reach every API service.

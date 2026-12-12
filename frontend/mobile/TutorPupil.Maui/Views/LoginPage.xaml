@@ -5,33 +5,87 @@
              x:Class="TutorPupil.Maui.Views.LoginPage"
              Title="Вход"
              Shell.FlyoutBehavior="Disabled"
+             Shell.NavBarIsVisible="False"
              x:DataType="vm:LoginViewModel">
 
-    <ScrollView>
-        <VerticalStackLayout Spacing="20" Padding="30" MaximumWidthRequest="480" HorizontalOptions="Center" VerticalOptions="Center">
+    <Grid BackgroundColor="{DynamicResource PageBackgroundColor}">
 
-            <Label Text="TutorPupil" FontSize="32" FontAttributes="Bold"
-                   TextColor="{StaticResource PrimaryColor}"
-                   HorizontalOptions="Center" />
+        <Ellipse Fill="{DynamicResource DecorationOneColor}"
+                 WidthRequest="230" HeightRequest="230"
+                 HorizontalOptions="End" VerticalOptions="Start"
+                 TranslationX="80" TranslationY="-80"
+                 InputTransparent="True" />
 
-            <Entry Text="{Binding Email}" Placeholder="Email" Keyboard="Email" />
+        <Ellipse Fill="{DynamicResource DecorationTwoColor}"
+                 WidthRequest="240" HeightRequest="240"
+                 HorizontalOptions="Start" VerticalOptions="End"
+                 TranslationX="-90" TranslationY="90"
+                 InputTransparent="True" />
 
-            <Entry Text="{Binding Password}" Placeholder="Пароль" IsPassword="True" />
+        <ScrollView>
+            <VerticalStackLayout Padding="26,56,26,32"
+                                 Spacing="14"
+                                 MaximumWidthRequest="440"
+                                 HorizontalOptions="Fill"
+                                 VerticalOptions="Center">
 
-            <Button Text="Войти" Command="{Binding LoginCommand}"
-                    IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}" />
+                <Border WidthRequest="58" HeightRequest="58"
+                        BackgroundColor="{DynamicResource PrimaryColor}"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 18"
+                        HorizontalOptions="Start"
+                        Margin="0,0,0,4">
+                    <Label Text="✏️" FontSize="26"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
 
-            <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}"
-                   IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+                <Label Text="TutorPupil"
+                       FontSize="30" FontAttributes="Bold"
+                       TextColor="{DynamicResource TextPrimaryColor}" />
 
-            <Button Text="Нет аккаунта? Зарегистрироваться"
-                    Command="{Binding NavigateToRegisterCommand}"
-                    BackgroundColor="Transparent"
-                    TextColor="{StaticResource SecondaryColor}" />
+                <Label Text="Учимся вместе"
+                       FontSize="15"
+                       TextColor="{DynamicResource TextSecondaryColor}"
+                       Margin="0,-8,0,14" />
 
-            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+                <Border Style="{StaticResource AuthFieldBorder}">
+                    <Entry Style="{StaticResource AuthEntry}"
+                           StyleId="AuthEntry"
+                           Text="{Binding Email}"
+                           Placeholder="Email"
+                           Keyboard="Email"
+                           ReturnType="Next" />
+                </Border>
 
-        </VerticalStackLayout>
-    </ScrollView>
+                <Border Style="{StaticResource AuthFieldBorder}">
+                    <Entry Style="{StaticResource AuthEntry}"
+                           StyleId="AuthEntry"
+                           Text="{Binding Password}"
+                           Placeholder="Пароль"
+                           IsPassword="True"
+                           ReturnType="Go"
+                           ReturnCommand="{Binding LoginCommand}" />
+                </Border>
+
+                <Label Text="{Binding ErrorMessage}"
+                       TextColor="{DynamicResource ErrorTextColor}"
+                       FontSize="14"
+                       HorizontalTextAlignment="Center"
+                       IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+
+                <Button Text="{Binding LoginButtonText}"
+                        Command="{Binding LoginCommand}"
+                        IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}"
+                        Style="{StaticResource AuthPrimaryButton}"
+                        Margin="0,6,0,0" />
+
+                <Button Text="Нет аккаунта? Зарегистрироваться"
+                        Command="{Binding NavigateToRegisterCommand}"
+                        Style="{StaticResource AuthLinkButton}" />
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+    </Grid>
 
 </ContentPage>

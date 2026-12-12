@@ -73,10 +73,14 @@ public class ExerciseRepositoryTests
                 {
                     new(new List<string> { "go", "walk" }),
                     new(new List<string> { "school", "work" })
-                })
+                },
+                new List<string> { "run", "sleep" })
             }));
 
         Assert.NotNull(created);
+
+        var items = await _db.GapFillItems.ToListAsync();
+        Assert.Equal("[\"run\",\"sleep\"]", items[0].Distractors);
 
         var blanks = await _db.GapFillBlanks.OrderBy(b => b.Position).ToListAsync();
         Assert.Equal(new[] { 1, 2 }, blanks.Select(b => b.Position));

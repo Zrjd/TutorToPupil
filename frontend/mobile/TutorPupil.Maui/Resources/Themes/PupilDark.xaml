@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    x:Class="TutorPupil.Maui.Resources.Themes.PupilDark">
+
+    <!-- Playful mood, dark variant. -->
+    <Color x:Key="PageBackgroundColor">#131B1A</Color>
+    <Color x:Key="SurfaceColor">#1C2725</Color>
+    <Color x:Key="SurfaceMutedColor">#243330</Color>
+    <Color x:Key="TextPrimaryColor">#EDF5F2</Color>
+    <Color x:Key="TextSecondaryColor">#AABDB6</Color>
+    <Color x:Key="PlaceholderColor">#829892</Color>
+    <Color x:Key="PrimaryColor">#4CC7B4</Color>
+    <Color x:Key="OnPrimaryColor">#06231E</Color>
+    <Color x:Key="OnPrimaryMutedColor">#0E3A33</Color>
+    <Color x:Key="BorderColor">#31403C</Color>
+    <Color x:Key="SuccessColor">#5BD3A8</Color>
+    <Color x:Key="DangerColor">#F2776E</Color>
+    <Color x:Key="WarningColor">#E9B45B</Color>
+    <Color x:Key="ErrorTextColor">#F2776E</Color>
+    <Color x:Key="DecorationOneColor">#233330</Color>
+    <Color x:Key="DecorationTwoColor">#1B2926</Color>
+    <Color x:Key="ShellBackgroundColor">#17211F</Color>
+    <Color x:Key="ShellForegroundColor">#EDF5F2</Color>
+    <Color x:Key="ShellUnselectedColor">#AABDB6</Color>
+
+</ResourceDictionary>

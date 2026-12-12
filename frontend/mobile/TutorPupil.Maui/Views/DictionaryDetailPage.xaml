@@ -3,26 +3,37 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
              x:Class="TutorPupil.Maui.Views.DictionaryDetailPage"
+             BackgroundColor="{DynamicResource PageBackgroundColor}"
              Title="Словарная запись">
 
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Загрузить" Command="{Binding LoadCommand}" />
     </ContentPage.ToolbarItems>
 
-    <VerticalStackLayout Spacing="20" Padding="30">
+    <ScrollView>
+        <VerticalStackLayout Spacing="20" Padding="20,24" MaximumWidthRequest="600" HorizontalOptions="Fill">
 
-        <Entry Text="{Binding SourceLanguage}" Placeholder="Язык оригинала (ISO)" />
-        <Entry Text="{Binding TargetLanguage}" Placeholder="Язык перевода (ISO)" />
-        <Entry Text="{Binding Word}" Placeholder="Слово" />
-        <Entry Text="{Binding Translation}" Placeholder="Перевод" />
+            <Label Text="Словарная запись" Style="{StaticResource PageTitle}" />
 
-        <Button Text="Сохранить" Command="{Binding SaveCommand}" />
+            <Frame>
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Языки" Style="{StaticResource SectionTitle}" />
+                    <Entry Text="{Binding SourceLanguage}" Placeholder="Язык оригинала (ISO)" />
+                    <Entry Text="{Binding TargetLanguage}" Placeholder="Язык перевода (ISO)" />
+                    <Label Text="Перевод" Style="{StaticResource SectionTitle}" Margin="0,10,0,0" />
+                    <Entry Text="{Binding Word}" Placeholder="Слово" />
+                    <Entry Text="{Binding Translation}" Placeholder="Перевод" />
+                </VerticalStackLayout>
+            </Frame>
 
-        <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}"
-               IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+            <Button Text="Сохранить" Command="{Binding SaveCommand}" />
 
-        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+            <Label Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}"
+                   IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
 
-    </VerticalStackLayout>
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+        </VerticalStackLayout>
+    </ScrollView>
 
 </ContentPage>

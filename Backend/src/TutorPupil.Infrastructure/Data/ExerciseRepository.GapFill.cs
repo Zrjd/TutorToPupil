@@ -25,7 +25,8 @@ namespace TutorPupil.Infrastructure.Data
                 var entity = new GapFillItemEntity
                 {
                     Order = ++order,
-                    Text = item.Text.Trim()
+                    Text = item.Text.Trim(),
+                    Distractors = SerializeDistractors(item.Distractors)
                 };
 
                 var position = 0;
@@ -72,6 +73,7 @@ namespace TutorPupil.Infrastructure.Data
                 {
                     item.Order = order;
                     item.Text = resolved[order - 1].Text;
+                    item.Distractors = resolved[order - 1].DistractorsJson;
                     ReplaceBlanks(item.Blanks, resolved[order - 1].AcceptedAnswersJson);
                 },
                 order =>
@@ -79,7 +81,8 @@ namespace TutorPupil.Infrastructure.Data
                     var item = new GapFillItemEntity
                     {
                         Order = order,
-                        Text = resolved[order - 1].Text
+                        Text = resolved[order - 1].Text,
+                        Distractors = resolved[order - 1].DistractorsJson
                     };
                     ReplaceBlanks(item.Blanks, resolved[order - 1].AcceptedAnswersJson);
                     return item;
@@ -95,14 +98,19 @@ namespace TutorPupil.Infrastructure.Data
                     .ThenInclude(i => i.Blanks)
                 .FirstOrDefaultAsync(e => e.Id == exerciseId && e.TutorId == tutorId);
 
-        private static (string Text, List<string> AcceptedAnswersJson) ResolveGapFillItemValues(
+        private static (string Text, List<string> AcceptedAnswersJson, string DistractorsJson) ResolveGapFillItemValues(
             CreateGapFillItemRequest item) =>
-            (item.Text.Trim(), item.Blanks
-                .Select(b => SerializeAcceptedAnswers(b.AcceptedAnswers))
-                .ToList());
+            (item.Text.Trim(),
+             item.Blanks
+                 .Select(b => SerializeAcceptedAnswers(b.AcceptedAnswers))
+                 .ToList(),
+             SerializeDistractors(item.Distractors));
 
         private static string SerializeAcceptedAnswers(IEnumerable<string> answers) =>
             JsonSerializer.Serialize(answers.Select(a => a.Trim()));
+
+        private static string SerializeDistractors(IEnumerable<string>? distractors) =>
+            JsonSerializer.Serialize((distractors ?? Enumerable.Empty<string>()).Select(d => d.Trim()));
 
         private static void ReplaceBlanks(
             ICollection<GapFillBlankEntity> blanks, List<string> acceptedAnswersJson)

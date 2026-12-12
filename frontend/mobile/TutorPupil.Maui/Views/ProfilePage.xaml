@@ -3,15 +3,15 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
              x:Class="TutorPupil.Maui.Views.ProfilePage"
+             BackgroundColor="{DynamicResource PageBackgroundColor}"
              Title="Профиль">
 
     <ScrollView>
-        <VerticalStackLayout Spacing="20" Padding="30" MaximumWidthRequest="600" HorizontalOptions="Center">
+        <VerticalStackLayout Spacing="20" Padding="30" MaximumWidthRequest="600" HorizontalOptions="Fill">
 
-            <Label Text="Профиль" FontSize="28" FontAttributes="Bold"
-                   TextColor="{StaticResource PrimaryColor}" />
+            <Label Text="Профиль" Style="{StaticResource PageTitle}" />
 
-            <Frame Padding="15" BackgroundColor="{StaticResource SurfaceColor}">
+            <Frame Padding="15" BackgroundColor="{DynamicResource SurfaceColor}">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="{Binding UserName, StringFormat='Имя: {0}'}" FontSize="18" />
                     <Label Text="{Binding Email, StringFormat='Email: {0}'}" FontSize="16" />
@@ -19,13 +19,33 @@
                 </VerticalStackLayout>
             </Frame>
 
-            <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}"
+            <Frame Padding="15" BackgroundColor="{DynamicResource SurfaceColor}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Оформление" Style="{StaticResource SectionTitle}" />
+
+                    <Label Text="Настроение" Style="{StaticResource MutedLabel}" Margin="0,8,0,0" />
+                    <Picker Title="Настроение"
+                            ItemsSource="{Binding Moods}"
+                            SelectedItem="{Binding SelectedMood}"
+                            ItemDisplayBinding="{Binding Display}" />
+
+                    <Label Text="Вариант" Style="{StaticResource MutedLabel}" Margin="0,8,0,0" />
+                    <Picker Title="Вариант"
+                            ItemsSource="{Binding Variants}"
+                            SelectedItem="{Binding SelectedVariant}"
+                            ItemDisplayBinding="{Binding Display}" />
+
+                    <Label Text="{Binding ThemeHint}" Style="{StaticResource MutedLabel}" FontSize="12" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <Label Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}"
                    IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
 
             <Button Text="Обновить" Command="{Binding RefreshCommand}" />
 
             <Button Text="Выйти" Command="{Binding LogoutCommand}"
-                    BackgroundColor="{StaticResource DangerColor}" />
+                    BackgroundColor="{DynamicResource DangerColor}" />
 
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
 

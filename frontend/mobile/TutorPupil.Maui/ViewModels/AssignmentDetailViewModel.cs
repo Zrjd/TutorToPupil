@@ -18,7 +18,7 @@ public partial class AssignmentDetailViewModel : BaseViewModel
     public string? ExerciseTitle => Exercise?.Title;
 
     public ObservableCollection<VocabularyAnswerItem> VocabularyAnswers { get; } = new();
-    public ObservableCollection<GapFillAnswerItem> GapFillAnswers { get; } = new();
+    public ObservableCollection<GapFillSentenceItem> GapFillSentences { get; } = new();
     public ObservableCollection<SentenceBuildAnswerItem> SentenceBuildAnswers { get; } = new();
 
     public ICommand LoadCommand => new AsyncRelayCommand(LoadAsync);
@@ -73,7 +73,7 @@ public partial class AssignmentDetailViewModel : BaseViewModel
     private void PopulateExerciseContent()
     {
         VocabularyAnswers.Clear();
-        GapFillAnswers.Clear();
+        GapFillSentences.Clear();
         SentenceBuildAnswers.Clear();
 
         if (Detail is null || Exercise is null) return;
@@ -87,18 +87,14 @@ public partial class AssignmentDetailViewModel : BaseViewModel
                 break;
 
             case "GapFill":
-                if (Detail.Exercise.GapFillBlanks is not null)
+                if (Detail.Exercise.GapFillItems is not null)
                 {
-                    var items = (Detail.Exercise.GapFillItems ?? Array.Empty<GapFillItemDto>())
-                        .OrderBy(i => i.Order)
-                        .ToDictionary(i => i.Id);
-                    foreach (var blank in Detail.Exercise.GapFillBlanks
-                                 .OrderBy(b => items.TryGetValue(b.ItemId, out var item) ? item.Order : int.MaxValue)
-                                 .ThenBy(b => b.Position))
+                    var blanks = Detail.Exercise.GapFillBlanks ?? Array.Empty<GapFillBlankDto>();
+                    foreach (var item in Detail.Exercise.GapFillItems.OrderBy(i => i.Order))
                     {
-                        GapFillAnswers.Add(new GapFillAnswerItem(
-                            blank,
-                            items.TryGetValue(blank.ItemId, out var sentence) ? sentence.Text : string.Empty));
+                        GapFillSentences.Add(new GapFillSentenceItem(
+                            item,
+                            blanks.Where(b => b.ItemId == item.Id)));
                     }
                 }
                 break;
@@ -145,8 +141,9 @@ public partial class AssignmentDetailViewModel : BaseViewModel
 
                 case "GapFill":
                 {
-                    var answers = GapFillAnswers
-                        .Select(a => new GapFillAnswer(a.Blank.Id, a.Answer ?? string.Empty))
+                    var answers = GapFillSentences
+                        .SelectMany(sentence => sentence.Slots)
+                        .Select(slot => new GapFillAnswer(slot.Blank.Id, slot.SelectedWord?.Text ?? string.Empty))
                         .ToList();
                     var result = await _exerciseService.SubmitGapFillAsync(_assignmentId, new SubmitGapFillRequest(answers));
                     if (result.IsSuccess) submission = result.Value;
@@ -191,6 +188,271 @@ public partial class AssignmentDetailViewModel : BaseViewModel
         Shell.Current.GoToAsync($"submissions?assignmentId={_assignmentId}");
 }
 
+/// <summary>Предложение с пропусками: слоты и общий банк слов.</summary>
+public sealed class GapFillSentenceItem : BaseViewModel
+{
+    private GapFillWordItem? _selectedWord;
+
+    public GapFillSentenceItem(GapFillItemDto item, IEnumerable<GapFillBlankDto> blanks)
+    {
+        Item = item;
+        foreach (var blank in blanks.OrderBy(b => b.Position))
+            Slots.Add(new GapFillSlotItem(blank, this));
+
+        BuildParts();
+        BuildBank();
+    }
+
+    public GapFillItemDto Item { get; }
+    public string Text => Item.Text;
+    public ObservableCollection<GapFillSlotItem> Slots { get; } = new();
+    public ObservableCollection<GapFillWordItem> Words { get; } = new();
+    public ObservableCollection<GapFillPart> Parts { get; } = new();
+
+    public GapFillWordItem? SelectedWord
+    {
+        get => _selectedWord;
+        private set => SetProperty(ref _selectedWord, value);
+    }
+
+    public void ToggleWord(GapFillWordItem word)
+    {
+        if (word.IsUsed)
+        {
+            return;
+        }
+
+        if (SelectedWord == word)
+        {
+            Select(null);
+            return;
+        }
+
+        Select(word);
+    }
+
+    public void TapSlot(GapFillSlotItem slot)
+    {
+        if (slot.HasWord)
+        {
+            slot.Clear();
+            Select(null);
+            return;
+        }
+
+        if (SelectedWord is null)
+        {
+            return;
+        }
+
+        slot.Assign(SelectedWord);
+        Select(null);
+    }
+
+    /// <summary>Assigns a dragged word and clears the tap selection.</summary>
+    public void DropWord(GapFillSlotItem slot, GapFillWordItem word)
+    {
+        slot.Assign(word);
+        Select(null);
+    }
+
+    /// <summary>Returns a word to the bank after it was dropped on the bank area.</summary>
+    public void ReturnWord(GapFillWordItem word)
+    {
+        foreach (var slot in Slots)
+        {
+            if (ReferenceEquals(slot.SelectedWord, word))
+            {
+                slot.Clear();
+            }
+        }
+    }
+
+    private void Select(GapFillWordItem? word)
+    {
+        if (SelectedWord is not null)
+        {
+            SelectedWord.IsSelected = false;
+        }
+
+        SelectedWord = word;
+
+        if (word is not null)
+        {
+            word.IsSelected = true;
+        }
+    }
+
+    private void BuildParts()
+    {
+        Parts.Clear();
+        var segments = Text.Split("___", StringSplitOptions.None);
+        var markers = segments.Length - 1;
+
+        for (var i = 0; i < segments.Length; i++)
+        {
+            if (segments[i].Length > 0)
+            {
+                Parts.Add(new GapFillPart(segments[i], null));
+            }
+
+            if (i < markers && i < Slots.Count)
+            {
+                Parts.Add(new GapFillPart(string.Empty, Slots[i]));
+            }
+        }
+
+        for (var i = markers; i < Slots.Count; i++)
+        {
+            Parts.Add(new GapFillPart(string.Empty, Slots[i]));
+        }
+    }
+
+    private void BuildBank()
+    {
+        var words = new List<string>();
+
+        foreach (var slot in Slots)
+        {
+            var correct = ParseWords(slot.Blank.AcceptedAnswers).FirstOrDefault();
+            if (!string.IsNullOrWhiteSpace(correct))
+            {
+                words.Add(correct);
+            }
+        }
+
+        words.AddRange(ParseWords(Item.Distractors).Where(word => !string.IsNullOrWhiteSpace(word)));
+
+        // Fisher-Yates so correct words and distractors are mixed.
+        for (var i = words.Count - 1; i > 0; i--)
+        {
+            var j = Random.Shared.Next(i + 1);
+            (words[i], words[j]) = (words[j], words[i]);
+        }
+
+        foreach (var word in words)
+        {
+            Words.Add(new GapFillWordItem(word.Trim(), this));
+        }
+    }
+
+    private static string[] ParseWords(string json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return Array.Empty<string>();
+        }
+
+        try
+        {
+            return System.Text.Json.JsonSerializer.Deserialize<string[]>(json) ?? Array.Empty<string>();
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return json.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        }
+    }
+}
+
+/// <summary>Кусок предложения: текст или слот для слова.</summary>
+public sealed class GapFillPart
+{
+    public GapFillPart(string text, GapFillSlotItem? slot)
+    {
+        Text = text;
+        Slot = slot;
+    }
+
+    public string Text { get; }
+    public GapFillSlotItem? Slot { get; }
+    public bool IsText => Slot is null;
+    public bool IsSlot => Slot is not null;
+}
+
+/// <summary>Слот пропуска в предложении.</summary>
+public sealed class GapFillSlotItem : BaseViewModel
+{
+    private GapFillWordItem? _selectedWord;
+
+    public GapFillSlotItem(GapFillBlankDto blank, GapFillSentenceItem sentence)
+    {
+        Blank = blank;
+        Sentence = sentence;
+        TapCommand = new Command(() => sentence.TapSlot(this));
+    }
+
+    public GapFillBlankDto Blank { get; }
+    public GapFillSentenceItem Sentence { get; }
+    public ICommand TapCommand { get; }
+
+    public GapFillWordItem? SelectedWord
+    {
+        get => _selectedWord;
+        private set
+        {
+            if (SetProperty(ref _selectedWord, value))
+            {
+                OnPropertyChanged(nameof(HasWord));
+                OnPropertyChanged(nameof(DisplayText));
+            }
+        }
+    }
+
+    public bool HasWord => _selectedWord is not null;
+    public string DisplayText => _selectedWord?.Text ?? "____";
+
+    public void Assign(GapFillWordItem word)
+    {
+        if (SelectedWord is not null && !ReferenceEquals(SelectedWord, word))
+        {
+            SelectedWord.IsUsed = false;
+        }
+
+        word.IsUsed = true;
+        SelectedWord = word;
+    }
+
+    public void Clear()
+    {
+        if (SelectedWord is not null)
+        {
+            SelectedWord.IsUsed = false;
+        }
+
+        SelectedWord = null;
+    }
+}
+
+/// <summary>Слово в банке предложения.</summary>
+public sealed class GapFillWordItem : BaseViewModel
+{
+    private bool _isUsed;
+    private bool _isSelected;
+
+    public GapFillWordItem(string text, GapFillSentenceItem sentence)
+    {
+        Text = text;
+        Sentence = sentence;
+        TapCommand = new Command(() => sentence.ToggleWord(this));
+    }
+
+    public string Text { get; }
+    public GapFillSentenceItem Sentence { get; }
+    public ICommand TapCommand { get; }
+
+    public bool IsUsed
+    {
+        get => _isUsed;
+        set => SetProperty(ref _isUsed, value);
+    }
+
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set => SetProperty(ref _isSelected, value);
+    }
+}
+
 /// <summary>Ответ ученика на элемент словарного упражнения.</summary>
 public sealed class VocabularyAnswerItem : BaseViewModel
 {
@@ -200,28 +462,6 @@ public sealed class VocabularyAnswerItem : BaseViewModel
 
     public VocabularyItemDto Item { get; }
     public string Word => Item.Word;
-
-    public string Answer
-    {
-        get => _answer;
-        set => SetProperty(ref _answer, value);
-    }
-}
-
-/// <summary>Ответ ученика на один пропуск.</summary>
-public sealed class GapFillAnswerItem : BaseViewModel
-{
-    private string _answer = string.Empty;
-
-    public GapFillAnswerItem(GapFillBlankDto blank, string sentenceText)
-    {
-        Blank = blank;
-        SentenceText = sentenceText;
-    }
-
-    public GapFillBlankDto Blank { get; }
-    public string SentenceText { get; }
-    public string Caption => $"Пропуск {Blank.Position}";
 
     public string Answer
     {

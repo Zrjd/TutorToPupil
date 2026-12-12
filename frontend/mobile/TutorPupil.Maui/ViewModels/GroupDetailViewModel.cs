@@ -12,7 +12,13 @@ public partial class GroupDetailViewModel : BaseViewModel
     private readonly IGroupService _groupService;
     private int _groupId;
 
-    public GroupDto? Group { get; private set; }
+    private GroupDto? _group;
+
+    public GroupDto? Group
+    {
+        get => _group;
+        private set => SetProperty(ref _group, value);
+    }
     public ObservableCollection<GroupMemberDto> Members { get; } = new();
 
     public string NewMemberId { get; set; } = string.Empty;

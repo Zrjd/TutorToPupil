@@ -4,48 +4,54 @@
              xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
              xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
              x:Class="TutorPupil.Maui.Views.ChatPage"
+             BackgroundColor="{DynamicResource PageBackgroundColor}"
              Title="Чат">
 
     <Grid RowDefinitions="Auto,*,Auto,Auto">
 
-        <Grid Grid.Row="0" Padding="10" ColumnDefinitions="*,Auto" ColumnSpacing="10" BackgroundColor="{StaticResource SurfaceColor}">
-            <Picker Grid.Column="0" Title="Выберите беседу"
-                    ItemsSource="{Binding Conversations}"
-                    ItemDisplayBinding="{Binding Display}"
-                    SelectedItem="{Binding SelectedConversation}"
-                    VerticalOptions="Center" />
-            <Button Grid.Column="1" Text="Обновить" Command="{Binding LoadCommand}" />
-        </Grid>
+        <Frame Grid.Row="0" Margin="16,12,16,8" Padding="12">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <Picker Grid.Column="0" Title="Выберите беседу"
+                        ItemsSource="{Binding Conversations}"
+                        ItemDisplayBinding="{Binding Display}"
+                        SelectedItem="{Binding SelectedConversation}"
+                        VerticalOptions="Center" />
+                <Button Grid.Column="1" Text="Обновить" Command="{Binding LoadCommand}" />
+            </Grid>
+        </Frame>
 
         <CollectionView Grid.Row="1" ItemsSource="{Binding Items}">
             <CollectionView.EmptyView>
                 <Label Text="Сообщений пока нет."
-                       HorizontalTextAlignment="Center"
-                       Margin="20"
-                       TextColor="{StaticResource SecondaryColor}" />
+                       Style="{StaticResource EmptyLabel}" />
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="dto:MessageDto">
-                    <Frame Padding="10" Margin="5" BackgroundColor="{StaticResource PrimaryColor}">
+                    <Frame Margin="16,4" Padding="12"
+                           BackgroundColor="{DynamicResource PrimaryColor}">
                         <VerticalStackLayout Spacing="2">
-                            <Label Text="{Binding Body}" TextColor="White" FontSize="16" />
-                            <Label Text="{Binding SentAt, StringFormat='{0:dd.MM HH:mm}'}" TextColor="#D6E4F5" FontSize="12" />
+                            <Label Text="{Binding Body}" TextColor="{DynamicResource OnPrimaryColor}" />
+                            <Label Text="{Binding SentAt, StringFormat='{0:dd.MM HH:mm}'}"
+                                   TextColor="{DynamicResource OnPrimaryMutedColor}"
+                                   FontSize="12" />
                         </VerticalStackLayout>
                     </Frame>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <Grid Grid.Row="2" Padding="10" ColumnDefinitions="*,Auto" ColumnSpacing="10" BackgroundColor="{StaticResource SurfaceColor}">
-            <Entry Grid.Column="0" Text="{Binding NewMessage}" Placeholder="Сообщение..." VerticalOptions="Center" />
-            <Button Grid.Column="1" Text="Отправить" Command="{Binding SendMessageCommand}" />
-        </Grid>
+        <Frame Grid.Row="2" Margin="16,8,16,12" Padding="12">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <Entry Grid.Column="0" Text="{Binding NewMessage}" Placeholder="Сообщение..." VerticalOptions="Center" />
+                <Button Grid.Column="1" Text="Отправить" Command="{Binding SendMessageCommand}" />
+            </Grid>
+        </Frame>
 
-        <Label Grid.Row="3" Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}" Margin="10"
+        <Label Grid.Row="3" Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}" Margin="16,8"
                IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
 
         <ActivityIndicator Grid.RowSpan="4" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
-                           VerticalOptions="Start" HorizontalOptions="Center" />
+                           HorizontalOptions="Center" VerticalOptions="Start" />
 
     </Grid>
 

@@ -43,9 +43,7 @@
             "preLaunchTask": "build-maui-windows",
             "project": "${workspaceFolder}/frontend/mobile/TutorPupil.Maui/TutorPupil.Maui.csproj",
             "targetFramework": "net10.0-windows10.0.19041.0",
-            "env": {
-                "TUTORPUPIL_API_BASE_URL": "http://localhost:5555"
-            }
+            "configuration": "Debug"
         },
         {
             "name": "Android (MAUI)",
@@ -54,9 +52,7 @@
             "preLaunchTask": "build-maui-android",
             "project": "${workspaceFolder}/frontend/mobile/TutorPupil.Maui/TutorPupil.Maui.csproj",
             "targetFramework": "net10.0-android",
-            "env": {
-                "TUTORPUPIL_API_BASE_URL": "http://10.0.2.2:5555"
-            }
+            "configuration": "Debug"
         }
     ],
     "compounds": [
@@ -73,6 +69,14 @@
             "configurations": [
                 "Backend (API)",
                 "Desktop (MAUI Windows)"
+            ],
+            "stopAll": true
+        },
+        {
+            "name": "Android + Backend",
+            "configurations": [
+                "Backend (API)",
+                "Android (MAUI)"
             ],
             "stopAll": true
         }

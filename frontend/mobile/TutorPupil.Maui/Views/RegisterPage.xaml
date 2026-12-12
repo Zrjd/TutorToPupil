@@ -5,36 +5,104 @@
              x:Class="TutorPupil.Maui.Views.RegisterPage"
              Title="Регистрация"
              Shell.FlyoutBehavior="Disabled"
+             Shell.NavBarIsVisible="False"
              x:DataType="vm:RegisterViewModel">
 
-    <ScrollView>
-        <VerticalStackLayout Spacing="20" Padding="30" MaximumWidthRequest="480" HorizontalOptions="Center" VerticalOptions="Center">
+    <Grid BackgroundColor="{DynamicResource PageBackgroundColor}">
 
-            <Label Text="Регистрация" FontSize="28" FontAttributes="Bold"
-                   TextColor="{StaticResource PrimaryColor}"
-                   HorizontalOptions="Center" />
+        <Ellipse Fill="{DynamicResource DecorationOneColor}"
+                 WidthRequest="230" HeightRequest="230"
+                 HorizontalOptions="End" VerticalOptions="Start"
+                 TranslationX="80" TranslationY="-80"
+                 InputTransparent="True" />
 
-            <Entry Text="{Binding FullName}" Placeholder="Полное имя" />
+        <Ellipse Fill="{DynamicResource DecorationTwoColor}"
+                 WidthRequest="240" HeightRequest="240"
+                 HorizontalOptions="Start" VerticalOptions="End"
+                 TranslationX="-90" TranslationY="90"
+                 InputTransparent="True" />
 
-            <Entry Text="{Binding Email}" Placeholder="Email" Keyboard="Email" />
+        <ScrollView>
+            <VerticalStackLayout Padding="26,44,26,32"
+                                 Spacing="14"
+                                 MaximumWidthRequest="440"
+                                 HorizontalOptions="Fill"
+                                 VerticalOptions="Center">
 
-            <Entry Text="{Binding Password}" Placeholder="Пароль" IsPassword="True" />
+                <HorizontalStackLayout Spacing="12" Margin="0,0,0,6">
+                    <Border WidthRequest="44" HeightRequest="44"
+                            BackgroundColor="{DynamicResource PrimaryColor}"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 14">
+                        <Label Text="✏️" FontSize="20"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <Label Text="TutorPupil"
+                           FontSize="22" FontAttributes="Bold"
+                           TextColor="{DynamicResource TextPrimaryColor}"
+                           VerticalOptions="Center" />
+                </HorizontalStackLayout>
 
-            <Picker Title="Роль" ItemsSource="{Binding Roles}" SelectedItem="{Binding Role}" />
+                <Label Text="Регистрация"
+                       FontSize="26" FontAttributes="Bold"
+                       TextColor="{DynamicResource TextPrimaryColor}" />
 
-            <Button Text="Зарегистрироваться" Command="{Binding RegisterCommand}" />
+                <Border Style="{StaticResource AuthFieldBorder}">
+                    <Entry Style="{StaticResource AuthEntry}"
+                           StyleId="AuthEntry"
+                           Text="{Binding FullName}"
+                           Placeholder="Полное имя"
+                           ReturnType="Next" />
+                </Border>
 
-            <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource ErrorTextColor}"
-                   IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+                <Border Style="{StaticResource AuthFieldBorder}">
+                    <Entry Style="{StaticResource AuthEntry}"
+                           StyleId="AuthEntry"
+                           Text="{Binding Email}"
+                           Placeholder="Email"
+                           Keyboard="Email"
+                           ReturnType="Next" />
+                </Border>
 
-            <Button Text="Уже есть аккаунт? Войти"
-                    Command="{Binding NavigateToLoginCommand}"
-                    BackgroundColor="Transparent"
-                    TextColor="{StaticResource SecondaryColor}" />
+                <Border Style="{StaticResource AuthFieldBorder}">
+                    <Entry Style="{StaticResource AuthEntry}"
+                           StyleId="AuthEntry"
+                           Text="{Binding Password}"
+                           Placeholder="Пароль"
+                           IsPassword="True"
+                           ReturnType="Next" />
+                </Border>
 
-            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+                <Border Style="{StaticResource AuthFieldBorder}">
+                    <Picker Title="Роль"
+                            TitleColor="{DynamicResource PlaceholderColor}"
+                            TextColor="{DynamicResource TextPrimaryColor}"
+                            FontSize="16"
+                            Margin="0"
+                            ItemsSource="{Binding Roles}"
+                            SelectedItem="{Binding SelectedRole}"
+                            ItemDisplayBinding="{Binding Display}" />
+                </Border>
 
-        </VerticalStackLayout>
-    </ScrollView>
+                <Label Text="{Binding ErrorMessage}"
+                       TextColor="{DynamicResource ErrorTextColor}"
+                       FontSize="14"
+                       HorizontalTextAlignment="Center"
+                       IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+
+                <Button Text="{Binding RegisterButtonText}"
+                        Command="{Binding RegisterCommand}"
+                        IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}"
+                        Style="{StaticResource AuthPrimaryButton}"
+                        Margin="0,6,0,0" />
+
+                <Button Text="Уже есть аккаунт? Войти"
+                        Command="{Binding NavigateToLoginCommand}"
+                        Style="{StaticResource AuthLinkButton}" />
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+    </Grid>
 
 </ContentPage>

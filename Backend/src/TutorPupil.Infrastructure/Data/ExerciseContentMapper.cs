@@ -33,7 +33,7 @@ namespace TutorPupil.Infrastructure.Data
                         .AsNoTracking()
                         .Where(i => i.ExerciseId == exerciseId)
                         .OrderBy(i => i.Order)
-                        .Select(i => new GapFillItemDto(i.Id, i.ExerciseId, i.Order, i.Text))
+                        .Select(i => new GapFillItemDto(i.Id, i.ExerciseId, i.Order, i.Text, i.Distractors))
                         .ToListAsync();
 
                     gapFillBlanks = await db.GapFillBlanks
