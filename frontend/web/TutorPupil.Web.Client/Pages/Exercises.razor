@@ -16,9 +16,9 @@
     <div class="col-md-3">
         <select class="form-select" @bind="ExerciseTypeFilter">
             <option value="">Все типы</option>
-            <option value="Vocabulary">Словарное</option>
-            <option value="GapFill">С пропусками</option>
-            <option value="SentenceBuild">Сборка предложения</option>
+                            <option value="Vocabulary">@ExerciseTypeLabels.Get("Vocabulary")</option>
+                            <option value="GapFill">@ExerciseTypeLabels.Get("GapFill")</option>
+                            <option value="SentenceBuild">@ExerciseTypeLabels.Get("SentenceBuild")</option>
         </select>
     </div>
     <div class="col-md-2">
@@ -52,7 +52,7 @@ else
                     <div class="card-body">
                         <h2 class="card-title">@ex.Title</h2>
                         <p class="card-text">
-                            <strong>Тип:</strong> @ex.Type<br />
+                            <strong>Тип:</strong> @ExerciseTypeLabels.Get(ex.Type)<br />
                             <strong>Статус:</strong> @(ex.IsArchived ? "В архиве" : "Активно")
                         </p>
                         <NavLink class="btn btn-outline-primary w-100 mb-2" href="@($"/exercisedetail?id={ex.Id}")">Открыть</NavLink>

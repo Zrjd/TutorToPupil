@@ -46,14 +46,14 @@ namespace TutorPupil.Infrastructure.Data
                     break;
 
                 case ExerciseTypes.SentenceBuild:
-                    sentenceBuildItems = await db.SentenceBuildItems
+                    var sentenceBuildItemRows = await db.SentenceBuildItems
                         .AsNoTracking()
                         .Where(i => i.ExerciseId == exerciseId)
                         .OrderBy(i => i.Order)
-                        .Select(i => new SentenceBuildItemDto(i.Id, i.ExerciseId, i.Order, i.Translation))
+                        .Select(i => new { i.Id, i.ExerciseId, i.Order, i.Original, i.Translation })
                         .ToListAsync();
 
-                    sentenceBuildWords = await db.SentenceBuildWords
+                    var sentenceBuildWordRows = await db.SentenceBuildWords
                         .AsNoTracking()
                         .Where(w => w.Item.ExerciseId == exerciseId)
                         .OrderBy(w => w.Item.Order)
@@ -61,6 +61,20 @@ namespace TutorPupil.Infrastructure.Data
                         .Select(w => new SentenceBuildWordDto(
                             w.Id, w.ItemId, w.Word, w.BankOrder, w.AnswerPosition))
                         .ToListAsync();
+
+                    sentenceBuildItems = sentenceBuildItemRows
+                        .Select(i => new SentenceBuildItemDto(
+                            i.Id,
+                            i.ExerciseId,
+                            i.Order,
+                            string.IsNullOrEmpty(i.Original)
+                                ? string.Join(" ", sentenceBuildWordRows
+                                    .Where(w => w.ItemId == i.Id && w.AnswerPosition.HasValue)
+                                    .OrderBy(w => w.AnswerPosition))
+                                : i.Original,
+                            i.Translation))
+                        .ToList();
+                    sentenceBuildWords = sentenceBuildWordRows;
                     break;
             }
 

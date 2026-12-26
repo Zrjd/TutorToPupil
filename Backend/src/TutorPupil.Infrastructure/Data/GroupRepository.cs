@@ -148,6 +148,14 @@ namespace TutorPupil.Infrastructure.Data
                 return ServiceResult<GroupMemberDto>.NotFound("Ученик не найден.");
             }
 
+            var isActiveStudent = await _db.TutorStudentLinks.AnyAsync(l =>
+                l.TutorId == tutorId.Value && l.PupilId == pupil.Id && l.IsActive);
+            if (!isActiveStudent)
+            {
+                return ServiceResult<GroupMemberDto>.Conflict(
+                    "В группу можно добавить только активного ученика.");
+            }
+
             var exists = await _db.GroupMembers
                 .AnyAsync(m => m.GroupId == group.Id && m.PupilId == pupil.Id);
             if (exists)

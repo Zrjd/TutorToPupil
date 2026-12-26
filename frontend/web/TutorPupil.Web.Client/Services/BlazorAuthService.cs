@@ -32,11 +32,21 @@ public class BlazorAuthService : AuthService
         }
     }
 
-    protected override void SaveToken(string token) =>
-        _ = _js.InvokeVoidAsync("localStorage.setItem", TokenKey, token).AsTask();
+    protected override Task SaveTokenAsync(string token) =>
+        _js.InvokeVoidAsync("localStorage.setItem", TokenKey, token).AsTask();
 
-    protected override string? LoadToken() => null; // токен читается асинхронно в InitializeAsync
+    protected override async Task<string?> LoadTokenAsync()
+    {
+        try
+        {
+            return await _js.InvokeAsync<string?>("localStorage.getItem", TokenKey);
+        }
+        catch (JSException)
+        {
+            return null;
+        }
+    }
 
-    protected override void RemoveToken() =>
-        _ = _js.InvokeVoidAsync("localStorage.removeItem", TokenKey).AsTask();
+    protected override Task RemoveTokenAsync() =>
+        _js.InvokeVoidAsync("localStorage.removeItem", TokenKey).AsTask();
 }

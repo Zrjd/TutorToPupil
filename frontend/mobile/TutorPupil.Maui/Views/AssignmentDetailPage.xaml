@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
+             xmlns:behaviors="clr-namespace:TutorPupil.Maui.Behaviors"
              x:Class="TutorPupil.Maui.Views.AssignmentDetailPage"
              BackgroundColor="{DynamicResource PageBackgroundColor}"
              Title="Задание">
@@ -28,7 +29,11 @@
                             <Frame>
                                 <VerticalStackLayout Spacing="6">
                                     <Label Text="{Binding Word}" Style="{StaticResource CardTitle}" />
-                                    <Entry Text="{Binding Answer}" Placeholder="Перевод" />
+                                    <Entry Text="{Binding Answer}" Placeholder="Перевод">
+                                        <Entry.Behaviors>
+                                            <behaviors:ScrollToFocusedBehavior />
+                                        </Entry.Behaviors>
+                                    </Entry>
                                 </VerticalStackLayout>
                             </Frame>
                         </DataTemplate>

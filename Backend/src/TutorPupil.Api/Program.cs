@@ -8,10 +8,14 @@ using TutorPupil.Infrastructure.Data;
 using TutorPupil.Api.Middleware;
 using TutorPupil.Api.Configuration;
 using TutorPupil.Infrastructure.Entities;
+using System.Security.Claims;
+using System.Text;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
-using System.Text;
+using TutorPupil.Infrastructure.Configuration;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -26,6 +30,9 @@ builder.Services.AddIdentity<UserEntity, IdentityRole<int>>(options =>
 })
 .AddEntityFrameworkStores<AppDbContext>()
 .AddDefaultTokenProviders();
+
+builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
+    options.TokenLifespan = TimeSpan.FromHours(1));
 
 // 2. JWT конфигурация. Секрет и issuer обязательны, значения по умолчанию нет.
 var jwtSection = builder.Configuration.GetSection(JwtOptions.SectionName);
@@ -54,11 +61,52 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = jwt.Issuer,
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key))
     };
+    options.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = async context =>
+        {
+            var stamp = context.Principal?.FindFirst("securityStamp")?.Value;
+            if (stamp is null)
+            {
+                return;
+            }
+
+            if (!int.TryParse(context.Principal?.FindFirst("uid")?.Value, out var userId))
+            {
+                context.Fail("Некорректный идентификатор пользователя.");
+                return;
+            }
+
+            var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+            var actual = await db.Users
+                .AsNoTracking()
+                .Where(u => u.Id == userId)
+                .Select(u => u.SecurityStamp)
+                .FirstOrDefaultAsync();
+            if (!string.Equals(actual ?? string.Empty, stamp, StringComparison.Ordinal))
+            {
+                context.Fail("Сессия недействительна.");
+            }
+        }
+    };
 });
 
 // 3. Контроллеры и авторизация
 builder.Services.AddControllers();
 builder.Services.AddAuthorization();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("password-reset", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(15),
+                QueueLimit = 0
+            }));
+});
 builder.Services.AddFluentValidationAutoValidation(); 
 builder.Services.AddValidatorsFromAssemblyContaining<CreateTutorRequestValidator>();
 
@@ -74,6 +122,7 @@ builder.Services.AddScoped<ILessonService, LessonRepository>();
 builder.Services.AddScoped<IExerciseService, ExerciseRepository>();
 builder.Services.AddScoped<IPupilExerciseService, PupilExerciseRepository>();
 builder.Services.AddScoped<IAssignmentService, AssignmentRepository>();
+builder.Services.AddScoped<ITutorAssignmentService, TutorAssignmentRepository>();
 builder.Services.AddScoped<IConversationService, ConversationRepository>();
 builder.Services.AddScoped<IDictionaryService, DictionaryRepository>();
 builder.Services.AddScoped<IGapFillAnswerService, GapFillAnswerRepository>();
@@ -88,6 +137,19 @@ builder.Services.AddScoped<ISubmissionService, SubmissionRepository>();
 builder.Services.AddScoped<IUserService, UserRepository>();
 builder.Services.AddScoped<IVocabularyAnswerService, VocabularyAnswerRepository>();
 builder.Services.AddScoped<IVocabularyItemService, VocabularyItemRepository>();
+builder.Services.AddScoped<IAccountService, AccountService>();
+builder.Services.AddScoped<IUserProfileService, UserProfileRepository>();
+builder.Services.AddScoped<ITutorProfileService, TutorProfileRepository>();
+builder.Services.AddScoped<ITutorInviteService, TutorInviteRepository>();
+builder.Services.AddScoped<IStudentRequestService, StudentRequestRepository>();
+builder.Services.AddScoped<IPasswordResetService, PasswordResetRepository>();
+builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
+builder.Services.AddScoped<AdminSeeder>();
+builder.Services.AddSingleton<PasswordResetThrottle>();
+
+builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection(SmtpOptions.SectionName));
+builder.Services.Configure<PasswordResetOptions>(builder.Configuration.GetSection(PasswordResetOptions.SectionName));
+builder.Services.Configure<AdminSeedOptions>(builder.Configuration.GetSection(AdminSeedOptions.SectionName));
 
 // Swagger/OpenAPI: JSON доступен всегда, UI — только в Development
 builder.Services.AddEndpointsApiExplorer();
@@ -127,7 +189,14 @@ if (app.Environment.IsDevelopment())
 }
 
 // CORS до авторизации: preflight и ответы 401/403 получают заголовки CORS.
+// Добавляем пользователей и профили при старте.
+using (var scope = app.Services.CreateScope())
+{
+    await scope.ServiceProvider.GetRequiredService<AdminSeeder>().SeedAsync();
+}
+
 app.UseCors();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

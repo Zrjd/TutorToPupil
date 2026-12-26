@@ -75,6 +75,18 @@ api:
     # key: "YourSuperSecretKeyThatShouldBeAtLeast32CharactersLong!"
     issuer: TutorPupilApi
 
+  # Секреты SMTP и bootstrap администратора. Реальные значения задаются
+  # через --set / внешний secret / CI, а не коммитятся в репозиторий.
+  secrets:
+    smtpPassword: ""
+    adminEmail: ""
+    adminPassword: ""
+    adminFullName: ""
+
+  # Несекретные настройки SMTP и публичного URL Web можно переопределить в env:
+  # Smtp__Host, Smtp__Port, Smtp__UserName, Smtp__FromEmail, Smtp__FromName,
+  # Smtp__EnableSsl, PasswordReset__WebPublicUrl
+
   resources: {}
 
   # Probes для API (настройте под свой health endpoint)

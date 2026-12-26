@@ -22,7 +22,7 @@
 
   <!-- ИСПРАВЛЕНИЕ 1: Явное подключение пакета MAUI (убирает warning MA002) -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.110" />
+    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.130" />
   </ItemGroup>
 
   <!-- ИСПРАВЛЕНИЕ 3: Временно закомментированы отсутствующие иконки (убирает error MSB3954) -->
@@ -40,7 +40,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
   </ItemGroup>
 
 </Project>

@@ -88,7 +88,7 @@ public class ExerciseRepositoryTests
     }
 
     [Fact]
-    public async Task CreateSentenceBuildAsync_keeps_answer_order_and_distractors()
+    public async Task CreateSentenceBuildAsync_splits_original_and_appends_distractors()
     {
         var (db, repository, _) = await CreateAsync();
         await using var _db = db;
@@ -97,7 +97,52 @@ public class ExerciseRepositoryTests
             "Wants",
             new List<CreateSentenceBuildItemRequest>
             {
-                new("Я хочу пить", new List<CreateSentenceBuildWordRequest>
+                new("I want to drink", "Я хочу пить", new List<string> { "cold", "tea" })
+            }));
+
+        Assert.NotNull(created);
+
+        var item = await _db.SentenceBuildItems.SingleAsync();
+        Assert.Equal("I want to drink", item.Original);
+        Assert.Equal("Я хочу пить", item.Translation);
+
+        var words = await _db.SentenceBuildWords.OrderBy(w => w.BankOrder).ToListAsync();
+        Assert.Equal(new[] { "I", "want", "to", "drink", "cold", "tea" }, words.Select(w => w.Word));
+        Assert.Equal(new[] { 1, 2, 3, 4, 5, 6 }, words.Select(w => w.BankOrder));
+        Assert.Equal(new int?[] { 1, 2, 3, 4, null, null }, words.Select(w => w.AnswerPosition));
+    }
+
+    [Fact]
+    public async Task CreateSentenceBuildAsync_without_extra_words_has_only_answer_words()
+    {
+        var (db, repository, _) = await CreateAsync();
+        await using var _db = db;
+
+        var created = await repository.CreateSentenceBuildAsync(UserId, new CreateSentenceBuildExerciseRequest(
+            "Wants",
+            new List<CreateSentenceBuildItemRequest>
+            {
+                new("I want to drink", "Я хочу пить")
+            }));
+
+        Assert.NotNull(created);
+
+        var words = await _db.SentenceBuildWords.OrderBy(w => w.BankOrder).ToListAsync();
+        Assert.Equal(4, words.Count);
+        Assert.All(words, w => Assert.NotNull(w.AnswerPosition));
+    }
+
+    [Fact]
+    public async Task CreateSentenceBuildAsync_legacy_words_derive_original()
+    {
+        var (db, repository, _) = await CreateAsync();
+        await using var _db = db;
+
+        var created = await repository.CreateSentenceBuildAsync(UserId, new CreateSentenceBuildExerciseRequest(
+            "Wants",
+            new List<CreateSentenceBuildItemRequest>
+            {
+                new(null, "Я хочу пить", null, new List<CreateSentenceBuildWordRequest>
                 {
                     new("I", 1),
                     new("cold", null),
@@ -106,6 +151,9 @@ public class ExerciseRepositoryTests
             }));
 
         Assert.NotNull(created);
+
+        var item = await _db.SentenceBuildItems.SingleAsync();
+        Assert.Equal("I want", item.Original);
 
         var words = await _db.SentenceBuildWords.OrderBy(w => w.BankOrder).ToListAsync();
         Assert.Equal(new[] { 1, 2, 3 }, words.Select(w => w.BankOrder));
@@ -194,6 +242,29 @@ public class ExerciseRepositoryTests
         var blank = Assert.Single(detail.GapFillBlanks!);
         Assert.Equal(1, blank.Position);
         Assert.Null(detail.VocabularyItems);
+    }
+
+    [Fact]
+    public async Task GetDetailAsync_returns_original_and_generated_words_for_sentence_build()
+    {
+        var (db, repository, _) = await CreateAsync();
+        await using var _db = db;
+
+        var created = await repository.CreateSentenceBuildAsync(UserId, new CreateSentenceBuildExerciseRequest(
+            "Wants",
+            new List<CreateSentenceBuildItemRequest>
+            {
+                new("I want to drink", "Я хочу пить", new List<string> { "cold" })
+            }));
+
+        var detail = await repository.GetDetailAsync(UserId, created!.Id);
+
+        var item = Assert.Single(detail!.SentenceBuildItems!);
+        Assert.Equal("I want to drink", item.Original);
+        Assert.Equal("Я хочу пить", item.Translation);
+        Assert.Equal(
+            new[] { "I", "want", "to", "drink", "cold" },
+            detail.SentenceBuildWords!.OrderBy(w => w.BankOrder).Select(w => w.Word));
     }
 
     [Fact]
@@ -648,12 +719,7 @@ public class ExerciseRepositoryTests
             "Wants",
             new List<CreateSentenceBuildItemRequest>
             {
-                new("Я хочу пить", new List<CreateSentenceBuildWordRequest>
-                {
-                    new("I", 1),
-                    new("want", 2),
-                    new("cold", null)
-                })
+                new("I want to drink", "Я хочу пить", new List<string> { "cold" })
             }));
 
         var updated = await repository.UpdateSentenceBuildAsync(UserId, created!.Id,
@@ -661,19 +727,8 @@ public class ExerciseRepositoryTests
                 "Walks",
                 new List<CreateSentenceBuildItemRequest>
                 {
-                    new("Я иду домой", new List<CreateSentenceBuildWordRequest>
-                    {
-                        new("I", 1),
-                        new("go", 2),
-                        new("home", 3),
-                        new("quickly", null)
-                    }),
-                    new("Она читает", new List<CreateSentenceBuildWordRequest>
-                    {
-                        new("She", 1),
-                        new("reads", 2),
-                        new("book", 3)
-                    })
+                    new("I go home", "Я иду домой", new List<string> { "quickly" }),
+                    new("She reads a book", "Она читает")
                 }));
 
         Assert.True(updated.IsSuccess);
@@ -681,14 +736,15 @@ public class ExerciseRepositoryTests
         Assert.True(updated.Value.UpdatedAt > created.UpdatedAt);
 
         var items = await _db.SentenceBuildItems.OrderBy(i => i.Order).ToListAsync();
+        Assert.Equal(new[] { "I go home", "She reads a book" }, items.Select(i => i.Original));
         Assert.Equal(new[] { "Я иду домой", "Она читает" }, items.Select(i => i.Translation));
         Assert.Equal(new[] { 1, 2 }, items.Select(i => i.Order));
 
         var words = await _db.SentenceBuildWords
             .OrderBy(w => w.Item.Order).ThenBy(w => w.BankOrder).ToListAsync();
-        Assert.Equal(7, words.Count);
-        Assert.Equal(new[] { 1, 2, 3, 4, 1, 2, 3 }, words.Select(w => w.BankOrder));
-        Assert.Equal(new int?[] { 1, 2, 3, null, 1, 2, 3 }, words.Select(w => w.AnswerPosition));
+        Assert.Equal(8, words.Count);
+        Assert.Equal(new[] { 1, 2, 3, 4, 1, 2, 3, 4 }, words.Select(w => w.BankOrder));
+        Assert.Equal(new int?[] { 1, 2, 3, null, 1, 2, 3, 4 }, words.Select(w => w.AnswerPosition));
         Assert.DoesNotContain(words, w => w.Word == "cold");
     }
 
@@ -702,14 +758,8 @@ public class ExerciseRepositoryTests
             "Wants",
             new List<CreateSentenceBuildItemRequest>
             {
-                new("Я хочу пить", new List<CreateSentenceBuildWordRequest>
-                {
-                    new("I", 1), new("want", 2), new("cold", null)
-                }),
-                new("Я хочу есть", new List<CreateSentenceBuildWordRequest>
-                {
-                    new("I", 1), new("eat", 2), new("now", 3)
-                })
+                new("I want to drink", "Я хочу пить", new List<string> { "cold" }),
+                new("I want to eat", "Я хочу есть")
             }));
 
         var updated = await repository.UpdateSentenceBuildAsync(UserId, created!.Id,
@@ -717,15 +767,12 @@ public class ExerciseRepositoryTests
                 "Wants",
                 new List<CreateSentenceBuildItemRequest>
                 {
-                    new("Я хочу пить", new List<CreateSentenceBuildWordRequest>
-                    {
-                        new("I", 1), new("want", 2), new("cold", null)
-                    })
+                    new("I want to drink", "Я хочу пить", new List<string> { "cold" })
                 }));
 
         Assert.True(updated.IsSuccess);
         Assert.Single(await _db.SentenceBuildItems.ToListAsync());
-        Assert.Equal(3, (await _db.SentenceBuildWords.ToListAsync()).Count);
+        Assert.Equal(5, (await _db.SentenceBuildWords.ToListAsync()).Count);
     }
 
     [Fact]
@@ -738,7 +785,7 @@ public class ExerciseRepositoryTests
             "Wants",
             new List<CreateSentenceBuildItemRequest>
             {
-                new("Я хочу пить", new List<CreateSentenceBuildWordRequest> { new("I", 1) })
+                new("I", "Я хочу пить")
             }));
 
         var updated = await repository.UpdateSentenceBuildAsync(999, created!.Id,
@@ -746,7 +793,7 @@ public class ExerciseRepositoryTests
                 "Walks",
                 new List<CreateSentenceBuildItemRequest>
                 {
-                    new("Я иду домой", new List<CreateSentenceBuildWordRequest> { new("I", 1) })
+                    new("I go home", "Я иду домой")
                 }));
 
         Assert.Equal(ServiceErrorKind.Forbidden, updated.Error);
@@ -762,7 +809,7 @@ public class ExerciseRepositoryTests
             "Wants",
             new List<CreateSentenceBuildItemRequest>
             {
-                new("Я хочу пить", new List<CreateSentenceBuildWordRequest> { new("I", 1) })
+                new("I", "Я хочу пить")
             }));
         var vocabulary = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
             "Animals",
@@ -774,7 +821,7 @@ public class ExerciseRepositoryTests
             "Walks",
             new List<CreateSentenceBuildItemRequest>
             {
-                new("Я иду домой", new List<CreateSentenceBuildWordRequest> { new("I", 1) })
+                new("I go home", "Я иду домой")
             });
 
         var foreign = await repository.UpdateSentenceBuildAsync(999, created!.Id, request);
@@ -794,7 +841,7 @@ public class ExerciseRepositoryTests
             "Wants",
             new List<CreateSentenceBuildItemRequest>
             {
-                new("Я хочу пить", new List<CreateSentenceBuildWordRequest> { new("I", 1) })
+                new("I", "Я хочу пить")
             }));
         _db.Assignments.Add(new AssignmentEntity
         {
@@ -810,7 +857,7 @@ public class ExerciseRepositoryTests
                 "Walks",
                 new List<CreateSentenceBuildItemRequest>
                 {
-                    new("Я иду домой", new List<CreateSentenceBuildWordRequest> { new("I", 1) })
+                    new("I go home", "Я иду домой")
                 }));
 
         Assert.Equal(ServiceErrorKind.Conflict, updated.Error);

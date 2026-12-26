@@ -5,7 +5,7 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1>Мои группы</h1>
-    <button class="btn btn-primary" @onclick="CreateGroup">Новая группа</button>
+    <button class="btn btn-primary" @onclick="OpenCreateDialog">Новая группа</button>
 </div>
 
 @if (IsBusy)
@@ -47,32 +47,107 @@ else
     <div class="alert alert-danger">@ErrorMessage</div>
 }
 
+@if (_showCreateDialog)
+{
+    <div class="dialog-backdrop" @onclick="CloseCreateDialog" @onkeydown="HandleDialogKeyDown">
+        <div class="dialog-panel"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="create-group-title"
+             @onclick:stopPropagation="true">
+            <h2 id="create-group-title" class="dialog-title">Новая группа</h2>
+            <form @onsubmit="SubmitCreateGroup" @onsubmit:preventDefault="true">
+                <label class="form-label" for="create-group-name">Введите название группы</label>
+                <input @ref="_groupNameInput"
+                       id="create-group-name"
+                       class="form-control"
+                       maxlength="200"
+                       autocomplete="off"
+                       @bind="_newGroupName" />
+                @if (!string.IsNullOrEmpty(_dialogError))
+                {
+                    <div class="alert alert-danger mt-3" role="alert">@_dialogError</div>
+                }
+                <div class="dialog-actions">
+                    <button type="button" class="btn btn-outline-secondary" @onclick="CloseCreateDialog">Отмена</button>
+                    <button type="submit" class="btn btn-primary" disabled="@IsBusy">
+                        @(IsBusy ? "Создаём…" : "Создать")
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
 @code {
     private List<GroupDto>? groupList;
     private bool IsBusy;
     private string? ErrorMessage;
 
-    private async Task CreateGroup()
+    private bool _showCreateDialog;
+    private bool _focusGroupName;
+    private string _newGroupName = string.Empty;
+    private string? _dialogError;
+    private ElementReference _groupNameInput;
+
+    private void OpenCreateDialog()
     {
-        var name = await JS.InvokeAsync<string?>("prompt", "Введите название группы:");
-        if (string.IsNullOrWhiteSpace(name)) return;
+        ErrorMessage = null;
+        _dialogError = null;
+        _newGroupName = string.Empty;
+        _showCreateDialog = true;
+        _focusGroupName = true;
+    }
+
+    private void CloseCreateDialog()
+    {
+        _showCreateDialog = false;
+        _dialogError = null;
+        _newGroupName = string.Empty;
+    }
+
+    private void HandleDialogKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+            CloseCreateDialog();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_showCreateDialog && _focusGroupName)
+        {
+            _focusGroupName = false;
+            await _groupNameInput.FocusAsync();
+        }
+    }
+
+    private async Task SubmitCreateGroup()
+    {
+        var name = _newGroupName.Trim();
+        if (name.Length == 0)
+        {
+            _dialogError = "Введите название группы.";
+            return;
+        }
 
         IsBusy = true;
+        _dialogError = null;
         try
         {
             var result = await GroupService.CreateAsync(new CreateGroupRequest(name));
             if (result.IsSuccess)
             {
+                CloseCreateDialog();
                 await LoadGroups();
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Ошибка создания";
+                _dialogError = result.Detail ?? "Ошибка создания";
             }
         }
         catch (Exception ex)
         {
-            ErrorMessage = ex.Message;
+            _dialogError = ex.Message;
         }
         finally
         {
@@ -100,8 +175,6 @@ else
             IsBusy = false;
         }
     }
-
-    [Inject] private IJSRuntime JS { get; set; } = default!;
 
     protected override async Task OnInitializedAsync() => await LoadGroups();
 }

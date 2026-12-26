@@ -1,5 +1,6 @@
 @page "/"
 @inject AuthService Auth
+@inject CurrentUserState CurrentUser
 @inject NavigationManager Nav
 
 <PageTitle>TutorPupil</PageTitle>
@@ -12,12 +13,25 @@
 @code {
     private string? ErrorText;
 
-    /// <summary>Главная — это вход. Авторизованных сразу уводим в кабинет.</summary>
-    protected override void OnInitialized()
+    /// <summary>Главная — это вход. Авторизованных сразу уводим в кабинет по роли.</summary>
+    protected override async Task OnInitializedAsync()
     {
         try
         {
-            Nav.NavigateTo(Auth.HasToken ? "/groups" : "/login");
+            if (!Auth.HasToken)
+            {
+                Nav.NavigateTo("/login");
+                return;
+            }
+
+            var user = await CurrentUser.GetAsync();
+            Nav.NavigateTo(user?.Role switch
+            {
+                "Admin" => "/admin/password-resets",
+                "Tutor" => "/student-requests",
+                "Pupil" => "/my-teachers",
+                _ => "/login"
+            });
         }
         catch (Exception ex)
         {

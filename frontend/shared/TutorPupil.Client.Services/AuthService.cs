@@ -1,5 +1,7 @@
 using System.Text.Json;
 using TutorPupil.Client.Contracts;
+using TutorPupil.Client.Contracts.DTO;
+using TutorPupil.Client.Contracts.Requests;
 
 namespace TutorPupil.Client.Services;
 
@@ -30,6 +32,20 @@ public class AuthService : ApiClient
         }
         return result;
     }
+
+    /// <summary>Текущий пользователь и связанные профили.</summary>
+    public Task<ServiceResult<CurrentUserDto>> GetMeAsync(CancellationToken ct = default) =>
+        GetAsync<CurrentUserDto>("api/auth/me", ct);
+
+    /// <summary>Запросить письмо восстановления пароля.</summary>
+    public Task<ServiceResult<ForgotPasswordResponse>> ForgotPasswordAsync(
+        ForgotPasswordRequest request, CancellationToken ct = default) =>
+        PostAsync<ForgotPasswordResponse>("api/auth/forgot-password", request, ct);
+
+    /// <summary>Установить новый пароль по токену из письма.</summary>
+    public Task<ServiceResult> ResetPasswordAsync(
+        ResetPasswordRequest request, CancellationToken ct = default) =>
+        PostNoContentAsync("api/auth/reset-password", request, ct);
 
     /// <summary>Выйти из системы и удалить токен.</summary>
     public void Logout()

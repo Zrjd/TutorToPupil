@@ -47,6 +47,12 @@ public static class MauiProgram
         builder.Services.AddSingleton<IDictionaryService>(sp => new DictionaryService(sp.GetRequiredService<HttpClient>(), baseUrl));
         builder.Services.AddSingleton<IConversationService>(sp => new ConversationService(sp.GetRequiredService<HttpClient>(), baseUrl));
         builder.Services.AddSingleton<IPupilExerciseService>(sp => new PupilExerciseService(sp.GetRequiredService<HttpClient>(), baseUrl));
+        builder.Services.AddSingleton<ITutorProfileService>(sp => new TutorProfileService(sp.GetRequiredService<HttpClient>(), baseUrl));
+        builder.Services.AddSingleton<ITutorCatalogService>(sp => new TutorCatalogService(sp.GetRequiredService<HttpClient>(), baseUrl));
+        builder.Services.AddSingleton<ITutorInviteService>(sp => new TutorInviteService(sp.GetRequiredService<HttpClient>(), baseUrl));
+        builder.Services.AddSingleton<IStudentRequestService>(sp => new StudentRequestService(sp.GetRequiredService<HttpClient>(), baseUrl));
+        builder.Services.AddSingleton<ITutorAssignmentService>(sp => new TutorAssignmentService(sp.GetRequiredService<HttpClient>(), baseUrl));
+        builder.Services.AddSingleton<IPasswordResetAdminService>(sp => new PasswordResetAdminService(sp.GetRequiredService<HttpClient>(), baseUrl));
 
         // ViewModels with dependencies are resolved via DI (not by XAML parameterless ctor).
         builder.Services.AddTransient<LoginViewModel>();

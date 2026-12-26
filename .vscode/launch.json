@@ -23,7 +23,29 @@
             }
         },
         {
-            "name": "Web (Blazor WASM)",
+            "name": "DevServer (Web)",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build-web",
+            "program": "dotnet",
+            "args": ["run", "--no-build", "--launch-profile", "http"],
+            "cwd": "${workspaceFolder}/frontend/web/TutorPupil.Web.Client",
+            "console": "integratedTerminal",
+            "stopAtEntry": false,
+            "env": {
+                "ASPNETCORE_ENVIRONMENT": "Development"
+            }
+        },
+        {
+            "name": "Web (Browser)",
+            "type": "msedge",
+            "request": "launch",
+            "url": "http://localhost:5123",
+            "webRoot": "${workspaceFolder}/frontend/web/TutorPupil.Web.Client/wwwroot",
+            "timeout": 60000
+        },
+        {
+            "name": "Web (Blazor WASM, full)",
             "type": "blazorwasm",
             "request": "launch",
             "cwd": "${workspaceFolder}/frontend/web/TutorPupil.Web.Client",
@@ -60,7 +82,7 @@
             "name": "Web + Backend",
             "configurations": [
                 "Backend (API)",
-                "Web (Blazor WASM)"
+                "Web (Blazor WASM, full)"
             ],
             "stopAll": true
         },

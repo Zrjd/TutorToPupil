@@ -37,5 +37,16 @@ services:
       db:
         condition: service_healthy # API подождёт, пока БД полностью не запустится
 
+  # 3. Наш фронтенд (Blazor WASM + nginx)
+  web:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: tutorpupil_web
+    ports:
+      - "5123:80" # Внешний порт 5123, внутри контейнера nginx слушает 80
+    depends_on:
+      - api
+
 volumes:
   postgres_data:

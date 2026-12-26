@@ -10,6 +10,11 @@ public class AppDbContext : IdentityDbContext<UserEntity, IdentityRole<int>, int
 
     public DbSet<TutorEntity> Tutors => Set<TutorEntity>();
     public DbSet<PupilEntity> Pupils => Set<PupilEntity>();
+    public DbSet<TutorLevelEntity> TutorLevels => Set<TutorLevelEntity>();
+    public DbSet<TutorInviteEntity> TutorInvites => Set<TutorInviteEntity>();
+    public DbSet<TutorStudentRequestEntity> TutorStudentRequests => Set<TutorStudentRequestEntity>();
+    public DbSet<TutorStudentLinkEntity> TutorStudentLinks => Set<TutorStudentLinkEntity>();
+    public DbSet<PasswordResetRequestEntity> PasswordResetRequests => Set<PasswordResetRequestEntity>();
     public DbSet<LessonEntity> Lessons => Set<LessonEntity>();
 
     public DbSet<GroupEntity> Groups => Set<GroupEntity>();
@@ -39,6 +44,8 @@ public class AppDbContext : IdentityDbContext<UserEntity, IdentityRole<int>, int
         base.OnModelCreating(modelBuilder); // Обязательно для Identity!
 
         ConfigureTutorPupilLessons(modelBuilder);
+        ConfigureTutorRelations(modelBuilder);
+        ConfigurePasswordResets(modelBuilder);
         ConfigureGroups(modelBuilder);
         ConfigureMedia(modelBuilder);
         ConfigureExercises(modelBuilder);
@@ -51,6 +58,9 @@ public class AppDbContext : IdentityDbContext<UserEntity, IdentityRole<int>, int
     {
         modelBuilder.Entity<TutorEntity>(e =>
         {
+            e.Property(t => t.Bio).HasMaxLength(1000).IsRequired().HasDefaultValue(string.Empty);
+            e.Property(t => t.IsAvailable).HasDefaultValue(false);
+
             e.HasOne(t => t.User)
                 .WithOne()
                 .HasForeignKey<TutorEntity>(t => t.UserId)
@@ -78,6 +88,115 @@ public class AppDbContext : IdentityDbContext<UserEntity, IdentityRole<int>, int
             e.HasOne(l => l.Pupil)
                 .WithMany()
                 .HasForeignKey(l => l.PupilId);
+        });
+    }
+
+    private static void ConfigureTutorRelations(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<TutorLevelEntity>(e =>
+        {
+            e.ToTable(t => t.HasCheckConstraint(
+                "CK_TutorLevels_Code",
+                "\"LevelCode\" IN ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')"));
+            e.HasKey(x => new { x.TutorId, x.LevelCode });
+            e.Property(x => x.LevelCode).HasMaxLength(2).IsRequired();
+            e.HasOne(x => x.Tutor)
+                .WithMany(t => t.Levels)
+                .HasForeignKey(x => x.TutorId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<TutorInviteEntity>(e =>
+        {
+            e.Property(x => x.Type).HasMaxLength(20).IsRequired();
+            e.Property(x => x.Token).HasMaxLength(128).IsRequired();
+            e.Property(x => x.Code).HasMaxLength(32).IsRequired();
+            e.HasIndex(x => x.Token).IsUnique();
+            e.HasIndex(x => x.Code).IsUnique();
+            e.HasIndex(x => new { x.TutorId, x.IsRevoked, x.CreatedAt });
+            e.ToTable(t => t.HasCheckConstraint(
+                "CK_TutorInvites_Type",
+                "\"Type\" IN ('Shared', 'Personal')"));
+
+            e.HasOne(x => x.Tutor)
+                .WithMany()
+                .HasForeignKey(x => x.TutorId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.UsedByPupil)
+                .WithMany()
+                .HasForeignKey(x => x.UsedByPupilId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<TutorStudentRequestEntity>(e =>
+        {
+            e.Property(x => x.Goal).HasMaxLength(1000).IsRequired();
+            e.Property(x => x.LevelCode).HasMaxLength(2).IsRequired();
+            e.Property(x => x.Status).HasMaxLength(20).IsRequired();
+            e.HasIndex(x => new { x.TutorId, x.PupilId })
+                .IsUnique()
+                .HasFilter("\"Status\" IN ('Pending', 'Declined')");
+            e.HasIndex(x => new { x.TutorId, x.Status, x.CreatedAt });
+            e.HasIndex(x => x.PupilId);
+            e.ToTable(t =>
+            {
+                t.HasCheckConstraint(
+                    "CK_TutorStudentRequests_Status",
+                    "\"Status\" IN ('Pending', 'Declined', 'Accepted')");
+                t.HasCheckConstraint(
+                    "CK_TutorStudentRequests_Level",
+                    "\"LevelCode\" IN ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')");
+            });
+
+            e.HasOne(x => x.Tutor)
+                .WithMany()
+                .HasForeignKey(x => x.TutorId)
+                .OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Pupil)
+                .WithMany()
+                .HasForeignKey(x => x.PupilId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Conversation)
+                .WithMany()
+                .HasForeignKey(x => x.ConversationId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Invite)
+                .WithMany()
+                .HasForeignKey(x => x.InviteId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<TutorStudentLinkEntity>(e =>
+        {
+            e.HasIndex(x => new { x.TutorId, x.PupilId }).IsUnique();
+            e.HasIndex(x => new { x.PupilId, x.IsActive });
+            e.HasOne(x => x.Tutor)
+                .WithMany()
+                .HasForeignKey(x => x.TutorId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Pupil)
+                .WithMany()
+                .HasForeignKey(x => x.PupilId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+    }
+
+    private static void ConfigurePasswordResets(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<PasswordResetRequestEntity>(e =>
+        {
+            e.Property(x => x.Email).HasMaxLength(256).IsRequired();
+            e.Property(x => x.DeliveryStatus).HasMaxLength(20).IsRequired();
+            e.Property(x => x.FailureCode).HasMaxLength(100);
+            e.HasIndex(x => new { x.Email, x.RequestedAt });
+            e.HasIndex(x => new { x.DeliveryStatus, x.RequestedAt });
+            e.ToTable(t => t.HasCheckConstraint(
+                "CK_PasswordResetRequests_Status",
+                "\"DeliveryStatus\" IN ('Sent', 'Failed', 'UnknownEmail')"));
+            e.HasOne(x => x.User)
+                .WithMany()
+                .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
     }
 
@@ -189,6 +308,7 @@ public class AppDbContext : IdentityDbContext<UserEntity, IdentityRole<int>, int
 
         modelBuilder.Entity<SentenceBuildItemEntity>(e =>
         {
+            e.Property(x => x.Original).HasMaxLength(1000).IsRequired().HasDefaultValue(string.Empty);
             e.Property(x => x.Translation).HasMaxLength(500).IsRequired();
             e.HasIndex(x => new { x.ExerciseId, x.Order }).IsUnique();
 

@@ -1,0 +1,212 @@
+@page "/choose-tutor"
+@inject ITutorCatalogService CatalogService
+@inject ITutorInviteService InviteService
+@inject IStudentRequestService RequestService
+@inject CurrentUserState CurrentUser
+@inject NavigationManager Nav
+
+<PageTitle>Выбрать репетитора · TutorPupil</PageTitle>
+
+<h1 class="mb-3">Выбрать репетитора</h1>
+
+@if (Denied)
+{
+    <div class="alert alert-danger" role="alert">Нет доступа: страница только для ученика.</div>
+}
+else
+{
+    @if (ErrorMessage is not null)
+    {
+        <div class="alert alert-danger" role="alert">@ErrorMessage</div>
+    }
+    @if (SuccessMessage is not null)
+    {
+        <div class="alert alert-success" role="alert">@SuccessMessage</div>
+    }
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h2 class="h5">Есть код приглашения?</h2>
+            <div class="input-group">
+                <InputText class="form-control" placeholder="Код приглашения" @bind-Value="InviteCode" />
+                <button class="btn btn-outline-primary" disabled="@IsBusy" @onclick="ResolveCode">Найти репетитора</button>
+            </div>
+        </div>
+    </div>
+
+    @if (SelectedTutor is not null)
+    {
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2 class="card-title h5">@SelectedTutor.Name</h2>
+                @if (!string.IsNullOrWhiteSpace(SelectedTutor.Bio))
+                {
+                    <p>@SelectedTutor.Bio</p>
+                }
+                <p>Уровни: @string.Join(", ", SelectedTutor.Levels)</p>
+
+                <EditForm Model="Model" OnValidSubmit="SubmitRequest">
+                    <DataAnnotationsValidator />
+                    <div class="mb-3">
+                        <label class="form-label" for="request-goal">Цель обучения</label>
+                        <InputTextArea id="request-goal" class="form-control" @bind-Value="Model.Goal" />
+                        <ValidationMessage For="() => Model.Goal" class="field-error" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="request-level">Уровень</label>
+                        <InputSelect id="request-level" class="form-select" @bind-Value="Model.LevelCode">
+                            <option value="">Выберите уровень</option>
+                            @foreach (var level in SelectedTutor.Levels)
+                            {
+                                <option value="@level">@level</option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="() => Model.LevelCode" class="field-error" />
+                    </div>
+                    <button type="submit" class="btn btn-primary" disabled="@IsBusy">
+                        @(IsBusy ? "Отправляем…" : "Отправить запрос")
+                    </button>
+                </EditForm>
+            </div>
+        </div>
+    }
+
+    <h2 class="h4">Доступные репетиторы</h2>
+    @if (Loading)
+    {
+        <div class="text-center"><div class="spinner-border"></div></div>
+    }
+    else if (Tutors.Count == 0)
+    {
+        <p class="text-muted">Доступных репетиторов пока нет.</p>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var tutor in Tutors)
+            {
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h3 class="card-title h5">@tutor.Name</h3>
+                            @if (!string.IsNullOrWhiteSpace(tutor.Bio))
+                            {
+                                <p>@tutor.Bio</p>
+                            }
+                            <p class="text-muted">Уровни: @string.Join(", ", tutor.Levels)</p>
+                            <button class="btn btn-outline-primary" @onclick="() => Select(tutor)">Выбрать</button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}
+
+@code {
+    private List<TutorCardDto> Tutors = new();
+    private TutorCardDto? SelectedTutor;
+    private CreateStudentRequestRequest Model = new();
+    private string InviteCode = string.Empty;
+    private bool Loading = true;
+    private bool Denied;
+    private bool IsBusy;
+    private string? ErrorMessage;
+    private string? SuccessMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!await CurrentUser.IsInRoleAsync("Pupil"))
+        {
+            Denied = true;
+            Loading = false;
+            return;
+        }
+
+        var result = await CatalogService.GetCatalogAsync();
+        if (result.IsSuccess)
+        {
+            Tutors = result.Value ?? new();
+        }
+        else
+        {
+            ErrorMessage = result.Detail ?? "Не удалось загрузить каталог.";
+        }
+        Loading = false;
+    }
+
+    private void Select(TutorCardDto tutor)
+    {
+        SelectedTutor = tutor;
+        Model = new CreateStudentRequestRequest
+        {
+            TutorId = tutor.Id,
+            InviteCode = null
+        };
+        ErrorMessage = null;
+        SuccessMessage = null;
+    }
+
+    private async Task ResolveCode()
+    {
+        if (string.IsNullOrWhiteSpace(InviteCode))
+        {
+            ErrorMessage = "Введите код приглашения.";
+            return;
+        }
+
+        IsBusy = true;
+        ErrorMessage = null;
+        SuccessMessage = null;
+        try
+        {
+            var result = await InviteService.ResolveCodeAsync(InviteCode.Trim());
+            if (result.IsSuccess && result.Value is not null)
+            {
+                SelectedTutor = result.Value;
+                Model = new CreateStudentRequestRequest
+                {
+                    TutorId = result.Value.Id,
+                    InviteCode = InviteCode.Trim()
+                };
+                SuccessMessage = "Приглашение найдено. Заполните запрос.";
+            }
+            else
+            {
+                ErrorMessage = result.Detail ?? "Приглашение недействительно.";
+            }
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task SubmitRequest()
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+        SuccessMessage = null;
+        Model.TutorId = SelectedTutor?.Id ?? 0;
+        try
+        {
+            var result = await RequestService.CreateAsync(Model);
+            if (result.IsSuccess)
+            {
+                Nav.NavigateTo("/my-teachers");
+            }
+            else
+            {
+                ErrorMessage = result.Detail ?? "Не удалось отправить запрос.";
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+}

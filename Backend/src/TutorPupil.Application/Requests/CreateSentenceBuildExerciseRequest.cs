@@ -6,9 +6,15 @@ namespace TutorPupil.Application.Requests;
 public record CreateSentenceBuildExerciseRequest(string Title, List<CreateSentenceBuildItemRequest> Items);
 
 /// <summary>Предложение для сборки в запросе на создание.</summary>
+/// <param name="Original">Оригинальное предложение; сервер делит его на слова.</param>
 /// <param name="Translation">Перевод, показанный как подсказка.</param>
-/// <param name="Words">Слова ответа и лишние слова.</param>
-public record CreateSentenceBuildItemRequest(string Translation, List<CreateSentenceBuildWordRequest> Words);
+/// <param name="ExtraWords">Лишние слова; пусто или null — без лишних слов.</param>
+/// <param name="Words">Старый формат слов; поддерживается для обратной совместимости.</param>
+public record CreateSentenceBuildItemRequest(
+    string? Original,
+    string Translation,
+    List<string>? ExtraWords = null,
+    List<CreateSentenceBuildWordRequest>? Words = null);
 
 /// <summary>Слово в банке слов.</summary>
 /// <param name="Word">Слово.</param>

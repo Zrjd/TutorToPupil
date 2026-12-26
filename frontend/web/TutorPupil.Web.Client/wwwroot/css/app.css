@@ -614,6 +614,45 @@ input[type="radio"] {
     color: #1f4d36;
 }
 
+/* ---------- dialogs ---------- */
+.dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    padding: 1.25rem;
+    background: rgba(27, 26, 23, 0.55);
+    backdrop-filter: blur(2px);
+}
+
+.dialog-panel {
+    width: min(100%, 28rem);
+    max-height: calc(100vh - 2.5rem);
+    overflow: auto;
+    padding: 1.35rem 1.5rem 1.25rem;
+    background: var(--card);
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.dialog-title {
+    margin-bottom: 0.35rem;
+    font-size: 1.45rem;
+}
+
+.dialog-panel .form-label {
+    margin-top: 0.85rem;
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    margin-top: 1.15rem;
+}
+
 /* ---------- badges ---------- */
 .badge {
     font-family: var(--font-mono);

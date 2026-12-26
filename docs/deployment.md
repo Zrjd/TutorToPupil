@@ -1,6 +1,6 @@
 ---
 description: Local and cluster deployment for the TutorPupil backend.
-globs: ["Backend/Dockerfile*", "Backend/docker-compose.yml", "Backend/tutorpupilV2/**"]
+globs: ["Backend/Dockerfile*", "Backend/docker-compose.yml", "frontend/Dockerfile", "frontend/nginx.conf", "Backend/tutorpupilV2/**"]
 last_verified: 2026-11-22
 ---
 
@@ -14,13 +14,49 @@ Run from the repository root:
 docker compose -f Backend/docker-compose.yml up --build
 ```
 
+- Web: `http://localhost:5123`
 - API: `http://localhost:5001`
-- Swagger: `http://localhost:5001/swagger`
+- Swagger JSON: `http://localhost:5001/swagger/v1/swagger.json` (UI only when the API runs with `ASPNETCORE_ENVIRONMENT=Development`)
 - PostgreSQL: `localhost:5433`
 - Database name: `tutor_pupil_db`
 
+The `web` service (`frontend/Dockerfile`) builds the Blazor WASM client and
+serves it through nginx. Nginx proxies `/api/` to `http://api:8080`, so the
+browser uses the web origin and no CORS configuration is needed. The web image
+is defined by `frontend/Dockerfile` and `frontend/nginx.conf`.
+
+For LAN testing, open `http://<host-ip>:5123` from another machine and allow
+port `5123` through the host firewall. The same-origin proxy also works over LAN.
+
 The compose file passes the connection string and JWT settings through
 environment variables. Do not add real production secrets to this file.
+
+## Environment for password recovery and admin
+
+Password recovery and the first administrator are configured by environment
+variables (or Kubernetes Secrets). Never commit real values.
+
+| Variable | Purpose |
+|---|---|
+| `Smtp__Host`, `Smtp__Port` | SMTP server and port (default 587). |
+| `Smtp__UserName`, `Smtp__Password` | SMTP credentials. |
+| `Smtp__FromEmail`, `Smtp__FromName` | Sender address and display name. |
+| `Smtp__EnableSsl` | Use SSL/TLS (default `true`). |
+| `PasswordReset__WebPublicUrl` | Public Web base URL used in reset links. |
+| `PasswordReset__TokenLifetimeMinutes` | Reset link lifetime (default 60). |
+| `Admin__Email`, `Admin__Password`, `Admin__FullName` | Idempotent bootstrap of the first `Admin` account at API startup. |
+
+The reset journal is available only to accounts with role `Admin` at
+`GET /api/admin/password-reset-requests` (`page`, `pageSize`). The API journals
+metadata only: email, request time, expiry, delivery status, completion time and
+failure code. Tokens and links are never stored or logged.
+
+In `Development`, `POST /api/auth/forgot-password` returns `devResetLink` once in
+the response and does not store the link. Production never returns the link and
+sends it by SMTP.
+
+The two schema migrations for this feature are
+`AddTutorProfilesInvitesAndStudentRelations` and `AddPasswordResetJournal`.
 
 ## Migrations
 
@@ -55,7 +91,12 @@ The chart deploys:
 
 - `tutorpupil-db`: PostgreSQL with a persistent volume.
 - `tutorpupil-api`: the API image.
-- Secrets for database credentials and JWT.
+- Secrets for database credentials, JWT, SMTP password and admin bootstrap.
+  Set `api.secrets.smtpPassword`, `api.secrets.adminEmail`,
+  `api.secrets.adminPassword`, `api.secrets.adminFullName` through values or an
+  external secret management flow; non-secret SMTP settings are passed through
+  `api.env` (`Smtp__Host`, `Smtp__Port`, `Smtp__UserName`, `Smtp__FromEmail`,
+  `Smtp__FromName`, `Smtp__EnableSsl`, `PasswordReset__WebPublicUrl`).
 
 The chart does not run migrations. Apply them before or after rollout with the
 command above.

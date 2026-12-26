@@ -16,7 +16,9 @@
                 <VerticalStackLayout Spacing="6">
                     <Label Text="Основное" Style="{StaticResource SectionTitle}" />
                     <Entry Text="{Binding ExerciseTitle}" Placeholder="Название упражнения">
-                        <behaviors:ScrollToFocusedBehavior />
+                        <Entry.Behaviors>
+                                            <behaviors:ScrollToFocusedBehavior />
+                                        </Entry.Behaviors>
                     </Entry>
                     <Picker Title="Тип" ItemsSource="{Binding Source={StaticResource ExerciseTypes}}" SelectedItem="{Binding ExerciseType}" />
                 </VerticalStackLayout>
@@ -31,10 +33,14 @@
                                 <Frame BackgroundColor="{DynamicResource SurfaceMutedColor}">
                                     <VerticalStackLayout Spacing="6">
                                         <Entry Text="{Binding Word}" Placeholder="Слово">
+                                            <Entry.Behaviors>
                                             <behaviors:ScrollToFocusedBehavior />
+                                        </Entry.Behaviors>
                                         </Entry>
                                         <Entry Text="{Binding Translation}" Placeholder="Перевод">
+                                            <Entry.Behaviors>
                                             <behaviors:ScrollToFocusedBehavior />
+                                        </Entry.Behaviors>
                                         </Entry>
                                         <Button Text="Удалить" Command="{Binding RemoveCommand}"
                                                 BackgroundColor="{DynamicResource DangerColor}" />
@@ -46,10 +52,14 @@
                     <Button Text="+ Добавить элемент" Command="{Binding AddVocabularyItemCommand}"
                             Style="{StaticResource LinkButton}" HorizontalOptions="Start" />
                     <Entry Text="{Binding SourceLanguage}" Placeholder="Язык оригинала (ISO)">
-                        <behaviors:ScrollToFocusedBehavior />
+                        <Entry.Behaviors>
+                                            <behaviors:ScrollToFocusedBehavior />
+                                        </Entry.Behaviors>
                     </Entry>
                     <Entry Text="{Binding TargetLanguage}" Placeholder="Язык перевода (ISO)">
-                        <behaviors:ScrollToFocusedBehavior />
+                        <Entry.Behaviors>
+                                            <behaviors:ScrollToFocusedBehavior />
+                                        </Entry.Behaviors>
                     </Entry>
                 </VerticalStackLayout>
             </Frame>
@@ -63,10 +73,14 @@
                                 <Frame BackgroundColor="{DynamicResource SurfaceMutedColor}">
                                     <VerticalStackLayout Spacing="6">
                                         <Entry Text="{Binding Text}" Placeholder="Текст с ___ вместо пропуска">
+                                            <Entry.Behaviors>
                                             <behaviors:ScrollToFocusedBehavior />
+                                        </Entry.Behaviors>
                                         </Entry>
                                         <Entry Text="{Binding DistractorsText}" Placeholder="Лишние слова через ; (необязательно)">
+                                            <Entry.Behaviors>
                                             <behaviors:ScrollToFocusedBehavior />
+                                        </Entry.Behaviors>
                                         </Entry>
 
                                         <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Blanks}">
@@ -75,7 +89,9 @@
                                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                                         <Entry Grid.Column="0" Text="{Binding AnswersText}"
                                                                Placeholder="Ответы через ; (синонимы)">
-                                                            <behaviors:ScrollToFocusedBehavior />
+                                                            <Entry.Behaviors>
+                                            <behaviors:ScrollToFocusedBehavior />
+                                        </Entry.Behaviors>
                                                         </Entry>
                                                         <Button Grid.Column="1" Text="X" Command="{Binding RemoveCommand}"
                                                                 BackgroundColor="{DynamicResource DangerColor}"
@@ -111,10 +127,14 @@
                                 <Frame BackgroundColor="{DynamicResource SurfaceMutedColor}">
                                     <VerticalStackLayout Spacing="6">
                                         <Entry Text="{Binding Translation}" Placeholder="Перевод предложения">
+                                            <Entry.Behaviors>
                                             <behaviors:ScrollToFocusedBehavior />
+                                        </Entry.Behaviors>
                                         </Entry>
                                         <Entry Text="{Binding WordsText}" Placeholder="Слова в правильном порядке, через пробел">
+                                            <Entry.Behaviors>
                                             <behaviors:ScrollToFocusedBehavior />
+                                        </Entry.Behaviors>
                                         </Entry>
                                         <Button Text="Удалить" Command="{Binding RemoveCommand}"
                                                 BackgroundColor="{DynamicResource DangerColor}" />

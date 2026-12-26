@@ -44,14 +44,58 @@ Relevant files:
 ## Auth flow
 
 ```
-AuthController.Register -> UserManager<UserEntity> -> Identity tables
-AuthController.Login    -> SignInManager        -> JWT (role claim)
-API request             -> JwtBearer            -> [Authorize]
+AuthController.Register -> IAccountService -> UserManager<UserEntity>
+                                          -> UserProfileRepository (Tutor/Pupil profile)
+AuthController.Login    -> SignInManager   -> JWT (role, uid, securityStamp)
+API request             -> JwtBearer       -> securityStamp check -> [Authorize]
 ```
 
-JWT claims: `role` for authorization and `uid` for the account id. Endpoints
-that need the current account read `uid`; tokens issued before this claim was
-added are rejected by those endpoints.
+Public registration allows only `Tutor` and `Pupil`. Registration creates and
+links the matching `TutorEntity` or `PupilEntity` in one transaction. `Admin` is
+created only by the idempotent startup bootstrap from `Admin__Email`,
+`Admin__Password`, `Admin__FullName`.
+
+JWT claims: `role` for authorization, `uid` for the account id, and
+`securityStamp`. A successful password reset changes the Identity security
+stamp, so older JWTs are rejected on the next request. Endpoints that need the
+current account read `uid`; auth endpoints that read the current role and linked
+profiles call `GET /api/auth/me`.
+
+## Tutoring network flow
+
+- Profiles and catalog: tutor profile stores name, `Bio`, fixed CEFR levels and
+  `IsAvailable`; catalog exposes only available tutors with at least one level.
+- Invitations: shared invites are reusable until revoked; personal invites are
+  consumed on the first request. Both are resolved to a tutor card and open a
+  request form; they never enroll a pupil directly.
+- Requests and links: a pupil request selects one of the tutor's levels and
+  creates/reuses the direct conversation in the same transaction. Accepting
+  activates a `TutorStudentLinkEntity`; declining keeps the request usable in
+  chat. One open request per tutor-pupil pair is enforced by a filtered unique
+  index.
+- Active pupils can be added to groups and receive individual assignments.
+  Ending tuition deactivates the link, removes group membership for that tutor
+  and posts the reason into the personal chat. Individual assignments remain
+  hidden unless the tutor-pupil link is active; public exercises are unaffected.
+- Password recovery uses Identity reset tokens, a single-use 1-hour link sent by
+  SMTP, a metadata-only journal for admins, and rate limiting by IP and
+  normalized email. Development returns the one-time link in the response; it is
+  never persisted.
+
+Relevant files:
+
+- `Backend/src/TutorPupil.Api/Controllers/TutorProfileControllers.cs`
+- `Backend/src/TutorPupil.Api/Controllers/TutorInvitesControllers.cs`
+- `Backend/src/TutorPupil.Api/Controllers/StudentRequestsController.cs`
+- `Backend/src/TutorPupil.Api/Controllers/PasswordResetControllers.cs`
+- `Backend/src/TutorPupil.Infrastructure/Data/AppDbContext.cs`
+- `Backend/src/TutorPupil.Infrastructure/Data/TutorProfileRepository.cs`
+- `Backend/src/TutorPupil.Infrastructure/Data/TutorInviteRepository.cs`
+- `Backend/src/TutorPupil.Infrastructure/Data/StudentRequestRepository.cs`
+- `Backend/src/TutorPupil.Infrastructure/Data/PasswordResetRepository.cs`
+- `Backend/src/TutorPupil.Infrastructure/Data/DirectConversationFactory.cs`
+- `frontend/shared/TutorPupil.Client.Services/TutoringNetworkServices.cs`
+- `frontend/web/TutorPupil.Web.Client/Pages/`
 
 JWT settings come from the `Jwt` section. `Jwt:Key` and `Jwt:Issuer` are
 required at startup; there is no fallback value. Issuer is also used as

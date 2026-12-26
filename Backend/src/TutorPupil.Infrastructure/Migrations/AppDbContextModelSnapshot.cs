@@ -16,7 +16,7 @@ namespace TutorPupil.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -613,6 +613,54 @@ namespace TutorPupil.Infrastructure.Migrations
                     b.ToTable("Messages");
                 });
 
+            modelBuilder.Entity("TutorPupil.Infrastructure.Entities.PasswordResetRequestEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DeliveryStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FailureCode")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("RequestedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("DeliveryStatus", "RequestedAt");
+
+                    b.HasIndex("Email", "RequestedAt");
+
+                    b.ToTable("PasswordResetRequests", t =>
+                        {
+                            t.HasCheckConstraint("CK_PasswordResetRequests_Status", "\"DeliveryStatus\" IN ('Sent', 'Failed', 'UnknownEmail')");
+                        });
+                });
+
             modelBuilder.Entity("TutorPupil.Infrastructure.Entities.PupilEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -687,6 +735,13 @@ namespace TutorPupil.Infrastructure.Migrations
 
                     b.Property<int>("Order")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Original")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasDefaultValue("");
 
                     b.Property<string>("Translation")
                         .IsRequired()
@@ -790,8 +845,20 @@ namespace TutorPupil.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Bio")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasDefaultValue("");
+
                     b.Property<decimal>("HourlyRate")
                         .HasColumnType("numeric");
+
+                    b.Property<bool>("IsAvailable")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -810,6 +877,178 @@ namespace TutorPupil.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("Tutors");
+                });
+
+            modelBuilder.Entity("TutorPupil.Infrastructure.Entities.TutorInviteEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsRevoked")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<int>("TutorId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime?>("UsedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("UsedByPupilId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.HasIndex("UsedByPupilId");
+
+                    b.HasIndex("TutorId", "IsRevoked", "CreatedAt");
+
+                    b.ToTable("TutorInvites", t =>
+                        {
+                            t.HasCheckConstraint("CK_TutorInvites_Type", "\"Type\" IN ('Shared', 'Personal')");
+                        });
+                });
+
+            modelBuilder.Entity("TutorPupil.Infrastructure.Entities.TutorLevelEntity", b =>
+                {
+                    b.Property<int>("TutorId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("LevelCode")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
+                    b.HasKey("TutorId", "LevelCode");
+
+                    b.ToTable("TutorLevels", t =>
+                        {
+                            t.HasCheckConstraint("CK_TutorLevels_Code", "\"LevelCode\" IN ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')");
+                        });
+                });
+
+            modelBuilder.Entity("TutorPupil.Infrastructure.Entities.TutorStudentLinkEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("EndedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("PupilId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("TutorId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PupilId", "IsActive");
+
+                    b.HasIndex("TutorId", "PupilId")
+                        .IsUnique();
+
+                    b.ToTable("TutorStudentLinks");
+                });
+
+            modelBuilder.Entity("TutorPupil.Infrastructure.Entities.TutorStudentRequestEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ConversationId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Goal")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int?>("InviteId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("LevelCode")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
+                    b.Property<int>("PupilId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("RespondedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("TutorId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConversationId");
+
+                    b.HasIndex("InviteId");
+
+                    b.HasIndex("PupilId");
+
+                    b.HasIndex("TutorId", "PupilId")
+                        .IsUnique()
+                        .HasFilter("\"Status\" IN ('Pending', 'Declined')");
+
+                    b.HasIndex("TutorId", "Status", "CreatedAt");
+
+                    b.ToTable("TutorStudentRequests", t =>
+                        {
+                            t.HasCheckConstraint("CK_TutorStudentRequests_Level", "\"LevelCode\" IN ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')");
+
+                            t.HasCheckConstraint("CK_TutorStudentRequests_Status", "\"Status\" IN ('Pending', 'Declined', 'Accepted')");
+                        });
                 });
 
             modelBuilder.Entity("TutorPupil.Infrastructure.Entities.UserEntity", b =>
@@ -1231,6 +1470,16 @@ namespace TutorPupil.Infrastructure.Migrations
                     b.Navigation("SenderUser");
                 });
 
+            modelBuilder.Entity("TutorPupil.Infrastructure.Entities.PasswordResetRequestEntity", b =>
+                {
+                    b.HasOne("TutorPupil.Infrastructure.Entities.UserEntity", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("TutorPupil.Infrastructure.Entities.PupilEntity", b =>
                 {
                     b.HasOne("TutorPupil.Infrastructure.Entities.UserEntity", "User")
@@ -1311,6 +1560,88 @@ namespace TutorPupil.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("TutorPupil.Infrastructure.Entities.TutorInviteEntity", b =>
+                {
+                    b.HasOne("TutorPupil.Infrastructure.Entities.TutorEntity", "Tutor")
+                        .WithMany()
+                        .HasForeignKey("TutorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TutorPupil.Infrastructure.Entities.PupilEntity", "UsedByPupil")
+                        .WithMany()
+                        .HasForeignKey("UsedByPupilId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Tutor");
+
+                    b.Navigation("UsedByPupil");
+                });
+
+            modelBuilder.Entity("TutorPupil.Infrastructure.Entities.TutorLevelEntity", b =>
+                {
+                    b.HasOne("TutorPupil.Infrastructure.Entities.TutorEntity", "Tutor")
+                        .WithMany("Levels")
+                        .HasForeignKey("TutorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Tutor");
+                });
+
+            modelBuilder.Entity("TutorPupil.Infrastructure.Entities.TutorStudentLinkEntity", b =>
+                {
+                    b.HasOne("TutorPupil.Infrastructure.Entities.PupilEntity", "Pupil")
+                        .WithMany()
+                        .HasForeignKey("PupilId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TutorPupil.Infrastructure.Entities.TutorEntity", "Tutor")
+                        .WithMany()
+                        .HasForeignKey("TutorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Pupil");
+
+                    b.Navigation("Tutor");
+                });
+
+            modelBuilder.Entity("TutorPupil.Infrastructure.Entities.TutorStudentRequestEntity", b =>
+                {
+                    b.HasOne("TutorPupil.Infrastructure.Entities.ConversationEntity", "Conversation")
+                        .WithMany()
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TutorPupil.Infrastructure.Entities.TutorInviteEntity", "Invite")
+                        .WithMany()
+                        .HasForeignKey("InviteId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("TutorPupil.Infrastructure.Entities.PupilEntity", "Pupil")
+                        .WithMany()
+                        .HasForeignKey("PupilId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TutorPupil.Infrastructure.Entities.TutorEntity", "Tutor")
+                        .WithMany()
+                        .HasForeignKey("TutorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Conversation");
+
+                    b.Navigation("Invite");
+
+                    b.Navigation("Pupil");
+
+                    b.Navigation("Tutor");
+                });
+
             modelBuilder.Entity("TutorPupil.Infrastructure.Entities.VocabularyAnswerEntity", b =>
                 {
                     b.HasOne("TutorPupil.Infrastructure.Entities.VocabularyItemEntity", "Item")
@@ -1382,6 +1713,11 @@ namespace TutorPupil.Infrastructure.Migrations
             modelBuilder.Entity("TutorPupil.Infrastructure.Entities.SentenceBuildItemEntity", b =>
                 {
                     b.Navigation("Words");
+                });
+
+            modelBuilder.Entity("TutorPupil.Infrastructure.Entities.TutorEntity", b =>
+                {
+                    b.Navigation("Levels");
                 });
 #pragma warning restore 612, 618
         }

@@ -87,6 +87,18 @@ public abstract class ApiClient
         return await HandleResponse(response);
     }
 
+    protected async Task<ServiceResult> PostNoContentAsync(string path, object? body, CancellationToken ct = default)
+    {
+        using var content = body is null ? null : new StringContent(
+            JsonSerializer.Serialize(body, _jsonOptions),
+            System.Text.Encoding.UTF8,
+            "application/json");
+        using var response = content is null
+            ? await _httpClient.PostAsync(path, null, ct)
+            : await _httpClient.PostAsync(path, content, ct);
+        return await HandleResponse(response);
+    }
+
     private async Task<ServiceResult<T>> HandleResponse<T>(HttpResponseMessage response)
     {
         if (response.StatusCode == HttpStatusCode.Unauthorized)
@@ -208,11 +220,14 @@ public abstract class ApiClient
             string? detail = null;
             if (root.TryGetProperty("detail", out var detailEl) && detailEl.ValueKind == JsonValueKind.String)
                 detail = detailEl.GetString();
-            else if (root.TryGetProperty("title", out var titleEl) && titleEl.ValueKind == JsonValueKind.String)
-                detail = titleEl.GetString();
 
-            if (string.IsNullOrWhiteSpace(detail) && errors is not null)
-                detail = errors.Values.FirstOrDefault(v => v.Length > 0)?[0];
+            if (errors is not null)
+                detail = errors.Values.FirstOrDefault(v => v.Length > 0)?[0] ?? detail;
+
+            if (string.IsNullOrWhiteSpace(detail)
+                && root.TryGetProperty("title", out var titleEl)
+                && titleEl.ValueKind == JsonValueKind.String)
+                detail = titleEl.GetString();
 
             return (detail ?? response.ReasonPhrase, errors);
         }

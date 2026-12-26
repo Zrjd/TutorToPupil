@@ -25,5 +25,12 @@ builder.Services.AddScoped<IGroupService>(sp => new GroupService(sp.GetRequiredS
 builder.Services.AddScoped<IDictionaryService>(sp => new DictionaryService(sp.GetRequiredService<HttpClient>(), apiUrl));
 builder.Services.AddScoped<IConversationService>(sp => new ConversationService(sp.GetRequiredService<HttpClient>(), apiUrl));
 builder.Services.AddScoped<IPupilExerciseService>(sp => new PupilExerciseService(sp.GetRequiredService<HttpClient>(), apiUrl));
+builder.Services.AddScoped<ITutorProfileService>(sp => new TutorProfileService(sp.GetRequiredService<HttpClient>(), apiUrl));
+builder.Services.AddScoped<ITutorCatalogService>(sp => new TutorCatalogService(sp.GetRequiredService<HttpClient>(), apiUrl));
+builder.Services.AddScoped<ITutorInviteService>(sp => new TutorInviteService(sp.GetRequiredService<HttpClient>(), apiUrl));
+builder.Services.AddScoped<IStudentRequestService>(sp => new StudentRequestService(sp.GetRequiredService<HttpClient>(), apiUrl));
+builder.Services.AddScoped<ITutorAssignmentService>(sp => new TutorAssignmentService(sp.GetRequiredService<HttpClient>(), apiUrl));
+builder.Services.AddScoped<IPasswordResetAdminService>(sp => new PasswordResetAdminService(sp.GetRequiredService<HttpClient>(), apiUrl));
+builder.Services.AddScoped<CurrentUserState>();
 
 await builder.Build().RunAsync();

@@ -24,6 +24,15 @@ public class PupilExerciseRepositoryTests
         db.Tutors.Add(tutor);
         await db.SaveChangesAsync();
 
+        db.TutorStudentLinks.Add(new TutorStudentLinkEntity
+        {
+            TutorId = tutor.Id,
+            PupilId = pupil.Id,
+            IsActive = true,
+            StartedAt = DateTime.UtcNow
+        });
+        await db.SaveChangesAsync();
+
         return (db, new PupilExerciseRepository(db), pupil, tutor);
     }
 

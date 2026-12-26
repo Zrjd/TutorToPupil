@@ -1,0 +1,312 @@
+@page "/groupdetail"
+@inject IGroupService GroupService
+@inject IStudentRequestService StudentService
+@inject NavigationManager Nav
+
+<PageTitle>@(Group?.Name ?? "Группа") · TutorPupil</PageTitle>
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+    <div>
+        <a class="eyebrow d-inline-block mb-1" href="/groups">← Мои группы</a>
+        <h1 class="mb-0">
+            @(Group?.Name ?? "Группа")
+            @if (Group?.IsArchived == true)
+            {
+                <span class="badge bg-warning align-middle ms-2">В архиве</span>
+            }
+        </h1>
+    </div>
+    @if (Group is not null)
+    {
+        <button class="btn btn-outline-secondary" disabled="@IsBusy" @onclick="ToggleArchive">
+            @(Group.IsArchived ? "Из архива" : "В архив")
+        </button>
+    }
+</div>
+
+@if (Loading)
+{
+    <div class="text-center py-4"><div class="spinner-border"></div></div>
+}
+else if (Group is null)
+{
+    @if (ErrorMessage is not null)
+    {
+        <div class="alert alert-danger" role="alert">@ErrorMessage</div>
+    }
+}
+else
+{
+    @if (ErrorMessage is not null)
+    {
+        <div class="alert alert-danger mb-3" role="alert">@ErrorMessage</div>
+    }
+    @if (SuccessMessage is not null)
+    {
+        <div class="alert alert-success mb-3" role="status">@SuccessMessage</div>
+    }
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <h2 class="h5">Название группы</h2>
+            <form class="d-flex gap-2" @onsubmit="SaveName" @onsubmit:preventDefault="true">
+                <label class="visually-hidden" for="group-name">Название группы</label>
+                <input id="group-name"
+                       class="form-control"
+                       maxlength="200"
+                       autocomplete="off"
+                       @bind="_name" />
+                <button type="submit" class="btn btn-primary" disabled="@(IsBusy || string.IsNullOrWhiteSpace(_name))">
+                    Сохранить
+                </button>
+            </form>
+            <p class="text-muted small mt-2 mb-0">
+                Создана: @Group.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+            </p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <h2 class="h5">Участники</h2>
+            @if (Members.Count == 0)
+            {
+                <p class="text-muted">В группе пока нет участников.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Ученик</th>
+                                <th>Добавлен</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var member in Members)
+                            {
+                                <tr>
+                                    <td>@member.PupilName</td>
+                                    <td>@member.JoinedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td class="text-end">
+                                        <button class="btn btn-sm btn-outline-danger"
+                                                disabled="@IsBusy"
+                                                @onclick="() => RemoveMember(member)">
+                                            Удалить
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+            <hr />
+
+            <h3 class="h6">Добавить участника</h3>
+            @if (!AvailableStudents.Any())
+            {
+                <p class="text-muted mb-0">Нет доступных активных учеников для добавления.</p>
+            }
+            else
+            {
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-8">
+                        <label class="form-label" for="group-member">Ученик</label>
+                        <select id="group-member" class="form-select" @bind="_selectedPupilId">
+                            <option value="0">Выберите ученика</option>
+                            @foreach (var student in AvailableStudents)
+                            {
+                                <option value="@student.PupilId">@student.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-primary w-100"
+                                disabled="@(IsBusy || _selectedPupilId <= 0)"
+                                @onclick="AddMember">
+                            Добавить
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private int GroupId => int.TryParse(Nav.GetUriQuery("id"), out var id) ? id : 0;
+    private GroupDto? Group;
+    private List<GroupMemberDto> Members = new();
+    private List<ActiveStudentDto> _students = new();
+    private bool Loading = true;
+    private bool IsBusy;
+    private string? ErrorMessage;
+    private string? SuccessMessage;
+    private string _name = string.Empty;
+    private int _selectedPupilId;
+
+    private IEnumerable<ActiveStudentDto> AvailableStudents =>
+        _students.Where(s => Members.All(m => m.PupilId != s.PupilId));
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadGroup();
+        if (Group is not null)
+            await LoadStudents();
+    }
+
+    private async Task LoadGroup()
+    {
+        Loading = true;
+        ErrorMessage = null;
+        try
+        {
+            if (GroupId <= 0)
+            {
+                ErrorMessage = "Группа не найдена.";
+                return;
+            }
+
+            var result = await GroupService.GetByIdAsync(GroupId);
+            if (result.IsSuccess && result.Value is not null)
+            {
+                Group = result.Value.Group;
+                Members = result.Value.Members
+                    .OrderBy(m => m.PupilName)
+                    .ThenBy(m => m.Id)
+                    .ToList();
+                _name = Group.Name;
+            }
+            else
+            {
+                ErrorMessage = result.Detail ?? "Не удалось загрузить группу.";
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            Loading = false;
+        }
+    }
+
+    private async Task LoadStudents()
+    {
+        try
+        {
+            var result = await StudentService.GetMyStudentsAsync();
+            if (result.IsSuccess)
+                _students = result.Value?.ToList() ?? new();
+        }
+        catch
+        {
+            _students = new();
+        }
+    }
+
+    private async Task RunAction(Func<Task> action)
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+        SuccessMessage = null;
+        try
+        {
+            await action();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private Task SaveName() => RunAction(async () =>
+    {
+        var name = _name.Trim();
+        if (name.Length == 0)
+        {
+            ErrorMessage = "Название группы не может быть пустым.";
+            return;
+        }
+
+        var result = await GroupService.UpdateAsync(GroupId, new UpdateGroupRequest(name));
+        if (result.IsSuccess && result.Value is not null)
+        {
+            Group = result.Value;
+            _name = Group.Name;
+            SuccessMessage = "Название сохранено.";
+        }
+        else
+        {
+            ErrorMessage = result.Detail ?? "Не удалось сохранить название.";
+        }
+    });
+
+    private Task ToggleArchive() => RunAction(async () =>
+    {
+        if (Group is null)
+            return;
+
+        var result = Group.IsArchived
+            ? await GroupService.UnarchiveAsync(GroupId)
+            : await GroupService.ArchiveAsync(GroupId);
+        if (result.IsSuccess)
+        {
+            Group = Group with { IsArchived = !Group.IsArchived };
+            SuccessMessage = Group.IsArchived
+                ? "Группа перенесена в архив."
+                : "Группа возвращена из архива.";
+        }
+        else
+        {
+            ErrorMessage = result.Detail ?? "Не удалось изменить статус группы.";
+        }
+    });
+
+    private Task AddMember() => RunAction(async () =>
+    {
+        if (_selectedPupilId <= 0)
+        {
+            ErrorMessage = "Выберите ученика.";
+            return;
+        }
+
+        var result = await GroupService.AddMemberAsync(GroupId, new AddGroupMemberRequest(_selectedPupilId));
+        if (result.IsSuccess && result.Value is not null)
+        {
+            Members = Members.Append(result.Value)
+                .OrderBy(m => m.PupilName)
+                .ThenBy(m => m.Id)
+                .ToList();
+            _selectedPupilId = 0;
+            SuccessMessage = "Ученик добавлен в группу.";
+        }
+        else
+        {
+            ErrorMessage = result.Detail ?? "Не удалось добавить участника.";
+        }
+    });
+
+    private Task RemoveMember(GroupMemberDto member) => RunAction(async () =>
+    {
+        var result = await GroupService.RemoveMemberAsync(GroupId, member.PupilId);
+        if (result.IsSuccess)
+        {
+            Members.RemoveAll(m => m.PupilId == member.PupilId);
+            SuccessMessage = "Ученик удалён из группы.";
+        }
+        else
+        {
+            ErrorMessage = result.Detail ?? "Не удалось удалить участника.";
+        }
+    });
+}

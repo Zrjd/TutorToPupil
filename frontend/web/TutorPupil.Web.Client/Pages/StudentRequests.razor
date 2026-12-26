@@ -1,0 +1,153 @@
+@page "/student-requests"
+@inject IStudentRequestService RequestService
+@inject CurrentUserState CurrentUser
+
+<PageTitle>Заявки учеников · TutorPupil</PageTitle>
+
+<h1 class="mb-3">Заявки учеников</h1>
+
+@if (Denied)
+{
+    <div class="alert alert-danger" role="alert">Нет доступа: страница только для репетитора.</div>
+}
+else if (Loading)
+{
+    <div class="text-center"><div class="spinner-border"></div></div>
+}
+else
+{
+    @if (ErrorMessage is not null)
+    {
+        <div class="alert alert-danger" role="alert">@ErrorMessage</div>
+    }
+    @if (SuccessMessage is not null)
+    {
+        <div class="alert alert-success" role="alert">@SuccessMessage</div>
+    }
+
+    @if (Requests.Count == 0)
+    {
+        <p class="text-muted">Новых и отклонённых заявок нет.</p>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var request in Requests)
+            {
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h2 class="card-title h5">@request.PupilName</h2>
+                            <p class="mb-1"><strong>Цель:</strong> @request.Goal</p>
+                            <p class="mb-1"><strong>Уровень:</strong> @request.LevelCode</p>
+                            <p class="text-muted">Статус: @TranslateStatus(request.Status)</p>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <button class="btn btn-success" disabled="@IsBusy" @onclick="() => Accept(request.Id)">Принять</button>
+                                @if (request.Status == "Pending")
+                                {
+                                    <button class="btn btn-outline-danger" disabled="@IsBusy" @onclick="() => Decline(request.Id)">Отклонить</button>
+                                }
+                                @if (request.ConversationId > 0)
+                                {
+                                    <a class="btn btn-outline-primary" href="@($"/conversationdetail?id={request.ConversationId}")">Написать</a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}
+
+@code {
+    private List<StudentRequestDto> Requests = new();
+    private bool Loading = true;
+    private bool Denied;
+    private bool IsBusy;
+    private string? ErrorMessage;
+    private string? SuccessMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!await CurrentUser.IsInRoleAsync("Tutor"))
+        {
+            Denied = true;
+            Loading = false;
+            return;
+        }
+
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        Loading = true;
+        var result = await RequestService.GetTutorRequestsAsync();
+        if (result.IsSuccess)
+        {
+            Requests = result.Value ?? new();
+        }
+        else
+        {
+            ErrorMessage = result.Detail ?? "Не удалось загрузить заявки.";
+        }
+        Loading = false;
+    }
+
+    private async Task Accept(int requestId)
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+        SuccessMessage = null;
+        try
+        {
+            var result = await RequestService.AcceptAsync(requestId);
+            if (result.IsSuccess)
+            {
+                SuccessMessage = "Ученик принят.";
+                await LoadAsync();
+            }
+            else
+            {
+                ErrorMessage = result.Detail ?? "Не удалось принять заявку.";
+            }
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task Decline(int requestId)
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+        SuccessMessage = null;
+        try
+        {
+            var result = await RequestService.DeclineAsync(requestId);
+            if (result.IsSuccess)
+            {
+                SuccessMessage = "Заявка отклонена. Её можно принять позже из переписки.";
+                await LoadAsync();
+            }
+            else
+            {
+                ErrorMessage = result.Detail ?? "Не удалось отклонить заявку.";
+            }
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private static string TranslateStatus(string status) => status switch
+    {
+        "Pending" => "Ожидает ответа",
+        "Declined" => "Отклонён",
+        "Accepted" => "Принят",
+        _ => status
+    };
+}

@@ -1,0 +1,208 @@
+@page "/my-teachers"
+@inject IStudentRequestService RequestService
+@inject CurrentUserState CurrentUser
+
+<PageTitle>Мои учителя · TutorPupil</PageTitle>
+
+<h1 class="mb-3">Мои учителя</h1>
+
+@if (Denied)
+{
+    <div class="alert alert-danger" role="alert">Нет доступа: страница только для ученика.</div>
+}
+else if (Loading)
+{
+    <div class="text-center"><div class="spinner-border"></div></div>
+}
+else
+{
+    @if (ErrorMessage is not null)
+    {
+        <div class="alert alert-danger" role="alert">@ErrorMessage</div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">Активные репетиторы</h2>
+        <a class="btn btn-primary" href="/choose-tutor">Выбрать репетитора</a>
+    </div>
+
+    @if (Tutors.Count == 0)
+    {
+        <div class="alert alert-info">Активных репетиторов пока нет. Открытые упражнения доступны в разделе «Задания».</div>
+    }
+    else
+    {
+        <div class="row g-3 mb-4">
+            @foreach (var tutor in Tutors)
+            {
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h3 class="card-title h5">@tutor.Name</h3>
+                            @if (!string.IsNullOrWhiteSpace(tutor.Bio))
+                            {
+                                <p>@tutor.Bio</p>
+                            }
+                            <p class="text-muted">Уровни: @string.Join(", ", tutor.Levels)</p>
+                            <div class="d-flex gap-2 flex-wrap">
+                                @if (tutor.ConversationId > 0)
+                                {
+                                    <a class="btn btn-outline-primary" href="@($"/conversationdetail?id={tutor.ConversationId}")">Чат</a>
+                                }
+                                <button class="btn btn-outline-danger" @onclick="() => StartEnding(tutor.TutorId)">Прекратить обучение</button>
+                            </div>
+
+                            @if (EndingTutorId == tutor.TutorId)
+                            {
+                                <div class="mt-3">
+                                    <label class="form-label" for="@($"end-reason-{tutor.TutorId}")">Причина прекращения</label>
+                                    <InputTextArea id="@($"end-reason-{tutor.TutorId}")" class="form-control" @bind-Value="EndReason" />
+                                    <div class="mt-2 d-flex gap-2">
+                                        <button class="btn btn-danger" disabled="@IsBusy" @onclick="() => ConfirmEnd(tutor.TutorId)">Подтвердить</button>
+                                        <button class="btn btn-outline-secondary" @onclick="CancelEnding">Отмена</button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <h2 class="h4">Мои запросы</h2>
+    @if (Requests.Count == 0)
+    {
+        <p class="text-muted">Запросов пока нет.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Репетитор</th>
+                        <th>Цель</th>
+                        <th>Уровень</th>
+                        <th>Статус</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var request in Requests)
+                    {
+                        <tr>
+                            <td>@request.TutorName</td>
+                            <td>@request.Goal</td>
+                            <td>@request.LevelCode</td>
+                            <td>@TranslateStatus(request.Status)</td>
+                            <td>
+                                @if (request.ConversationId > 0)
+                                {
+                                    <a href="@($"/conversationdetail?id={request.ConversationId}")">Открыть чат</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+
+@code {
+    private List<ActiveTutorDto> Tutors = new();
+    private List<StudentRequestDto> Requests = new();
+    private bool Loading = true;
+    private bool Denied;
+    private bool IsBusy;
+    private string? ErrorMessage;
+    private int? EndingTutorId;
+    private string EndReason = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!await CurrentUser.IsInRoleAsync("Pupil"))
+        {
+            Denied = true;
+            Loading = false;
+            return;
+        }
+
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        Loading = true;
+        ErrorMessage = null;
+        var tutors = await RequestService.GetMyTutorsAsync();
+        var requests = await RequestService.GetPupilRequestsAsync();
+        if (tutors.IsSuccess)
+        {
+            Tutors = tutors.Value ?? new();
+        }
+        else
+        {
+            ErrorMessage = tutors.Detail ?? "Не удалось загрузить репетиторов.";
+        }
+        if (requests.IsSuccess)
+        {
+            Requests = requests.Value ?? new();
+        }
+        Loading = false;
+    }
+
+    private void StartEnding(int tutorId)
+    {
+        EndingTutorId = tutorId;
+        EndReason = string.Empty;
+    }
+
+    private void CancelEnding()
+    {
+        EndingTutorId = null;
+        EndReason = string.Empty;
+    }
+
+    private async Task ConfirmEnd(int tutorId)
+    {
+        if (string.IsNullOrWhiteSpace(EndReason))
+        {
+            ErrorMessage = "Укажите причину прекращения обучения.";
+            return;
+        }
+
+        IsBusy = true;
+        ErrorMessage = null;
+        try
+        {
+            var result = await RequestService.EndTutoringAsync(tutorId, new EndTutoringRequest { Reason = EndReason });
+            if (result.IsSuccess)
+            {
+                CancelEnding();
+                await LoadAsync();
+            }
+            else
+            {
+                ErrorMessage = result.Detail ?? "Не удалось прекратить обучение.";
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private static string TranslateStatus(string status) => status switch
+    {
+        "Pending" => "Ожидает ответа",
+        "Declined" => "Отклонён",
+        "Accepted" => "Принят",
+        _ => status
+    };
+}

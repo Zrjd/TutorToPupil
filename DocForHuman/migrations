@@ -1,0 +1,14 @@
+создать
+dotnet ef migrations add AddEmailToTutor --project src/TutorPupil.Infrastructure --startup-project src/TutorPupil.Api
+
+применить
+dotnet ef database update --project src/TutorPupil.Infrastructure --startup-project src/TutorPupil.Api
+
+Откатить последнюю миграцию
+dotnet ef database update InitialCreate --project src/TutorPupil.Infrastructure --startup-project src/TutorPupil.Api
+(Откатит всё до InitialCreate)
+
+Удалить последнюю миграцию 
+dotnet ef migrations remove --project src/TutorPupil.Infrastructure --startup-project src/TutorPupil.Api
+
+

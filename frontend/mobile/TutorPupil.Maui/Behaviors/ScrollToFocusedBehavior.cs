@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.Maui.Controls;
 
 namespace TutorPupil.Maui.Behaviors;
@@ -43,10 +44,11 @@ public class ScrollToFocusedBehavior : Behavior<View>
         {
             await scrollView.ScrollToAsync(_associatedView, ScrollToPosition.MakeVisible, true);
         }
-        catch
+        catch (Exception ex)
         {
             // ScrollTo может выбросить исключение, если элемент уже удалён из дерева;
-            // игнорируем — это не критично.
+            // прокрутка не критична, но ошибку фиксируем в журнале отладки.
+            Debug.WriteLine($"ScrollToFocusedBehavior: scroll failed: {ex}");
         }
     }
 

@@ -122,6 +122,14 @@ public class GroupRepositoryTests
         var pupil = new PupilEntity { Name = "Ann", Grade = 5, ContactInfo = string.Empty };
         _db.Pupils.Add(pupil);
         await _db.SaveChangesAsync();
+        _db.TutorStudentLinks.Add(new TutorStudentLinkEntity
+        {
+            TutorId = (await _db.Tutors.FirstAsync(t => t.UserId == UserId)).Id,
+            PupilId = pupil.Id,
+            IsActive = true,
+            StartedAt = DateTime.UtcNow
+        });
+        await _db.SaveChangesAsync();
 
         var group = await repository.CreateAsync(UserId, new CreateGroupRequest("Beginners"));
 
@@ -158,6 +166,14 @@ public class GroupRepositoryTests
 
         var pupil = new PupilEntity { Name = "Ann", Grade = 5, ContactInfo = string.Empty };
         _db.Pupils.Add(pupil);
+        await _db.SaveChangesAsync();
+        _db.TutorStudentLinks.Add(new TutorStudentLinkEntity
+        {
+            TutorId = (await _db.Tutors.FirstAsync(t => t.UserId == UserId)).Id,
+            PupilId = pupil.Id,
+            IsActive = true,
+            StartedAt = DateTime.UtcNow
+        });
         await _db.SaveChangesAsync();
 
         var group = await repository.CreateAsync(UserId, new CreateGroupRequest("Beginners"));

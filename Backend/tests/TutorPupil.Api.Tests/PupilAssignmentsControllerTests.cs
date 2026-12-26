@@ -142,6 +142,14 @@ public class PupilAssignmentsControllerTests : IClassFixture<ApiFactory>
             var tutor = new TutorEntity { Name = "Test Tutor", Subject = "English" };
             db.Tutors.Add(tutor);
             await db.SaveChangesAsync();
+            db.TutorStudentLinks.Add(new TutorStudentLinkEntity
+            {
+                TutorId = tutor.Id,
+                PupilId = pupil.Id,
+                IsActive = true,
+                StartedAt = DateTime.UtcNow
+            });
+            await db.SaveChangesAsync();
 
             var exercise = new ExerciseEntity
             {

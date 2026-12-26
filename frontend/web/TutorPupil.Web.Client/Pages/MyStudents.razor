@@ -1,0 +1,171 @@
+@page "/my-students"
+@inject IStudentRequestService RequestService
+@inject IExerciseService ExerciseService
+@inject ITutorAssignmentService AssignmentService
+@inject CurrentUserState CurrentUser
+
+<PageTitle>Мои ученики · TutorPupil</PageTitle>
+
+<h1 class="mb-3">Мои ученики</h1>
+
+@if (Denied)
+{
+    <div class="alert alert-danger" role="alert">Нет доступа: страница только для репетитора.</div>
+}
+else if (Loading)
+{
+    <div class="text-center"><div class="spinner-border"></div></div>
+}
+else
+{
+    @if (ErrorMessage is not null)
+    {
+        <div class="alert alert-danger" role="alert">@ErrorMessage</div>
+    }
+    @if (SuccessMessage is not null)
+    {
+        <div class="alert alert-success" role="alert">@SuccessMessage</div>
+    }
+
+    @if (Students.Count == 0)
+    {
+        <p class="text-muted">Активных учеников пока нет.</p>
+    }
+    else
+    {
+        <div class="table-responsive mb-4">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Ученик</th>
+                        <th>Начало обучения</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var student in Students)
+                    {
+                        <tr>
+                            <td>@student.Name</td>
+                            <td>@student.StartedAt.ToLocalTime().ToString("g")</td>
+                            <td>
+                                @if (student.ConversationId > 0)
+                                {
+                                    <a href="@($"/conversationdetail?id={student.ConversationId}")">Чат</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Exercises.Count > 0)
+        {
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h5">Индивидуальное задание</h2>
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label" for="assign-pupil">Ученик</label>
+                            <select id="assign-pupil" class="form-select" @bind="AssignPupilId">
+                                <option value="0">Выберите ученика</option>
+                                @foreach (var student in Students)
+                                {
+                                    <option value="@student.PupilId">@student.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label" for="assign-exercise">Упражнение</label>
+                            <select id="assign-exercise" class="form-select" @bind="AssignExerciseId">
+                                <option value="0">Выберите упражнение</option>
+                                @foreach (var exercise in Exercises)
+                                {
+                                    <option value="@exercise.Id">@exercise.Title</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-primary w-100" disabled="@IsBusy" @onclick="AssignAsync">Выдать задание</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+}
+
+@code {
+    private List<ActiveStudentDto> Students = new();
+    private List<ExerciseDto> Exercises = new();
+    private bool Loading = true;
+    private bool Denied;
+    private bool IsBusy;
+    private int AssignPupilId;
+    private int AssignExerciseId;
+    private string? ErrorMessage;
+    private string? SuccessMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!await CurrentUser.IsInRoleAsync("Tutor"))
+        {
+            Denied = true;
+            Loading = false;
+            return;
+        }
+
+        var students = await RequestService.GetMyStudentsAsync();
+        if (students.IsSuccess)
+        {
+            Students = students.Value ?? new();
+        }
+        else
+        {
+            ErrorMessage = students.Detail ?? "Не удалось загрузить учеников.";
+        }
+
+        var exercises = await ExerciseService.GetMineAsync();
+        if (exercises.IsSuccess)
+        {
+            Exercises = exercises.Value ?? new();
+        }
+
+        Loading = false;
+    }
+
+    private async Task AssignAsync()
+    {
+        ErrorMessage = null;
+        SuccessMessage = null;
+        if (AssignPupilId <= 0 || AssignExerciseId <= 0)
+        {
+            ErrorMessage = "Выберите ученика и упражнение.";
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            var result = await AssignmentService.CreateIndividualAsync(new CreateIndividualAssignmentRequest
+            {
+                PupilId = AssignPupilId,
+                ExerciseId = AssignExerciseId
+            });
+            if (result.IsSuccess)
+            {
+                SuccessMessage = "Задание выдано.";
+                AssignExerciseId = 0;
+            }
+            else
+            {
+                ErrorMessage = result.Detail ?? "Не удалось выдать задание.";
+            }
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+}

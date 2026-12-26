@@ -10,7 +10,7 @@
     <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="FluentValidation" Version="11.11.0" />
+    <PackageReference Include="FluentValidation" Version="12.2.0" />
   </ItemGroup>
   <!-- IdentityOptions для правил пароля и Microsoft.Extensions.Options. -->
   <ItemGroup>

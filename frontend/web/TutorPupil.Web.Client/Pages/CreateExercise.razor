@@ -16,9 +16,9 @@
         <div class="mb-3">
             <label class="form-label">Тип упражнения</label>
             <select class="form-select" @bind="ExerciseType" @bind:after="EnsureDefaults" disabled="@IsEditMode">
-                <option value="Vocabulary">Vocabulary</option>
-                <option value="GapFill">GapFill</option>
-                <option value="SentenceBuild">SentenceBuild</option>
+                <option value="Vocabulary">@ExerciseTypeLabels.Get("Vocabulary")</option>
+                <option value="GapFill">@ExerciseTypeLabels.Get("GapFill")</option>
+                <option value="SentenceBuild">@ExerciseTypeLabels.Get("SentenceBuild")</option>
             </select>
         </div>
 
@@ -26,12 +26,12 @@
         {
             <div class="row g-2 mb-2">
                 <div class="col">
-                    <label class="form-label">Язык оригинала (ISO 639-1)</label>
-                    <input class="form-control" @bind="_sourceLanguage" />
+                    <label class="form-label">Язык оригинала</label>
+                    <LanguageSelect @bind-Value="_sourceLanguage" />
                 </div>
                 <div class="col">
-                    <label class="form-label">Язык перевода (ISO 639-1)</label>
-                    <input class="form-control" @bind="_targetLanguage" />
+                    <label class="form-label">Язык перевода</label>
+                    <LanguageSelect @bind-Value="_targetLanguage" />
                 </div>
             </div>
 
@@ -77,20 +77,13 @@
             {
                 <div class="border rounded p-2 mb-2">
                     <div class="d-flex gap-2 mb-2">
-                        <input class="form-control" @bind="item.Translation" placeholder="Перевод-подсказка" />
+                        <input class="form-control" @bind="item.Original" placeholder="Оригинальное предложение" />
                         <button type="button" class="btn btn-outline-danger" @onclick="() => _sbItems.Remove(item)">×</button>
                     </div>
-                    @foreach (var word in item.Words)
-                    {
-                        <div class="row g-1 mb-1">
-                            <div class="col"><input class="form-control form-control-sm" @bind="word.Word" placeholder="Слово" /></div>
-                            <div class="col-3"><InputNumber class="form-control form-control-sm" @bind-Value="word.AnswerPosition" /></div>
-                            <div class="col-auto">
-                                <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => item.Words.Remove(word)">×</button>
-                            </div>
-                        </div>
-                    }
-                    <button type="button" class="btn btn-sm btn-outline-secondary mt-1" @onclick="() => item.Words.Add(new())">+ Слово</button>
+                    <div class="d-flex gap-2">
+                        <input class="form-control" @bind="item.Translation" placeholder="Перевод" />
+                        <input class="form-control" @bind="item.ExtraWordsText" placeholder="Лишние слова через пробел (необязательно)" />
+                    </div>
                 </div>
             }
             <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="AddSentenceItem">+ Предложение</button>
@@ -182,14 +175,25 @@
         {
             foreach (var item in detail.SentenceBuildItems ?? Enumerable.Empty<SentenceBuildItemDto>())
             {
-                var form = new SbItemForm { Translation = item.Translation };
-                foreach (var w in (detail.SentenceBuildWords ?? Enumerable.Empty<SentenceBuildWordDto>())
-                                 .Where(w => w.ItemId == item.Id)
-                                 .OrderBy(w => w.BankOrder))
+                var words = (detail.SentenceBuildWords ?? Enumerable.Empty<SentenceBuildWordDto>())
+                    .Where(w => w.ItemId == item.Id)
+                    .OrderBy(w => w.BankOrder)
+                    .ToList();
+                var original = string.IsNullOrEmpty(item.Original)
+                    ? string.Join(" ", words
+                        .Where(w => w.AnswerPosition.HasValue)
+                        .OrderBy(w => w.AnswerPosition)
+                        .Select(w => w.Word))
+                    : item.Original;
+                var extraWords = words
+                    .Where(w => !w.AnswerPosition.HasValue)
+                    .Select(w => w.Word);
+                _sbItems.Add(new SbItemForm
                 {
-                    form.Words.Add(new SbWordForm { Word = w.Word, AnswerPosition = w.AnswerPosition });
-                }
-                _sbItems.Add(form);
+                    Original = original,
+                    Translation = item.Translation,
+                    ExtraWordsText = string.Join(" ", extraWords)
+                });
             }
         }
     }
@@ -221,7 +225,7 @@
         _gapItems.Add(new GapFillItemForm { Blanks = { new BlankForm() } });
 
     private void AddSentenceItem() =>
-        _sbItems.Add(new SbItemForm { Words = { new(), new() } });
+        _sbItems.Add(new SbItemForm());
 
     private async Task HandleSubmit()
     {
@@ -264,9 +268,11 @@
                 var request = new CreateSentenceBuildExerciseRequest(
                     _title,
                     _sbItems.Select(i => new CreateSentenceBuildItemRequest(
+                        i.Original,
                         i.Translation,
-                        i.Words.Where(w => !string.IsNullOrWhiteSpace(w.Word))
-                               .Select(w => new CreateSentenceBuildWordRequest(w.Word, w.AnswerPosition)).ToList())).ToList());
+                        i.ExtraWordsText
+                            .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                            .ToList())).ToList());
                 result = IsEditMode
                     ? await ExerciseService.UpdateSentenceBuildAsync(ExerciseId, request)
                     : await ExerciseService.CreateSentenceBuildAsync(request);
@@ -275,7 +281,16 @@
             if (result.IsSuccess)
                 Nav.NavigateTo("/exercises");
             else
-                ErrorMessage = result.Detail ?? "Ошибка сохранения";
+            {
+                var validationErrors = result.Errors?
+                    .SelectMany(e => e.Value)
+                    .Where(m => !string.IsNullOrWhiteSpace(m))
+                    .Distinct()
+                    .ToList();
+                ErrorMessage = validationErrors is { Count: > 0 }
+                    ? string.Join(" ", validationErrors)
+                    : result.Detail ?? "Ошибка сохранения";
+            }
         }
         catch (Exception ex)
         {
@@ -300,13 +315,8 @@
 
     private class SbItemForm
     {
+        public string Original { get; set; } = string.Empty;
         public string Translation { get; set; } = string.Empty;
-        public List<SbWordForm> Words { get; set; } = new();
-    }
-
-    private class SbWordForm
-    {
-        public string Word { get; set; } = string.Empty;
-        public int? AnswerPosition { get; set; }
+        public string ExtraWordsText { get; set; } = string.Empty;
     }
 }

@@ -18,7 +18,7 @@ namespace TutorPupil.Infrastructure.Data
             return await _db.SentenceBuildItems
                 .AsNoTracking()
                 .Select(i => new SentenceBuildItemDto(
-                    i.Id, i.ExerciseId, i.Order, i.Translation))
+                    i.Id, i.ExerciseId, i.Order, i.Original, i.Translation))
                 .ToListAsync();
         }
 
@@ -26,21 +26,22 @@ namespace TutorPupil.Infrastructure.Data
         {
             var i = await _db.SentenceBuildItems.FindAsync(id);
             return i is null ? null : new SentenceBuildItemDto(
-                i.Id, i.ExerciseId, i.Order, i.Translation);
+                i.Id, i.ExerciseId, i.Order, i.Original, i.Translation);
         }
 
-        public async Task<SentenceBuildItemDto> CreateAsync(int exerciseId, int order, string translation)
+        public async Task<SentenceBuildItemDto> CreateAsync(int exerciseId, int order, string original, string translation)
         {
             var entity = new SentenceBuildItemEntity
             {
                 ExerciseId = exerciseId,
                 Order = order,
+                Original = original,
                 Translation = translation
             };
             _db.SentenceBuildItems.Add(entity);
             await _db.SaveChangesAsync();
             return new SentenceBuildItemDto(
-                entity.Id, entity.ExerciseId, entity.Order, entity.Translation);
+                entity.Id, entity.ExerciseId, entity.Order, entity.Original, entity.Translation);
         }
     }
 }

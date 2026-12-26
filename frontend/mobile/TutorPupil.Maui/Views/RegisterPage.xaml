@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
+             xmlns:behaviors="clr-namespace:TutorPupil.Maui.Behaviors"
              x:Class="TutorPupil.Maui.Views.RegisterPage"
              Title="Регистрация"
              Shell.FlyoutBehavior="Disabled"
@@ -52,7 +53,11 @@
                            StyleId="AuthEntry"
                            Text="{Binding FullName}"
                            Placeholder="Полное имя"
-                           ReturnType="Next" />
+                           ReturnType="Next">
+                        <Entry.Behaviors>
+                            <behaviors:ScrollToFocusedBehavior />
+                        </Entry.Behaviors>
+                    </Entry>
                 </Border>
 
                 <Border Style="{StaticResource AuthFieldBorder}">
@@ -61,7 +66,11 @@
                            Text="{Binding Email}"
                            Placeholder="Email"
                            Keyboard="Email"
-                           ReturnType="Next" />
+                           ReturnType="Next">
+                        <Entry.Behaviors>
+                            <behaviors:ScrollToFocusedBehavior />
+                        </Entry.Behaviors>
+                    </Entry>
                 </Border>
 
                 <Border Style="{StaticResource AuthFieldBorder}">
@@ -70,7 +79,11 @@
                            Text="{Binding Password}"
                            Placeholder="Пароль"
                            IsPassword="True"
-                           ReturnType="Next" />
+                           ReturnType="Next">
+                        <Entry.Behaviors>
+                            <behaviors:ScrollToFocusedBehavior />
+                        </Entry.Behaviors>
+                    </Entry>
                 </Border>
 
                 <Border Style="{StaticResource AuthFieldBorder}">

@@ -10,12 +10,12 @@
             <h1 class="card-title">@PageTitleText</h1>
 
             <div class="mb-3">
-                <label class="form-label">Язык оригинала (ISO 639-1)</label>
-                <InputText class="form-control" @bind-Value="entry.SourceLanguage" />
+                <label class="form-label">Язык оригинала</label>
+                <LanguageSelect @bind-Value="entry.SourceLanguage" EmptyLabel="Выберите язык" />
             </div>
             <div class="mb-3">
-                <label class="form-label">Язык перевода (ISO 639-1)</label>
-                <InputText class="form-control" @bind-Value="entry.TargetLanguage" />
+                <label class="form-label">Язык перевода</label>
+                <LanguageSelect @bind-Value="entry.TargetLanguage" EmptyLabel="Выберите язык" />
             </div>
             <div class="mb-3">
                 <label class="form-label">Слово</label>

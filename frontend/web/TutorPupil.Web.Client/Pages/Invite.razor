@@ -1,0 +1,137 @@
+@page "/invite/{Token}"
+@inject AuthService AuthService
+@inject ITutorInviteService InviteService
+@inject IStudentRequestService RequestService
+@inject CurrentUserState CurrentUser
+@inject NavigationManager Nav
+
+<PageTitle>Приглашение · TutorPupil</PageTitle>
+
+<h1 class="mb-3">Приглашение репетитора</h1>
+
+@if (Denied)
+{
+    <div class="alert alert-danger" role="alert">Нет доступа: страница только для ученика.</div>
+}
+else if (Loading)
+{
+    <div class="text-center"><div class="spinner-border"></div></div>
+}
+else if (Tutor is null)
+{
+    <div class="alert alert-danger" role="alert">@(ErrorMessage ?? "Приглашение недействительно.")</div>
+}
+else
+{
+    if (ErrorMessage is not null)
+    {
+        <div class="alert alert-danger" role="alert">@ErrorMessage</div>
+    }
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <h2 class="card-title">@Tutor.Name</h2>
+            @if (!string.IsNullOrWhiteSpace(Tutor.Bio))
+            {
+                <p>@Tutor.Bio</p>
+            }
+            <p class="mb-0">Уровни: @string.Join(", ", Tutor.Levels)</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <h3>Запрос на обучение</h3>
+            <EditForm Model="Model" OnValidSubmit="Submit">
+                <DataAnnotationsValidator />
+                <div class="mb-3">
+                    <label class="form-label" for="invite-goal">Цель обучения</label>
+                    <InputTextArea id="invite-goal" class="form-control" @bind-Value="Model.Goal" />
+                    <ValidationMessage For="() => Model.Goal" class="field-error" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="invite-level">Уровень</label>
+                    <InputSelect id="invite-level" class="form-select" @bind-Value="Model.LevelCode">
+                        <option value="">Выберите уровень</option>
+                        @foreach (var level in Tutor.Levels)
+                        {
+                            <option value="@level">@level</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="() => Model.LevelCode" class="field-error" />
+                </div>
+                <button type="submit" class="btn btn-primary" disabled="@IsBusy">
+                    @(IsBusy ? "Отправляем…" : "Отправить запрос")
+                </button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string Token { get; set; } = string.Empty;
+
+    private CreateStudentRequestRequest Model = new();
+    private TutorCardDto? Tutor;
+    private bool Loading = true;
+    private bool Denied;
+    private bool IsBusy;
+    private string? ErrorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!AuthService.HasToken)
+        {
+            var path = new Uri(Nav.Uri).PathAndQuery;
+            Nav.NavigateTo($"/login?returnUrl={Uri.EscapeDataString(path)}");
+            return;
+        }
+
+        if (!await CurrentUser.IsInRoleAsync("Pupil"))
+        {
+            Denied = true;
+            Loading = false;
+            return;
+        }
+
+        var result = await InviteService.ResolveTokenAsync(Token);
+        if (result.IsSuccess && result.Value is not null)
+        {
+            Tutor = result.Value;
+            Model.TutorId = Tutor.Id;
+            Model.InviteToken = Token;
+        }
+        else
+        {
+            ErrorMessage = result.Detail ?? "Приглашение недействительно.";
+        }
+
+        Loading = false;
+    }
+
+    private async Task Submit()
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+        try
+        {
+            var result = await RequestService.CreateAsync(Model);
+            if (result.IsSuccess && result.Value is not null)
+            {
+                Nav.NavigateTo("/my-teachers");
+            }
+            else
+            {
+                ErrorMessage = result.Detail ?? "Не удалось отправить запрос.";
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+}

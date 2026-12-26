@@ -10,10 +10,10 @@
 
 <div class="row mb-3">
     <div class="col-md-3">
-        <input class="form-control" @bind="SourceLanguage" placeholder="Язык оригинала" />
+        <LanguageSelect @bind-Value="SourceLanguage" EmptyLabel="Все языки" />
     </div>
     <div class="col-md-3">
-        <input class="form-control" @bind="TargetLanguage" placeholder="Язык перевода" />
+        <LanguageSelect @bind-Value="TargetLanguage" EmptyLabel="Все языки" />
     </div>
     <div class="col-md-3">
         <input class="form-control" @bind="Query" placeholder="Поиск" />

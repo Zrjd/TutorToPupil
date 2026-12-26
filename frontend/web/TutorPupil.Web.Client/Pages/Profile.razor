@@ -1,22 +1,223 @@
 @page "/profile"
 @inject AuthService AuthService
+@inject ITutorProfileService ProfileService
+@inject CurrentUserState CurrentUser
+@inject NavigationManager Nav
 
-<PageTitle>Профиль</PageTitle>
+<PageTitle>Профиль · TutorPupil</PageTitle>
 
-<div class="card">
-    <div class="card-body">
-        <h1 class="card-title">Профиль</h1>
-        <p>Вход выполнен</p>
-        <button class="btn btn-danger" @onclick="Logout">Выйти</button>
-    </div>
-</div>
+<h1 class="mb-3">Профиль</h1>
 
-@code {
-    private async Task Logout()
+@if (Loading)
+{
+    <div class="text-center"><div class="spinner-border"></div></div>
+}
+else if (User is null)
+{
+    <div class="alert alert-danger" role="alert">Не удалось загрузить профиль.</div>
+}
+else
+{
+    @if (ErrorMessage is not null)
     {
-        AuthService.Logout();
-        Nav.NavigateTo("/login");
+        <div class="alert alert-danger" role="alert">@ErrorMessage</div>
+    }
+    @if (SuccessMessage is not null)
+    {
+        <div class="alert alert-success" role="alert">@SuccessMessage</div>
     }
 
-    [Inject] private NavigationManager Nav { get; set; } = default!;
+    <div class="card mb-3">
+        <div class="card-body">
+            <p class="mb-1"><strong>@User.FullName</strong></p>
+            <p class="text-muted mb-0">@User.Email · @TranslateRole(User.Role)</p>
+        </div>
+    </div>
+
+    @if (User.Role == "Tutor" && TutorProfile is not null)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="h5">Профиль репетитора</h2>
+                <EditForm Model="TutorModel" OnValidSubmit="SaveProfile">
+                    <DataAnnotationsValidator />
+                    <div class="mb-3">
+                        <label class="form-label" for="profile-name">Имя</label>
+                        <InputText id="profile-name" class="form-control" @bind-Value="TutorModel.Name" />
+                        <ValidationMessage For="() => TutorModel.Name" class="field-error" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="profile-bio">Краткое описание</label>
+                        <InputTextArea id="profile-bio" class="form-control" @bind-Value="TutorModel.Bio" />
+                        <ValidationMessage For="() => TutorModel.Bio" class="field-error" />
+                    </div>
+                    <div class="mb-3">
+                        <span class="form-label d-block">Уровни CEFR</span>
+                        @foreach (var level in AllLevels)
+                        {
+                            var isChecked = TutorModel.Levels.Contains(level.Code);
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       id="@($"level-{level.Code}")"
+                                       checked="@isChecked"
+                                       @onchange="e => ToggleLevel(level.Code, e.Value)" />
+                                <label class="form-check-label" for="@($"level-{level.Code}")">@level.Label</label>
+                            </div>
+                        }
+                    </div>
+                    <button type="submit" class="btn btn-primary" disabled="@IsBusy">Сохранить профиль</button>
+                </EditForm>
+
+                <hr />
+
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span>Показ ученикам: <strong>@(TutorProfile.IsAvailable ? "включён" : "выключен")</strong></span>
+                    <button class="btn btn-outline-primary" disabled="@IsBusy" @onclick="ToggleAvailability">
+                        @(TutorProfile.IsAvailable ? "Скрыть меня" : "Показать меня ученикам")
+                    </button>
+                </div>
+                @if (TutorModel.Levels.Count == 0)
+                {
+                    <p class="text-muted mt-2 mb-0">Чтобы включить показ, выберите хотя бы один уровень.</p>
+                }
+            </div>
+        </div>
+    }
+
+    <button class="btn btn-danger" @onclick="Logout">Выйти</button>
+}
+
+@code {
+    private CurrentUserDto? User;
+    private TutorProfileDto? TutorProfile;
+    private UpdateTutorProfileRequest TutorModel = new();
+    private List<LevelDto> AllLevels = new();
+    private bool Loading = true;
+    private bool IsBusy;
+    private string? ErrorMessage;
+    private string? SuccessMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        User = await CurrentUser.GetAsync();
+        if (User?.Role == "Tutor")
+        {
+            var profile = await ProfileService.GetProfileAsync();
+            var levels = await ProfileService.GetLevelsAsync();
+            if (levels.IsSuccess)
+            {
+                AllLevels = levels.Value ?? new();
+            }
+
+            if (profile.IsSuccess && profile.Value is not null)
+            {
+                TutorProfile = profile.Value;
+                TutorModel = new UpdateTutorProfileRequest
+                {
+                    Name = profile.Value.Name,
+                    Bio = profile.Value.Bio,
+                    Levels = profile.Value.Levels.ToList()
+                };
+            }
+            else
+            {
+                ErrorMessage = profile.Detail ?? "Не удалось загрузить профиль репетитора.";
+            }
+        }
+
+        Loading = false;
+    }
+
+    private void ToggleLevel(string code, object? value)
+    {
+        if (value is bool isChecked && isChecked)
+        {
+            if (!TutorModel.Levels.Contains(code))
+            {
+                TutorModel.Levels.Add(code);
+            }
+        }
+        else
+        {
+            TutorModel.Levels.Remove(code);
+        }
+    }
+
+    private async Task SaveProfile()
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+        SuccessMessage = null;
+        try
+        {
+            var result = await ProfileService.UpdateProfileAsync(TutorModel);
+            if (result.IsSuccess && result.Value is not null)
+            {
+                TutorProfile = result.Value;
+                TutorModel.Levels = result.Value.Levels.ToList();
+                SuccessMessage = "Профиль сохранён.";
+            }
+            else
+            {
+                ErrorMessage = result.Detail ?? "Не удалось сохранить профиль.";
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task ToggleAvailability()
+    {
+        if (TutorProfile is null)
+        {
+            return;
+        }
+
+        IsBusy = true;
+        ErrorMessage = null;
+        SuccessMessage = null;
+        try
+        {
+            var result = await ProfileService.SetAvailabilityAsync(!TutorProfile.IsAvailable);
+            if (result.IsSuccess && result.Value is not null)
+            {
+                TutorProfile = result.Value;
+                SuccessMessage = TutorProfile.IsAvailable ? "Показ ученикам включён." : "Показ ученикам выключен.";
+            }
+            else
+            {
+                ErrorMessage = result.Detail ?? "Не удалось изменить доступность.";
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private static string TranslateRole(string role) => role switch
+    {
+        "Tutor" => "Репетитор",
+        "Pupil" => "Ученик",
+        "Admin" => "Администратор",
+        _ => role
+    };
+
+    private void Logout()
+    {
+        AuthService.Logout();
+        CurrentUser.Reset();
+        Nav.NavigateTo("/login");
+    }
 }

@@ -5,6 +5,7 @@ public static class AuthRoles
 {
     public const string Tutor = "Tutor";
     public const string Pupil = "Pupil";
+    public const string Admin = "Admin";
 
     private static readonly HashSet<string> Allowed = new(StringComparer.OrdinalIgnoreCase)
     {

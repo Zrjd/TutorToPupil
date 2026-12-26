@@ -30,7 +30,7 @@ else
                     <div class="card-body">
                         <h2 class="card-title">@a.ExerciseTitle</h2>
                         <p class="card-text mb-1">
-                            <span class="badge bg-secondary">@a.ExerciseType</span>
+                            <span class="badge bg-secondary">@ExerciseTypeLabels.Get(a.ExerciseType)</span>
                             @if (a.DueAt is not null)
                             {
                                 <span class="ms-2 text-muted">до @a.DueAt.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>

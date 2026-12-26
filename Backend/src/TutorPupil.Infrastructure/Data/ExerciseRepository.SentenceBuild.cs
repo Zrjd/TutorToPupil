@@ -21,22 +21,14 @@ namespace TutorPupil.Infrastructure.Data
             var order = 0;
             foreach (var item in request.Items)
             {
+                var resolved = ResolveSentenceBuildItemValues(item);
                 var entity = new SentenceBuildItemEntity
                 {
                     Order = ++order,
-                    Translation = item.Translation.Trim()
+                    Original = resolved.Original,
+                    Translation = resolved.Translation
                 };
-
-                var bankOrder = 0;
-                foreach (var word in item.Words)
-                {
-                    entity.Words.Add(new SentenceBuildWordEntity
-                    {
-                        Word = word.Word.Trim(),
-                        BankOrder = ++bankOrder,
-                        AnswerPosition = word.AnswerPosition
-                    });
-                }
+                ReplaceWords(entity.Words, resolved.Words);
 
                 exercise.SentenceBuildItems.Add(entity);
             }
@@ -71,6 +63,7 @@ namespace TutorPupil.Infrastructure.Data
                 (item, order) =>
                 {
                     item.Order = order;
+                    item.Original = resolved[order - 1].Original;
                     item.Translation = resolved[order - 1].Translation;
                     ReplaceWords(item.Words, resolved[order - 1].Words);
                 },
@@ -79,6 +72,7 @@ namespace TutorPupil.Infrastructure.Data
                     var item = new SentenceBuildItemEntity
                     {
                         Order = order,
+                        Original = resolved[order - 1].Original,
                         Translation = resolved[order - 1].Translation
                     };
                     ReplaceWords(item.Words, resolved[order - 1].Words);
@@ -95,11 +89,44 @@ namespace TutorPupil.Infrastructure.Data
                     .ThenInclude(i => i.Words)
                 .FirstOrDefaultAsync(e => e.Id == exerciseId && e.TutorId == tutorId);
 
-        private static (string Translation, List<(string Word, int? AnswerPosition)> Words)
-            ResolveSentenceBuildItemValues(CreateSentenceBuildItemRequest item) =>
-            (item.Translation.Trim(), item.Words
-                .Select(w => (w.Word.Trim(), w.AnswerPosition))
-                .ToList());
+        private static (string Original, string Translation, List<(string Word, int? AnswerPosition)> Words)
+            ResolveSentenceBuildItemValues(CreateSentenceBuildItemRequest item)
+        {
+            var translation = item.Translation.Trim();
+
+            if (item.Words is not null)
+            {
+                var legacyWords = item.Words
+                    .Select(w => (Word: w.Word.Trim(), w.AnswerPosition))
+                    .ToList();
+                var original = string.IsNullOrWhiteSpace(item.Original)
+                    ? string.Join(" ", legacyWords
+                        .Where(w => w.AnswerPosition.HasValue)
+                        .OrderBy(w => w.AnswerPosition)
+                        .Select(w => w.Word))
+                    : item.Original.Trim();
+                return (original, translation, legacyWords);
+            }
+
+            var originalText = (item.Original ?? string.Empty).Trim();
+            var words = SplitSentenceWords(originalText)
+                .Select((word, index) => (word, (int?)(index + 1)))
+                .ToList();
+
+            foreach (var extra in item.ExtraWords ?? new List<string>())
+            {
+                var trimmed = extra.Trim();
+                if (trimmed.Length > 0)
+                {
+                    words.Add((trimmed, null));
+                }
+            }
+
+            return (originalText, translation, words);
+        }
+
+        private static IEnumerable<string> SplitSentenceWords(string sentence) =>
+            sentence.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
 
         private static void ReplaceWords(
             ICollection<SentenceBuildWordEntity> words,

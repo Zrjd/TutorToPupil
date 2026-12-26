@@ -320,7 +320,10 @@ namespace TutorPupil.Infrastructure.Data
                 .FirstOrDefaultAsync();
 
         private IQueryable<AssignmentEntity> VisibleAssignments(int pupilId) =>
-            _db.Assignments.Where(a => a.PupilId == pupilId
+            _db.Assignments.Where(a =>
+                (a.PupilId == pupilId &&
+                 _db.TutorStudentLinks.Any(l =>
+                     l.TutorId == a.TutorId && l.PupilId == pupilId && l.IsActive))
                 || _db.GroupMembers.Any(m => m.PupilId == pupilId && m.GroupId == a.GroupId));
 
         private Task<AssignmentEntity?> GetVisibleAssignmentAsync(int pupilId, int assignmentId) =>

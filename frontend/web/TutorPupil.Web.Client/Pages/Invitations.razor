@@ -1,0 +1,205 @@
+@page "/invitations"
+@inject ITutorInviteService InviteService
+@inject CurrentUserState CurrentUser
+@inject IJSRuntime JS
+
+<PageTitle>Приглашения · TutorPupil</PageTitle>
+
+<h1 class="mb-3">Приглашения</h1>
+
+@if (Denied)
+{
+    <div class="alert alert-danger" role="alert">Нет доступа: страница только для репетитора.</div>
+}
+else
+{
+    @if (ErrorMessage is not null)
+    {
+        <div class="alert alert-danger" role="alert">@ErrorMessage</div>
+    }
+    @if (SuccessMessage is not null)
+    {
+        <div class="alert alert-success" role="alert">@SuccessMessage</div>
+    }
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h2 class="h5">Создать приглашение</h2>
+            <div class="d-flex gap-2 flex-wrap">
+                <button class="btn btn-primary" disabled="@IsBusy" @onclick="CreateShared">Общее</button>
+                <button class="btn btn-outline-primary" disabled="@IsBusy" @onclick="CreatePersonal">Персональное</button>
+            </div>
+            <p class="text-muted mt-2 mb-0">Общее можно использовать много раз до отзыва. Персональное — один раз.</p>
+        </div>
+    </div>
+
+    @if (Loading)
+    {
+        <div class="text-center"><div class="spinner-border"></div></div>
+    }
+    else if (Invites.Count == 0)
+    {
+        <p class="text-muted">Приглашений пока нет.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Тип</th>
+                        <th>Ссылка</th>
+                        <th>Код</th>
+                        <th>Статус</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var invite in Invites)
+                    {
+                        var link = BuildLink(invite.Token);
+                        <tr>
+                            <td>@(invite.Type == "Shared" ? "Общее" : "Персональное")</td>
+                            <td>
+                                <div class="input-group input-group-sm">
+                                    <input class="form-control" readonly value="@link" aria-label="Ссылка приглашения" />
+                                    <button class="btn btn-outline-secondary" @onclick="() => Copy(link)">Копировать</button>
+                                </div>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-secondary" @onclick="() => Copy(invite.Code)">@invite.Code</button>
+                            </td>
+                            <td>
+                                @if (invite.IsRevoked)
+                                {
+                                    <span>Отозвано</span>
+                                }
+                                else if (invite.Type == "Personal" && invite.UsedAt is not null)
+                                {
+                                    <span>Использовано</span>
+                                }
+                                else
+                                {
+                                    <span>Активно</span>
+                                }
+                            </td>
+                            <td>
+                                @if (!invite.IsRevoked)
+                                {
+                                    <button class="btn btn-sm btn-outline-danger" disabled="@IsBusy" @onclick="() => RevokeAsync(invite.Id)">Отозвать</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+
+@code {
+    private List<TutorInviteDto> Invites = new();
+    private bool Loading = true;
+    private bool Denied;
+    private bool IsBusy;
+    private string? ErrorMessage;
+    private string? SuccessMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!await CurrentUser.IsInRoleAsync("Tutor"))
+        {
+            Denied = true;
+            Loading = false;
+            return;
+        }
+
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        Loading = true;
+        var result = await InviteService.GetMineAsync();
+        if (result.IsSuccess)
+        {
+            Invites = result.Value ?? new();
+        }
+        else
+        {
+            ErrorMessage = result.Detail ?? "Не удалось загрузить приглашения.";
+        }
+        Loading = false;
+    }
+
+    private Task CreateShared() => CreateAsync("Shared");
+
+    private Task CreatePersonal() => CreateAsync("Personal");
+
+    private async Task CreateAsync(string type)
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+        SuccessMessage = null;
+        try
+        {
+            var result = await InviteService.CreateAsync(new CreateTutorInviteRequest { Type = type });
+            if (result.IsSuccess)
+            {
+                SuccessMessage = "Приглашение создано.";
+                await LoadAsync();
+            }
+            else
+            {
+                ErrorMessage = result.Detail ?? "Не удалось создать приглашение.";
+            }
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task RevokeAsync(int id)
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+        SuccessMessage = null;
+        try
+        {
+            var result = await InviteService.RevokeAsync(id);
+            if (result.IsSuccess)
+            {
+                SuccessMessage = "Приглашение отозвано.";
+                await LoadAsync();
+            }
+            else
+            {
+                ErrorMessage = result.Detail ?? "Не удалось отозвать приглашение.";
+            }
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private string BuildLink(string token) => $"{NavBaseUri}invite/{token}";
+
+    private string NavBaseUri => Nav.Uri.EndsWith('/') ? Nav.Uri : Nav.Uri[..(Nav.Uri.LastIndexOf('/') + 1)];
+
+    private async Task Copy(string text)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("navigator.clipboard.writeText", text);
+            SuccessMessage = "Скопировано в буфер обмена.";
+        }
+        catch (JSException)
+        {
+            ErrorMessage = "Не удалось скопировать. Выделите текст вручную.";
+        }
+    }
+
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+}

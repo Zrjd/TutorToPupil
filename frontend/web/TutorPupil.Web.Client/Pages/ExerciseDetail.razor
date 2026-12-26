@@ -26,7 +26,7 @@ else
         <div class="col-md-8">
             <div class="card">
                 <div class="card-body">
-                    <h2>Содержимое (@Detail.Exercise.Type)</h2>
+                    <h2>Содержимое (@ExerciseTypeLabels.Get(Detail.Exercise.Type))</h2>
                     @if (Detail.Exercise.Type == "Vocabulary")
                     {
                         @foreach (var item in Detail.VocabularyItems ?? Enumerable.Empty<VocabularyItemDto>())
@@ -48,13 +48,23 @@ else
                     }
                     else if (Detail.Exercise.Type == "SentenceBuild")
                     {
-                        <p class="text-muted">Перевод: @Detail.SentenceBuildItems?.FirstOrDefault()?.Translation</p>
-                        <div class="d-flex flex-wrap gap-2">
-                            @foreach (var word in Detail.SentenceBuildWords ?? Enumerable.Empty<SentenceBuildWordDto>())
-                            {
-                                <span class="badge bg-primary">@word.Word</span>
-                            }
-                        </div>
+                        @foreach (var item in Detail.SentenceBuildItems ?? Enumerable.Empty<SentenceBuildItemDto>())
+                        {
+                            var words = (Detail.SentenceBuildWords ?? Enumerable.Empty<SentenceBuildWordDto>())
+                                .Where(w => w.ItemId == item.Id)
+                                .OrderBy(w => w.BankOrder)
+                                .ToList();
+                            <div class="mb-3 p-2 border rounded">
+                                <p class="mb-1"><strong>Оригинал:</strong> @item.Original</p>
+                                <p class="text-muted mb-2">Перевод: @item.Translation</p>
+                                <div class="d-flex flex-wrap gap-2">
+                                    @foreach (var word in words)
+                                    {
+                                        <span class="badge @(word.AnswerPosition.HasValue ? "bg-primary" : "bg-secondary")">@word.Word</span>
+                                    }
+                                </div>
+                            </div>
+                        }
                     }
                 </div>
             </div>
@@ -63,7 +73,7 @@ else
                     <div class="card-body">
                         <h3>Информация</h3>
                         <p><strong>ID:</strong> @Detail.Exercise.Id</p>
-                        <p><strong>Тип:</strong> @Detail.Exercise.Type</p>
+                        <p><strong>Тип:</strong> @ExerciseTypeLabels.Get(Detail.Exercise.Type)</p>
                         <p><strong>Создан:</strong> @Detail.Exercise.CreatedAt.ToString("dd.MM.yyyy HH:mm")</p>
                         <p><strong>Изменён:</strong> @Detail.Exercise.UpdatedAt.ToString("dd.MM.yyyy HH:mm")</p>
                         <p><strong>Языки:</strong> @Detail.Exercise.SourceLanguage → @Detail.Exercise.TargetLanguage</p>

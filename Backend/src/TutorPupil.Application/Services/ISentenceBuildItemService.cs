@@ -6,6 +6,6 @@ namespace TutorPupil.Application.Services
     {
         Task<List<SentenceBuildItemDto>> GetAllAsync();
         Task<SentenceBuildItemDto?> GetByIdAsync(int id);
-        Task<SentenceBuildItemDto> CreateAsync(int exerciseId, int order, string translation);
+        Task<SentenceBuildItemDto> CreateAsync(int exerciseId, int order, string original, string translation);
     }
 }

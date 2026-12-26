@@ -7,8 +7,10 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using TutorPupil.Api.Configuration;
+using TutorPupil.Application.DTO;
 using TutorPupil.Application.Requests;
 using TutorPupil.Application.Resources;
+using TutorPupil.Application.Services;
 using TutorPupil.Infrastructure.Entities;
 
 namespace TutorPupil.Api.Controllers;
@@ -21,17 +23,23 @@ public class AuthController : ControllerBase
     private readonly SignInManager<UserEntity> _signInManager;
     private readonly JwtOptions _jwt;
     private readonly IdentityOptions _identityOptions;
+    private readonly IUserProfileService _profiles;
+    private readonly IAccountService _accounts;
 
     public AuthController(
         UserManager<UserEntity> userManager,
         SignInManager<UserEntity> signInManager,
         IOptions<JwtOptions> jwtOptions,
-        IOptions<IdentityOptions> identityOptions)
+        IOptions<IdentityOptions> identityOptions,
+        IUserProfileService profiles,
+        IAccountService accounts)
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _jwt = jwtOptions.Value;
         _identityOptions = identityOptions.Value;
+        _profiles = profiles;
+        _accounts = accounts;
     }
 
     [AllowAnonymous]
@@ -40,15 +48,8 @@ public class AuthController : ControllerBase
     [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
     public async Task<IActionResult> Register([FromBody] RegisterRequest request)
     {
-        var user = new UserEntity
-        {
-            UserName = request.Email,
-            Email = request.Email,
-            FullName = request.FullName,
-            Role = AuthRoles.Normalize(request.Role)
-        };
-
-        var result = await _userManager.CreateAsync(user, request.Password);
+        var result = await _accounts.RegisterAsync(
+            request.Email, request.Password, request.FullName, request.Role);
         if (!result.Succeeded)
         {
             AddIdentityErrors(result);
@@ -56,6 +57,35 @@ public class AuthController : ControllerBase
         }
 
         return Ok(new { Message = "Пользователь успешно зарегистрирован" });
+    }
+
+    [Authorize]
+    [HttpGet("me")]
+    [ProducesResponseType(typeof(CurrentUserDto), 200)]
+    [ProducesResponseType(typeof(ProblemDetails), 403)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    public async Task<IActionResult> Me()
+    {
+        if (!int.TryParse(User.FindFirstValue("uid"), out var userId))
+        {
+            return Forbid();
+        }
+
+        var result = await _profiles.GetCurrentAsync(userId);
+        if (result.IsSuccess)
+        {
+            return Ok(result.Value);
+        }
+
+        var status = result.Error == ServiceErrorKind.NotFound
+            ? StatusCodes.Status404NotFound
+            : StatusCodes.Status403Forbidden;
+        return StatusCode(status, new ProblemDetails
+        {
+            Title = "Профиль недоступен",
+            Detail = result.Detail,
+            Status = status
+        });
     }
 
     [AllowAnonymous]
@@ -120,7 +150,8 @@ public class AuthController : ControllerBase
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new Claim(ClaimTypes.Name, user.FullName ?? user.Email!),
             new Claim(ClaimTypes.Role, user.Role),
-            new Claim("uid", user.Id.ToString())
+            new Claim("uid", user.Id.ToString()),
+            new Claim("securityStamp", user.SecurityStamp ?? string.Empty)
         };
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwt.Key));

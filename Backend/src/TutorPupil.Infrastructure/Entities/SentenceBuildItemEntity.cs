@@ -7,6 +7,9 @@ public class SentenceBuildItemEntity
     public int ExerciseId { get; set; }
     public int Order { get; set; }
 
+    /// <summary>Original sentence split into words for assembly.</summary>
+    public string Original { get; set; } = string.Empty;
+
     /// <summary>Translation shown as the hint.</summary>
     public string Translation { get; set; } = string.Empty;
 

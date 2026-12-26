@@ -1,0 +1,27 @@
+<select class="form-select" value="@Value" @onchange="HandleChange">
+    @if (AllowEmpty)
+    {
+        <option value="">@EmptyLabel</option>
+    }
+    @foreach (var language in LanguageOptions.All)
+    {
+        <option value="@language.Code">@language.DisplayName</option>
+    }
+    @if (!string.IsNullOrWhiteSpace(Value) && !LanguageOptions.IsKnown(Value))
+    {
+        <option value="@Value">@Value</option>
+    }
+</select>
+
+@code {
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter] public bool AllowEmpty { get; set; } = true;
+    [Parameter] public string EmptyLabel { get; set; } = "Не выбран";
+
+    private Task HandleChange(ChangeEventArgs e)
+    {
+        var value = e.Value?.ToString();
+        return ValueChanged.InvokeAsync(string.IsNullOrEmpty(value) ? null : value);
+    }
+}
