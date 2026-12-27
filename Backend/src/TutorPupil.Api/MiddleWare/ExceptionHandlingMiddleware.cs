@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+using TutorPupil.Application.Resources;
 
 namespace TutorPupil.Api.Middleware;
 
@@ -32,11 +33,12 @@ public class ExceptionHandlingMiddleware
             context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
 
             // Формируем безопасный ответ для клиента (без стек-трейса!)
+            var language = UiLanguages.FromAcceptLanguage(context.Request.Headers.AcceptLanguage.ToString());
             var response = new ProblemDetails
             {
                 Status = StatusCodes.Status500InternalServerError,
-                Title = "Произошла внутренняя ошибка сервера.",
-                Detail = "Пожалуйста, попробуйте позже.",
+                Title = ApiText.Get("Произошла внутренняя ошибка сервера.", language),
+                Detail = ApiText.Get("Пожалуйста, попробуйте позже.", language),
                 Instance = context.Request.Path
             };
 

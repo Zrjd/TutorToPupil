@@ -1,0 +1,50 @@
+@inject AuthService Auth
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+
+<div class="lang-switch" role="group" aria-label="@I18n.T("language.label")">
+    @foreach (var language in I18n.SupportedLanguages)
+    {
+        var code = language.Code;
+        var active = string.Equals(I18n.CurrentLanguage, code, StringComparison.OrdinalIgnoreCase);
+        <button type="button"
+                class="lang-option @(active ? "is-active" : string.Empty)"
+                aria-pressed="@(active ? "true" : "false")"
+                title="@language.NativeName"
+                disabled="@_busy"
+                @onclick="() => SwitchAsync(code)">@(code.ToUpperInvariant())</button>
+    }
+</div>
+
+@code {
+    private bool _busy;
+
+    private async Task SwitchAsync(string code)
+    {
+        if (_busy || string.Equals(code, I18n.CurrentLanguage, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var normalized = I18n.Normalize(code);
+            if (Auth.HasToken)
+            {
+                var result = await Auth.UpdateLanguageAsync(normalized);
+                if (!result.IsSuccess)
+                {
+                    return;
+                }
+            }
+
+            await WebLocale.SetLanguageAsync(JS, normalized);
+            Nav.NavigateTo(Nav.Uri, forceLoad: true);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

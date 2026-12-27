@@ -18,6 +18,10 @@ public static class CefrLevels
     private static readonly HashSet<string> Codes =
         All.Select(x => x.Code).ToHashSet(StringComparer.Ordinal);
 
+    /// <summary>Подписи уровней на языке текущего запроса.</summary>
+    public static IReadOnlyList<LevelDto> LocalizedAll =>
+        All.Select(x => x with { Label = TutorPupil.Application.Resources.ApiText.Get(x.Label) }).ToList();
+
     public static bool IsValid(string? code) =>
         !string.IsNullOrWhiteSpace(code) && Codes.Contains(code.Trim().ToUpperInvariant());
 

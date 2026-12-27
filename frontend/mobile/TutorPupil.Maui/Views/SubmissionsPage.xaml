@@ -4,14 +4,15 @@
              xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
              x:Class="TutorPupil.Maui.Views.SubmissionsPage"
              BackgroundColor="{DynamicResource PageBackgroundColor}"
-             Title="История попыток">
+             Title="{loc:Translate 'История попыток'}"
+             xmlns:loc="clr-namespace:TutorPupil.Maui.Localization">
 
     <Grid RowDefinitions="*,Auto">
 
         <RefreshView Grid.Row="0" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadSubmissionsCommand}">
             <CollectionView ItemsSource="{Binding Items}" Margin="0,8,0,0">
                 <CollectionView.EmptyView>
-                    <Label Text="Попыток пока нет."
+                    <Label Text="{loc:Translate 'Попыток пока нет.'}"
                            Style="{StaticResource EmptyLabel}" />
                 </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>
@@ -39,7 +40,7 @@
                                 <Label Text="{Binding LateText}"
                                        TextColor="{DynamicResource WarningColor}"
                                        IsVisible="{Binding IsLate}" />
-                                <Label Text="Ответы" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
+                                <Label Text="{loc:Translate 'Ответы'}" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
                                 <VerticalStackLayout Spacing="2" BindableLayout.ItemsSource="{Binding Answers}">
                                     <BindableLayout.ItemTemplate>
                                         <DataTemplate x:DataType="vm:AnswerBreakdownItem">

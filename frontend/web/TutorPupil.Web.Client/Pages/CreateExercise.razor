@@ -10,12 +10,12 @@
         <h1 class="card-title">@PageTitleText</h1>
 
         <div class="mb-3">
-            <label class="form-label">Название упражнения</label>
-            <input class="form-control" @bind="_title" placeholder="Название" />
+            <label class="form-label">@I18n.T("Название упражнения")</label>
+            <input class="form-control" @bind="_title" placeholder="@I18n.T("Название")" />
         </div>
 
         <div class="mb-3">
-            <label class="form-label">Тип упражнения</label>
+            <label class="form-label">@I18n.T("Тип упражнения")</label>
             <select class="form-select" @bind="ExerciseType" @bind:after="EnsureDefaults" disabled="@IsEditMode">
                 <option value="Vocabulary">@ExerciseTypeLabels.Get("Vocabulary")</option>
                 <option value="GapFill">@ExerciseTypeLabels.Get("GapFill")</option>
@@ -27,22 +27,22 @@
         {
             <div class="row g-2 mb-2">
                 <div class="col">
-                    <label class="form-label">Язык оригинала</label>
+                    <label class="form-label">@I18n.T("Язык оригинала")</label>
                     <LanguageSelect @bind-Value="_sourceLanguage" />
                 </div>
                 <div class="col">
-                    <label class="form-label">Язык перевода</label>
+                    <label class="form-label">@I18n.T("Язык перевода")</label>
                     <LanguageSelect @bind-Value="_targetLanguage" />
                 </div>
             </div>
 
-            <label class="form-label">Элементы (слово — перевод)</label>
+            <label class="form-label">@I18n.T("Элементы (слово — перевод)")</label>
             @foreach (var item in _vocabItems)
             {
                 <div class="border rounded p-2 mb-2" @key="item">
                     <div class="row g-2 mb-2">
-                        <div class="col"><input class="form-control" @bind="item.Word" placeholder="Слово" /></div>
-                        <div class="col"><input class="form-control" @bind="item.Translation" placeholder="Перевод" /></div>
+                        <div class="col"><input class="form-control" @bind="item.Word" placeholder="@I18n.T("Слово")" /></div>
+                        <div class="col"><input class="form-control" @bind="item.Translation" placeholder="@I18n.T("Перевод")" /></div>
                         <div class="col-auto">
                             <button type="button" class="btn btn-outline-danger" @onclick="() => _vocabItems.Remove(item)">×</button>
                         </div>
@@ -51,13 +51,13 @@
                         <div class="col-auto">
                             @if (!string.IsNullOrWhiteSpace(item.PreviewUrl))
                             {
-                                <img src="@item.PreviewUrl" alt="Картинка слова @item.Word"
+                                <img src="@item.PreviewUrl" alt="@(I18n.T("Картинка слова") + ": " + item.Word)"
                                      class="border rounded"
                                      style="max-width:80px;max-height:80px;object-fit:contain;display:block;" />
                             }
                         </div>
                         <div class="col">
-                            <label class="form-label mb-1">Картинка (необязательно): JPEG, PNG или WebP до 100 КБ</label>
+                            <label class="form-label mb-1">@I18n.T("Картинка (необязательно): JPEG, PNG или WebP до 100 КБ")</label>
                             <div class="d-flex flex-wrap gap-2 align-items-center">
                                 <InputFile OnChange="e => OnImageFileSelected(item, e)"
                                            accept="image/jpeg,image/png,image/webp"
@@ -66,16 +66,16 @@
                                 @if (item.ImageMediaFileId is not null || !string.IsNullOrWhiteSpace(item.ExternalImageUrl))
                                 {
                                     <button type="button" class="btn btn-sm btn-outline-secondary"
-                                            @onclick="() => ClearImage(item)">Убрать картинку</button>
+                                            @onclick="() => ClearImage(item)">@I18n.T("Убрать картинку")</button>
                                 }
                             </div>
                             <input type="url" class="form-control form-control-sm mt-2"
-                                   placeholder="Или внешняя ссылка http(s)://..."
+                                   placeholder="@I18n.T("Или внешняя ссылка http(s)://...")"
                                    value="@item.ExternalImageUrl"
                                    @onchange="e => OnImageUrlChanged(item, e)" />
                             @if (item.IsUploadingImage)
                             {
-                                <div class="form-text">Загрузка картинки…</div>
+                                <div class="form-text">@I18n.T("Загрузка картинки…")</div>
                             }
                             @if (!string.IsNullOrWhiteSpace(item.ImageError))
                             {
@@ -85,54 +85,54 @@
                     </div>
                 </div>
             }
-            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => _vocabItems.Add(new VocabularyItemForm())">+ Добавить элемент</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => _vocabItems.Add(new VocabularyItemForm())">@I18n.T("+ Добавить элемент")</button>
         }
         else if (ExerciseType == "GapFill")
         {
-            <label class="form-label">Предложения с пропусками (___ в тексте)</label>
+            <label class="form-label">@I18n.T("Предложения с пропусками (___ в тексте)")</label>
             @foreach (var item in _gapItems)
             {
                 <div class="border rounded p-2 mb-2">
                     <div class="d-flex gap-2 mb-2">
-                        <input class="form-control" @bind="item.Text" placeholder="Текст с ___" />
+                        <input class="form-control" @bind="item.Text" placeholder="@I18n.T("Текст с ___")" />
                         <button type="button" class="btn btn-outline-danger" @onclick="() => _gapItems.Remove(item)">×</button>
                     </div>
                     @foreach (var blank in item.Blanks)
                     {
                         <div class="d-flex gap-2 mb-1">
-                            <input class="form-control form-control-sm" @bind="blank.AnswersRaw" placeholder="Допустимые ответы через запятую" />
+                            <input class="form-control form-control-sm" @bind="blank.AnswersRaw" placeholder="@I18n.T("Допустимые ответы через запятую")" />
                             <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => item.Blanks.Remove(blank)">×</button>
                         </div>
                     }
-                    <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => item.Blanks.Add(new())">+ Пропуск</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => item.Blanks.Add(new())">@I18n.T("+ Пропуск")</button>
                 </div>
             }
-            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="AddGapItem">+ Предложение</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="AddGapItem">@I18n.T("+ Предложение")</button>
         }
         else if (ExerciseType == "SentenceBuild")
         {
-            <label class="form-label">Предложения для сборки</label>
+            <label class="form-label">@I18n.T("Предложения для сборки")</label>
             @foreach (var item in _sbItems)
             {
                 <div class="border rounded p-2 mb-2">
                     <div class="d-flex gap-2 mb-2">
-                        <input class="form-control" @bind="item.Original" placeholder="Оригинальное предложение" />
+                        <input class="form-control" @bind="item.Original" placeholder="@I18n.T("Оригинальное предложение")" />
                         <button type="button" class="btn btn-outline-danger" @onclick="() => _sbItems.Remove(item)">×</button>
                     </div>
                     <div class="d-flex gap-2">
-                        <input class="form-control" @bind="item.Translation" placeholder="Перевод" />
-                        <input class="form-control" @bind="item.ExtraWordsText" placeholder="Лишние слова через пробел (необязательно)" />
+                        <input class="form-control" @bind="item.Translation" placeholder="@I18n.T("Перевод")" />
+                        <input class="form-control" @bind="item.ExtraWordsText" placeholder="@I18n.T("Лишние слова через пробел (необязательно)")" />
                     </div>
                 </div>
             }
-            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="AddSentenceItem">+ Предложение</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="AddSentenceItem">@I18n.T("+ Предложение")</button>
         }
 
         <div class="mt-3">
             <button type="button" class="btn btn-primary" disabled="@IsBusy" @onclick="HandleSubmit">
-                @(IsEditMode ? "Сохранить изменения" : "Создать упражнение")
+                @(IsEditMode ? I18n.T("Сохранить изменения") : I18n.T("Создать упражнение"))
             </button>
-            <NavLink class="btn btn-outline-secondary ms-2" href="/exercises">Отмена</NavLink>
+            <NavLink class="btn btn-outline-secondary ms-2" href="/exercises">@I18n.T("Отмена")</NavLink>
         </div>
     </div>
 </div>
@@ -145,7 +145,7 @@
 @code {
     private int ExerciseId => int.TryParse(Nav.GetUriQuery("id"), out var id) ? id : 0;
     private bool IsEditMode => ExerciseId > 0;
-    private string PageTitleText => IsEditMode ? "Редактирование упражнения" : "Создание упражнения";
+    private string PageTitleText => IsEditMode ? I18n.T("Редактирование упражнения") : I18n.T("Создание упражнения");
 
     private string ExerciseType = "Vocabulary";
     private string _title = string.Empty;
@@ -176,14 +176,14 @@
         var result = await ExerciseService.GetByIdAsync(ExerciseId);
         if (!result.IsSuccess)
         {
-            ErrorMessage = result.Detail ?? "Не удалось загрузить упражнение";
+            ErrorMessage = result.Detail ?? I18n.T("Не удалось загрузить упражнение");
             return;
         }
 
         var detail = result.Value;
         if (detail is null)
         {
-            ErrorMessage = "Упражнение не найдено";
+            ErrorMessage = I18n.T("Упражнение не найдено");
             return;
         }
 
@@ -341,7 +341,7 @@
             if (result.IsSuccess)
                 Nav.NavigateTo("/exercises");
             else
-                ErrorMessage = FormatResultError(result, "Ошибка сохранения");
+                ErrorMessage = FormatResultError(result, I18n.T("Ошибка сохранения"));
         }
         catch (Exception ex)
         {
@@ -362,7 +362,7 @@
         var file = e.File;
         if (file.Size > 100 * 1024)
         {
-            item.ImageError = "Размер файла не должен превышать 100 КБ.";
+            item.ImageError = I18n.T("Размер файла не должен превышать 100 КБ.");
             return;
         }
 
@@ -380,12 +380,12 @@
             }
             else
             {
-                item.ImageError = FormatResultError(result, "Не удалось загрузить картинку.");
+                item.ImageError = FormatResultError(result, I18n.T("Не удалось загрузить картинку."));
             }
         }
         catch (IOException)
         {
-            item.ImageError = "Размер файла не должен превышать 100 КБ.";
+            item.ImageError = I18n.T("Размер файла не должен превышать 100 КБ.");
         }
         catch (Exception ex)
         {

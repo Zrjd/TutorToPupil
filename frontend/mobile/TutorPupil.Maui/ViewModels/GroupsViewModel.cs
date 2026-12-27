@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using TutorPupil.Client.Contracts.DTO;
 using TutorPupil.Client.Contracts.Requests;
 using TutorPupil.Client.Services;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -20,7 +21,7 @@ public partial class GroupsViewModel : BaseListViewModel<GroupDto>
     public GroupsViewModel(IGroupService groupService)
     {
         _groupService = groupService;
-        Title = "Мои группы";
+        Title = I18n.T("Мои группы");
     }
 
     public async Task LoadGroupsAsync()
@@ -33,7 +34,7 @@ public partial class GroupsViewModel : BaseListViewModel<GroupDto>
             if (result.IsSuccess && result.Value is not null)
                 Items = new ObservableCollection<GroupDto>(result.Value);
             else
-                ErrorMessage = result.Detail ?? "Не удалось загрузить группы";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось загрузить группы");
         }
         catch (Exception ex)
         {
@@ -61,7 +62,7 @@ public partial class GroupsViewModel : BaseListViewModel<GroupDto>
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Не удалось создать группу";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось создать группу");
             }
         }
         catch (Exception ex)

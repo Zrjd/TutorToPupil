@@ -34,4 +34,6 @@ builder.Services.AddScoped<ITutorAssignmentService>(sp => new TutorAssignmentSer
 builder.Services.AddScoped<IPasswordResetAdminService>(sp => new PasswordResetAdminService(sp.GetRequiredService<HttpClient>(), apiUrl));
 builder.Services.AddScoped<CurrentUserState>();
 
-await builder.Build().RunAsync();
+var host = builder.Build();
+await WebLocale.InitializeAsync(host.Services.GetRequiredService<Microsoft.JSInterop.IJSRuntime>());
+await host.RunAsync();

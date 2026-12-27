@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using TutorPupil.Client.Contracts.DTO;
 using TutorPupil.Client.Services;
 using TutorPupil.Maui.Services;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -19,14 +20,15 @@ public partial class PublicExercisesViewModel : BaseListViewModel<ExerciseDto>
 
     public ICommand LoadPublicExercisesCommand => new AsyncRelayCommand(LoadPublicExercisesAsync);
     public ICommand TakeExerciseCommand => new AsyncRelayCommand<ExerciseDto>(TakeExerciseAsync);
+    public ICommand TestExerciseCommand => new AsyncRelayCommand<ExerciseDto>(TestExerciseAsync);
     public ICommand OpenMyStudentsCommand => new Command(() => Shell.Current.GoToAsync("//my-students"));
 
     public IReadOnlyList<string> TypeFilters { get; } = new[]
     {
-        "Все типы", "Словарь", "Пропуски", "Сборка предложения"
+        I18n.T("Все типы"), I18n.T("Словарь"), I18n.T("Пропуски"), I18n.T("Сборка предложения")
     };
 
-    private string _selectedTypeFilter = "Все типы";
+    private string _selectedTypeFilter = I18n.T("Все типы");
     public string SelectedTypeFilter
     {
         get => _selectedTypeFilter;
@@ -56,8 +58,8 @@ public partial class PublicExercisesViewModel : BaseListViewModel<ExerciseDto>
     }
 
     public string EmptyText => IsTutor
-        ? "Общедоступных упражнений нет"
-        : "Общедоступных упражнений пока нет.";
+        ? I18n.T("Общедоступных упражнений нет")
+        : I18n.T("Общедоступных упражнений пока нет.");
 
     public PublicExercisesViewModel(
         IExerciseService exerciseService,
@@ -67,7 +69,7 @@ public partial class PublicExercisesViewModel : BaseListViewModel<ExerciseDto>
         _exerciseService = exerciseService;
         _pupilExerciseService = pupilExerciseService;
         _authService = authService;
-        Title = "Каталог упражнений";
+        Title = I18n.T("Каталог упражнений");
     }
 
     public async Task LoadPublicExercisesAsync()
@@ -81,7 +83,7 @@ public partial class PublicExercisesViewModel : BaseListViewModel<ExerciseDto>
             if (result.IsSuccess && result.Value is not null)
                 Items = new ObservableCollection<ExerciseDto>(result.Value);
             else
-                ErrorMessage = result.Detail ?? "Не удалось загрузить каталог";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось загрузить каталог");
         }
         catch (Exception ex)
         {
@@ -109,13 +111,19 @@ public partial class PublicExercisesViewModel : BaseListViewModel<ExerciseDto>
         OnPropertyChanged(nameof(EmptyText));
     }
 
-    private static string? MapTypeFilter(string? label) => label switch
+    private static string? MapTypeFilter(string? label)
     {
-        "Словарь" => "Vocabulary",
-        "Пропуски" => "GapFill",
-        "Сборка предложения" => "SentenceBuild",
-        _ => null
-    };
+        if (label == I18n.T("Словарь")) return "Vocabulary";
+        if (label == I18n.T("Пропуски")) return "GapFill";
+        if (label == I18n.T("Сборка предложения")) return "SentenceBuild";
+        return null;
+    }
+
+    private async Task TestExerciseAsync(ExerciseDto? exercise)
+    {
+        if (exercise is null) return;
+        await Shell.Current.GoToAsync($"testexercise?id={exercise.Id}");
+    }
 
     private async Task TakeExerciseAsync(ExerciseDto? exercise)
     {
@@ -129,7 +137,7 @@ public partial class PublicExercisesViewModel : BaseListViewModel<ExerciseDto>
             if (result.IsSuccess && result.Value is not null)
                 await Shell.Current.GoToAsync($"assignmentdetail?id={result.Value.Id}");
             else
-                ErrorMessage = result.Detail ?? "Не удалось взять упражнение";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось взять упражнение");
         }
         catch (Exception ex)
         {

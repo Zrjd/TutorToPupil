@@ -5,10 +5,11 @@
              xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
              x:Class="TutorPupil.Maui.Views.AssignmentsPage"
              BackgroundColor="{DynamicResource PageBackgroundColor}"
-             Title="Мои задания">
+             Title="{loc:Translate 'Мои задания'}"
+             xmlns:loc="clr-namespace:TutorPupil.Maui.Localization">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Обновить" Command="{Binding LoadAssignmentsCommand}" />
+        <ToolbarItem Text="{loc:Translate 'Обновить'}" Command="{Binding LoadAssignmentsCommand}" />
     </ContentPage.ToolbarItems>
 
     <Grid RowDefinitions="*,Auto">
@@ -16,7 +17,7 @@
         <RefreshView Grid.Row="0" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadAssignmentsCommand}">
             <CollectionView ItemsSource="{Binding Items}" Margin="0,8,0,0">
                 <CollectionView.EmptyView>
-                    <Label Text="Заданий пока нет. Потяните вниз, чтобы обновить."
+                    <Label Text="{loc:Translate 'Заданий пока нет. Потяните вниз, чтобы обновить.'}"
                            Style="{StaticResource EmptyLabel}" />
                 </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>
@@ -26,7 +27,7 @@
                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                     <Label Grid.Column="0" Text="{Binding ExerciseTitle}"
                                            Style="{StaticResource CardTitle}" />
-                                    <Label Grid.Column="1" Text="Заблокировано"
+                                    <Label Grid.Column="1" Text="{loc:Translate 'Заблокировано'}"
                                            Style="{StaticResource BadgeLabel}"
                                            IsVisible="{Binding IsLocked}"
                                            VerticalOptions="Center" />
@@ -35,16 +36,16 @@
                                 <Label Text="{Binding ExerciseType, Converter={StaticResource ExerciseTypeLabelConverter}}"
                                        Style="{StaticResource MutedLabel}" />
 
-                                <Label Text="{Binding DueAt, Converter={StaticResource LocalDateTimeConverter}, StringFormat='Срок: {0}'}"
+                                <Label Text="{loc:LocBinding DueAt, Converter={StaticResource LocalDateTimeConverter}, Format='Срок: {0}'}"
                                        Style="{StaticResource MutedLabel}"
                                        IsVisible="{Binding DueAt, Converter={StaticResource NotNullToBoolConverter}}" />
 
                                 <Label Style="{StaticResource MutedLabel}">
                                     <Label.FormattedText>
                                         <FormattedString>
-                                            <Span Text="Попыток: " />
+                                            <Span Text="{loc:Translate 'Попыток: '}" />
                                             <Span Text="{Binding AttemptCount}" />
-                                            <Span Text="  ·  Лучший балл: " />
+                                            <Span Text="{loc:Translate '  ·  Лучший балл: '}" />
                                             <Span Text="{Binding BestScore, Converter={StaticResource NullableScoreConverter}}" />
                                             <Span Text="/" />
                                             <Span Text="{Binding MaxScore}" />
@@ -52,15 +53,15 @@
                                     </Label.FormattedText>
                                 </Label>
 
-                                <Label Text="{Binding LastSubmittedAt, Converter={StaticResource LocalDateTimeConverter}, StringFormat='Сдано: {0}'}"
+                                <Label Text="{loc:LocBinding LastSubmittedAt, Converter={StaticResource LocalDateTimeConverter}, Format='Сдано: {0}'}"
                                        Style="{StaticResource MutedLabel}"
                                        IsVisible="{Binding LastSubmittedAt, Converter={StaticResource NotNullToBoolConverter}}" />
 
                                 <HorizontalStackLayout Spacing="10">
-                                    <Button Text="Выполнить"
+                                    <Button Text="{loc:Translate 'Выполнить'}"
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AssignmentsViewModel}}, Path=OpenAssignmentCommand}"
                                             CommandParameter="{Binding .}" />
-                                    <Button Text="История"
+                                    <Button Text="{loc:Translate 'История'}"
                                             Style="{StaticResource LinkButton}"
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AssignmentsViewModel}}, Path=OpenHistoryCommand}"
                                             CommandParameter="{Binding .}" />

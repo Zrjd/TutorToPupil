@@ -13,6 +13,7 @@ namespace TutorPupil.Application.DTO
     /// <param name="BestScore">Лучший балл среди сданных попыток; пусто, если попыток нет.</param>
     /// <param name="MaxScore">Максимальный балл упражнения.</param>
     /// <param name="LastSubmittedAt">Время последней сдачи в UTC; пусто, если сдач не было.</param>
+    /// <param name="IsSelfAssigned">Признак самостоятельной выдачи из общедоступного каталога.</param>
     public record PupilAssignmentListItemDto(
         int AssignmentId,
         int ExerciseId,
@@ -25,7 +26,8 @@ namespace TutorPupil.Application.DTO
         int AttemptCount,
         int? BestScore,
         int MaxScore,
-        DateTime? LastSubmittedAt
+        DateTime? LastSubmittedAt,
+        bool IsSelfAssigned
     );
 
     /// <summary>Выдача упражнения с содержимым для выполнения.</summary>

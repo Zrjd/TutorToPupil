@@ -56,7 +56,7 @@ public class AuthController : ControllerBase
             return ValidationProblem(ModelState);
         }
 
-        return Ok(new { Message = "Пользователь успешно зарегистрирован" });
+        return Ok(new { Message = ApiText.Get("Пользователь успешно зарегистрирован") });
     }
 
     [Authorize]
@@ -102,8 +102,51 @@ public class AuthController : ControllerBase
         if (!result.Succeeded)
             return InvalidCredentials();
 
+        if (string.IsNullOrWhiteSpace(user.PreferredUiLanguage))
+        {
+            user.PreferredUiLanguage = TutorPupil.Application.Resources.UiLanguages.FromCultureName(
+                System.Globalization.CultureInfo.CurrentUICulture.Name);
+            await _userManager.UpdateAsync(user);
+        }
+
         var token = GenerateJwtToken(user);
         return Ok(new { Token = token });
+    }
+
+    [Authorize]
+    [HttpPut("me/language")]
+    [ProducesResponseType(typeof(CurrentUserDto), 200)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    public async Task<IActionResult> UpdateLanguage([FromBody] UpdateUiLanguageRequest request)
+    {
+        if (!int.TryParse(User.FindFirstValue("uid"), out var userId))
+        {
+            return Forbid();
+        }
+
+        var result = await _profiles.UpdateLanguageAsync(userId, request.Language);
+        if (result.IsSuccess)
+        {
+            return Ok(result.Value);
+        }
+
+        if (result.Error == ServiceErrorKind.NotFound)
+        {
+            return NotFound(new ProblemDetails
+            {
+                Title = ApiText.Get("Пользователь не найден."),
+                Detail = result.Detail,
+                Status = StatusCodes.Status404NotFound
+            });
+        }
+
+        return BadRequest(new ProblemDetails
+        {
+            Title = ApiText.Get("Язык интерфейса не поддерживается."),
+            Detail = result.Detail,
+            Status = StatusCodes.Status400BadRequest
+        });
     }
 
     /// <summary>Единый ответ для неверного email или пароля.</summary>

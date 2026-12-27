@@ -2,41 +2,41 @@
 @layout AuthLayout
 @inject AuthService AuthService
 @inject CurrentUserState CurrentUser
+@inject IJSRuntime JS
 
-<PageTitle>Вход · TutorPupil</PageTitle>
+<PageTitle>@I18n.T("Вход · TutorPupil")</PageTitle>
 
 <section class="auth-aside">
     <a class="brand" href="/">
         <span class="brand-mark" aria-hidden="true">TP</span>
         <span class="brand-text">
             <span class="brand-name">TutorPupil</span>
-            <span class="brand-note">учебная тетрадь</span>
+            <span class="brand-note">@I18n.T("учебная тетрадь")</span>
         </span>
     </a>
 
     <div class="auth-aside-body">
-        <p class="eyebrow">Вход в кабинет</p>
+        <p class="eyebrow">@I18n.T("Вход в кабинет")</p>
         <h1 class="auth-display">
-            Домашка, словарь и чат — <em>в одной тетради</em>.
+            @I18n.T("Домашка, словарь и чат —") <em>@I18n.T("в одной тетради")</em>.
         </h1>
         <p class="auth-lead">
-            Задания, упражнения и уроки собраны в одном месте. Без потерянных
-            файлов и переписок в трёх мессенджерах.
+            @I18n.T("Задания, упражнения и уроки собраны в одном месте. Без потерянных файлов и переписок в трёх мессенджерах.")
         </p>
         <ol class="auth-points">
-            <li>Задания с дедлайнами и историей попыток</li>
-            <li>Упражнения и словарь под рукой</li>
-            <li>Чат с учениками внутри кабинета</li>
+            <li>@I18n.T("Задания с дедлайнами и историей попыток")</li>
+            <li>@I18n.T("Упражнения и словарь под рукой")</li>
+            <li>@I18n.T("Чат с учениками внутри кабинета")</li>
         </ol>
     </div>
 
-    <p class="auth-aside-foot">Локальный стенд · порт 5123</p>
+    <p class="auth-aside-foot">@I18n.T("Локальный стенд · порт 5123")</p>
 </section>
 
 <section class="auth-main">
     <div class="auth-form">
-        <h2>Вход</h2>
-        <p class="auth-sub">Email и пароль</p>
+        <h2>@I18n.T("Вход")</h2>
+        <p class="auth-sub">@I18n.T("Email и пароль")</p>
 
         <EditForm EditContext="_editContext" OnValidSubmit="HandleLogin">
             <DataAnnotationsValidator />
@@ -65,7 +65,7 @@
             </div>
 
             <div class="auth-field">
-                <label class="form-label" for="login-password">Пароль</label>
+                <label class="form-label" for="login-password">@I18n.T("Пароль")</label>
                 <InputText @ref="_passwordInput"
                            id="login-password"
                            class="@($"form-control {FieldClass(nameof(Model.Password))}")"
@@ -78,16 +78,16 @@
             </div>
 
             <button type="submit" class="btn btn-primary w-100" disabled="@IsBusy">
-                @(IsBusy ? "Входим…" : "Войти")
+                @(IsBusy ? I18n.T("Входим…") : I18n.T("Войти"))
             </button>
         </EditForm>
 
         <p class="auth-switch">
-            <a href="forgot-password">Забыли пароль?</a>
+            <a href="forgot-password">@I18n.T("Забыли пароль?")</a>
         </p>
 
         <p class="auth-switch">
-            Нет аккаунта? <a href="register">Зарегистрироваться</a>
+            @I18n.T("Нет аккаунта?") <a href="register">@I18n.T("Зарегистрироваться")</a>
         </p>
     </div>
 </section>
@@ -140,21 +140,34 @@
             if (result.IsSuccess)
             {
                 CurrentUser.Reset();
-                var returnUrl = Nav.GetUriQuery("returnUrl");
-                if (!string.IsNullOrWhiteSpace(returnUrl) && returnUrl.StartsWith('/') && !returnUrl.StartsWith("//"))
-                {
-                    Nav.NavigateTo(returnUrl);
-                    return;
-                }
-
                 var me = await AuthService.GetMeAsync();
                 var role = me.IsSuccess ? me.Value?.Role : null;
-                Nav.NavigateTo(role switch
+                var preferred = me.IsSuccess ? me.Value?.PreferredUiLanguage : null;
+                var languageChanged = false;
+                if (!string.IsNullOrWhiteSpace(preferred))
                 {
-                    "Admin" => "/admin/password-resets",
-                    "Tutor" => "/student-requests",
-                    _ => "/my-teachers"
-                });
+                    languageChanged = I18n.Normalize(preferred) != I18n.CurrentLanguage;
+                    await WebLocale.SetLanguageAsync(JS, preferred);
+                }
+                else if (AuthService.HasToken)
+                {
+                    // Профиль мог быть создан до появления настройки языка — закрепляем текущий.
+                    await AuthService.UpdateLanguageAsync(I18n.CurrentLanguage);
+                }
+
+                var returnUrl = Nav.GetUriQuery("returnUrl");
+                var target = !string.IsNullOrWhiteSpace(returnUrl) &&
+                             returnUrl.StartsWith('/') &&
+                             !returnUrl.StartsWith("//")
+                    ? returnUrl
+                    : role switch
+                    {
+                        "Admin" => "/admin/password-resets",
+                        "Tutor" => "/student-requests",
+                        _ => "/my-teachers"
+                    };
+
+                Nav.NavigateTo(target, forceLoad: languageChanged);
                 return;
             }
 

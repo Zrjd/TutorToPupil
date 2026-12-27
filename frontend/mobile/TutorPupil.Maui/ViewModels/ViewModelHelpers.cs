@@ -1,4 +1,5 @@
 using TutorPupil.Client.Contracts;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -34,9 +35,9 @@ public static class ResultFormatting
 
     public static string RequestStatus(string? status) => status switch
     {
-        "Pending" => "Ожидает ответа",
-        "Declined" => "Отклонён",
-        "Accepted" => "Принят",
+        "Pending" => I18n.T("Ожидает ответа"),
+        "Declined" => I18n.T("Отклонён"),
+        "Accepted" => I18n.T("Принят"),
         _ => status ?? string.Empty
     };
 }

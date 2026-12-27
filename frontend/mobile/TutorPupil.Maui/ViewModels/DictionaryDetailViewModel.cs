@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using TutorPupil.Client.Contracts.DTO;
 using TutorPupil.Client.Contracts.Requests;
 using TutorPupil.Client.Services;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -24,7 +25,7 @@ public partial class DictionaryDetailViewModel : BaseViewModel
     public DictionaryDetailViewModel(IDictionaryService dictionaryService)
     {
         _dictionaryService = dictionaryService;
-        Title = "Словарная запись";
+        Title = I18n.T("Словарная запись");
     }
 
     public void SetEntryId(int? id) => _entryId = id;
@@ -38,11 +39,11 @@ public partial class DictionaryDetailViewModel : BaseViewModel
             if (_entryId.HasValue)
             {
                 // Load existing - would need GetById endpoint, not available yet
-                Title = "Редактирование записи";
+                Title = I18n.T("Редактирование записи");
             }
             else
             {
-                Title = "Новая запись";
+                Title = I18n.T("Новая запись");
             }
         }
         catch (Exception ex)
@@ -67,7 +68,7 @@ public partial class DictionaryDetailViewModel : BaseViewModel
             if (result.IsSuccess)
                 await Shell.Current.GoToAsync("..");
             else
-                ErrorMessage = result.Detail ?? "Не удалось сохранить запись";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось сохранить запись");
         }
         catch (Exception ex)
         {
@@ -89,7 +90,7 @@ public partial class DictionaryDetailViewModel : BaseViewModel
             if (result.IsSuccess)
                 await Shell.Current.GoToAsync("..");
             else
-                ErrorMessage = result.Detail ?? "Ошибка архивации";
+                ErrorMessage = result.Detail ?? I18n.T("Ошибка архивации");
         }
         catch (Exception ex)
         {
@@ -111,7 +112,7 @@ public partial class DictionaryDetailViewModel : BaseViewModel
             if (result.IsSuccess)
                 await Shell.Current.GoToAsync("..");
             else
-                ErrorMessage = result.Detail ?? "Ошибка разархивации";
+                ErrorMessage = result.Detail ?? I18n.T("Ошибка разархивации");
         }
         catch (Exception ex)
         {

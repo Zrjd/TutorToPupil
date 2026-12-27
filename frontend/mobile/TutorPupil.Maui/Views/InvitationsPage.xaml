@@ -4,16 +4,17 @@
              xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
              x:Class="TutorPupil.Maui.Views.InvitationsPage"
              BackgroundColor="{DynamicResource PageBackgroundColor}"
-             Title="Приглашения">
+             Title="{loc:Translate 'Приглашения'}"
+             xmlns:loc="clr-namespace:TutorPupil.Maui.Localization">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Обновить" Command="{Binding LoadCommand}" />
+        <ToolbarItem Text="{loc:Translate 'Обновить'}" Command="{Binding LoadCommand}" />
     </ContentPage.ToolbarItems>
 
     <Grid>
         <ScrollView IsVisible="{Binding Denied, Converter={StaticResource InverseBoolConverter}}">
             <VerticalStackLayout Spacing="14" Padding="20,20" MaximumWidthRequest="720" HorizontalOptions="Fill">
-                <Label Text="Приглашения" Style="{StaticResource PageTitle}" />
+                <Label Text="{loc:Translate 'Приглашения'}" Style="{StaticResource PageTitle}" />
 
                 <Label Text="{Binding SuccessMessage}" TextColor="{DynamicResource SuccessColor}"
                        IsVisible="{Binding SuccessMessage, Converter={StaticResource StringToBoolConverter}}" />
@@ -22,17 +23,17 @@
 
                 <Frame>
                     <VerticalStackLayout Spacing="8">
-                        <Label Text="Создать приглашение" Style="{StaticResource SectionTitle}" />
+                        <Label Text="{loc:Translate 'Создать приглашение'}" Style="{StaticResource SectionTitle}" />
                         <HorizontalStackLayout Spacing="10">
-                            <Button Text="Общее" Command="{Binding CreateSharedCommand}" />
-                            <Button Text="Персональное" Command="{Binding CreatePersonalCommand}" />
+                            <Button Text="{loc:Translate 'Общее'}" Command="{Binding CreateSharedCommand}" />
+                            <Button Text="{loc:Translate 'Персональное'}" Command="{Binding CreatePersonalCommand}" />
                         </HorizontalStackLayout>
-                        <Label Text="Общее можно использовать много раз до отзыва. Персональное — один раз."
+                        <Label Text="{loc:Translate 'Общее можно использовать много раз до отзыва. Персональное — один раз.'}"
                                Style="{StaticResource MutedLabel}" />
                     </VerticalStackLayout>
                 </Frame>
 
-                <Label Text="Приглашений пока нет." Style="{StaticResource MutedLabel}"
+                <Label Text="{loc:Translate 'Приглашений пока нет.'}" Style="{StaticResource MutedLabel}"
                        IsVisible="{Binding IsEmpty}" />
 
                 <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Items}">
@@ -44,20 +45,20 @@
                                         <Label Grid.Column="0" Text="{Binding TypeLabel}" Style="{StaticResource CardTitle}" />
                                         <Label Grid.Column="1" Text="{Binding StatusLabel}" Style="{StaticResource MutedLabel}" />
                                     </Grid>
-                                    <Label Text="{Binding Code, StringFormat='Код: {0}'}" />
-                                    <Label Text="{Binding Token, StringFormat='Токен: {0}'}" Style="{StaticResource MutedLabel}" />
-                                    <Label Text="{Binding CreatedAt, StringFormat='Создано: {0:dd.MM.yyyy HH:mm}'}"
+                                    <Label Text="{loc:LocBinding Code, Format='Код: {0}'}" />
+                                    <Label Text="{loc:LocBinding Token, Format='Токен: {0}'}" Style="{StaticResource MutedLabel}" />
+                                    <Label Text="{loc:LocBinding CreatedAt, Format='Создано: {0:dd.MM.yyyy HH:mm}'}"
                                            Style="{StaticResource MutedLabel}" />
                                     <HorizontalStackLayout Spacing="10">
-                                        <Button Text="Копировать код"
+                                        <Button Text="{loc:Translate 'Копировать код'}"
                                                 Style="{StaticResource LinkButton}"
                                                 Command="{Binding Source={RelativeSource AncestorType={x:Type vm:InvitationsViewModel}}, Path=CopyCommand}"
                                                 CommandParameter="{Binding Code}" />
-                                        <Button Text="Копировать токен"
+                                        <Button Text="{loc:Translate 'Копировать токен'}"
                                                 Style="{StaticResource LinkButton}"
                                                 Command="{Binding Source={RelativeSource AncestorType={x:Type vm:InvitationsViewModel}}, Path=CopyCommand}"
                                                 CommandParameter="{Binding Token}" />
-                                        <Button Text="Отозвать"
+                                        <Button Text="{loc:Translate 'Отозвать'}"
                                                 BackgroundColor="Transparent"
                                                 TextColor="{DynamicResource DangerColor}"
                                                 IsVisible="{Binding CanRevoke}"
@@ -72,7 +73,7 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <Label Text="Нет доступа: страница только для репетитора."
+        <Label Text="{loc:Translate 'Нет доступа: страница только для репетитора.'}"
                TextColor="{DynamicResource ErrorTextColor}"
                Margin="24"
                IsVisible="{Binding Denied}" />

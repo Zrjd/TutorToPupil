@@ -6,7 +6,8 @@ public sealed record CurrentUserDto(
     string FullName,
     string Role,
     int? TutorId,
-    int? PupilId);
+    int? PupilId,
+    string? PreferredUiLanguage);
 
 public sealed record LevelDto(string Code, string Label);
 

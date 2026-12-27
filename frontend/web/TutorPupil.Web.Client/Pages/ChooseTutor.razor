@@ -5,13 +5,13 @@
 @inject CurrentUserState CurrentUser
 @inject NavigationManager Nav
 
-<PageTitle>Выбрать репетитора · TutorPupil</PageTitle>
+<PageTitle>@I18n.T("Выбрать репетитора · TutorPupil")</PageTitle>
 
-<h1 class="mb-3">Выбрать репетитора</h1>
+<h1 class="mb-3">@I18n.T("Выбрать репетитора")</h1>
 
 @if (Denied)
 {
-    <div class="alert alert-danger" role="alert">Нет доступа: страница только для ученика.</div>
+    <div class="alert alert-danger" role="alert">@I18n.T("Нет доступа: страница только для ученика.")</div>
 }
 else
 {
@@ -26,10 +26,10 @@ else
 
     <div class="card mb-4">
         <div class="card-body">
-            <h2 class="h5">Есть код приглашения?</h2>
+            <h2 class="h5">@I18n.T("Есть код приглашения?")</h2>
             <div class="input-group">
-                <InputText class="form-control" placeholder="Код приглашения" @bind-Value="InviteCode" />
-                <button class="btn btn-outline-primary" disabled="@IsBusy" @onclick="ResolveCode">Найти репетитора</button>
+                <InputText class="form-control" placeholder="@I18n.T("Код приглашения")" @bind-Value="InviteCode" />
+                <button class="btn btn-outline-primary" disabled="@IsBusy" @onclick="ResolveCode">@I18n.T("Найти репетитора")</button>
             </div>
         </div>
     </div>
@@ -43,19 +43,19 @@ else
                 {
                     <p>@SelectedTutor.Bio</p>
                 }
-                <p>Уровни: @string.Join(", ", SelectedTutor.Levels)</p>
+                <p>@I18n.T("Уровни:") @string.Join(", ", SelectedTutor.Levels)</p>
 
                 <EditForm Model="Model" OnValidSubmit="SubmitRequest">
                     <DataAnnotationsValidator />
                     <div class="mb-3">
-                        <label class="form-label" for="request-goal">Цель обучения</label>
+                        <label class="form-label" for="request-goal">@I18n.T("Цель обучения")</label>
                         <InputTextArea id="request-goal" class="form-control" @bind-Value="Model.Goal" />
                         <ValidationMessage For="() => Model.Goal" class="field-error" />
                     </div>
                     <div class="mb-3">
-                        <label class="form-label" for="request-level">Уровень</label>
+                        <label class="form-label" for="request-level">@I18n.T("Уровень")</label>
                         <InputSelect id="request-level" class="form-select" @bind-Value="Model.LevelCode">
-                            <option value="">Выберите уровень</option>
+                            <option value="">@I18n.T("Выберите уровень")</option>
                             @foreach (var level in SelectedTutor.Levels)
                             {
                                 <option value="@level">@level</option>
@@ -64,21 +64,21 @@ else
                         <ValidationMessage For="() => Model.LevelCode" class="field-error" />
                     </div>
                     <button type="submit" class="btn btn-primary" disabled="@IsBusy">
-                        @(IsBusy ? "Отправляем…" : "Отправить запрос")
+                        @(IsBusy ? I18n.T("Отправляем…") : I18n.T("Отправить запрос"))
                     </button>
                 </EditForm>
             </div>
         </div>
     }
 
-    <h2 class="h4">Доступные репетиторы</h2>
+    <h2 class="h4">@I18n.T("Доступные репетиторы")</h2>
     @if (Loading)
     {
         <div class="text-center"><div class="spinner-border"></div></div>
     }
     else if (Tutors.Count == 0)
     {
-        <p class="text-muted">Доступных репетиторов пока нет.</p>
+        <p class="text-muted">@I18n.T("Доступных репетиторов пока нет.")</p>
     }
     else
     {
@@ -93,8 +93,8 @@ else
                             {
                                 <p>@tutor.Bio</p>
                             }
-                            <p class="text-muted">Уровни: @string.Join(", ", tutor.Levels)</p>
-                            <button class="btn btn-outline-primary" @onclick="() => Select(tutor)">Выбрать</button>
+                            <p class="text-muted">@I18n.T("Уровни:") @string.Join(", ", tutor.Levels)</p>
+                            <button class="btn btn-outline-primary" @onclick="() => Select(tutor)">@I18n.T("Выбрать")</button>
                         </div>
                     </div>
                 </div>
@@ -130,7 +130,7 @@ else
         }
         else
         {
-            ErrorMessage = result.Detail ?? "Не удалось загрузить каталог.";
+            ErrorMessage = result.Detail ?? I18n.T("Не удалось загрузить каталог.");
         }
         Loading = false;
     }
@@ -151,7 +151,7 @@ else
     {
         if (string.IsNullOrWhiteSpace(InviteCode))
         {
-            ErrorMessage = "Введите код приглашения.";
+            ErrorMessage = I18n.T("Введите код приглашения.");
             return;
         }
 
@@ -169,11 +169,11 @@ else
                     TutorId = result.Value.Id,
                     InviteCode = InviteCode.Trim()
                 };
-                SuccessMessage = "Приглашение найдено. Заполните запрос.";
+                SuccessMessage = I18n.T("Приглашение найдено. Заполните запрос.");
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Приглашение недействительно.";
+                ErrorMessage = result.Detail ?? I18n.T("Приглашение недействительно.");
             }
         }
         finally
@@ -197,7 +197,7 @@ else
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Не удалось отправить запрос.";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось отправить запрос.");
             }
         }
         catch (Exception ex)

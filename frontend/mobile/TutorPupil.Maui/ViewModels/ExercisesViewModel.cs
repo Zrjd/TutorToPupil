@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using TutorPupil.Client.Contracts.DTO;
 using TutorPupil.Client.Contracts.Requests;
 using TutorPupil.Client.Services;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -23,7 +24,7 @@ public partial class ExercisesViewModel : BaseListViewModel<ExerciseDto>
     public ExercisesViewModel(IExerciseService exerciseService)
     {
         _exerciseService = exerciseService;
-        Title = "Мои упражнения";
+        Title = I18n.T("Мои упражнения");
     }
 
     public async Task LoadExercisesAsync()
@@ -38,7 +39,7 @@ public partial class ExercisesViewModel : BaseListViewModel<ExerciseDto>
             if (result.IsSuccess && result.Value is not null)
                 Items = new ObservableCollection<ExerciseDto>(result.Value);
             else
-                ErrorMessage = result.Detail ?? "Не удалось загрузить упражнения";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось загрузить упражнения");
         }
         catch (Exception ex)
         {

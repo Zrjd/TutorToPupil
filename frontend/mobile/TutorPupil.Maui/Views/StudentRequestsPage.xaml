@@ -5,23 +5,24 @@
              xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
              x:Class="TutorPupil.Maui.Views.StudentRequestsPage"
              BackgroundColor="{DynamicResource PageBackgroundColor}"
-             Title="Заявки учеников">
+             Title="{loc:Translate 'Заявки учеников'}"
+             xmlns:loc="clr-namespace:TutorPupil.Maui.Localization">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Обновить" Command="{Binding LoadCommand}" />
+        <ToolbarItem Text="{loc:Translate 'Обновить'}" Command="{Binding LoadCommand}" />
     </ContentPage.ToolbarItems>
 
     <Grid>
         <ScrollView IsVisible="{Binding Denied, Converter={StaticResource InverseBoolConverter}}">
             <VerticalStackLayout Spacing="14" Padding="20,20" MaximumWidthRequest="720" HorizontalOptions="Fill">
-                <Label Text="Заявки учеников" Style="{StaticResource PageTitle}" />
+                <Label Text="{loc:Translate 'Заявки учеников'}" Style="{StaticResource PageTitle}" />
 
                 <Label Text="{Binding SuccessMessage}" TextColor="{DynamicResource SuccessColor}"
                        IsVisible="{Binding SuccessMessage, Converter={StaticResource StringToBoolConverter}}" />
                 <Label Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}"
                        IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
 
-                <Label Text="Новых и отклонённых заявок нет." Style="{StaticResource MutedLabel}"
+                <Label Text="{loc:Translate 'Новых и отклонённых заявок нет.'}" Style="{StaticResource MutedLabel}"
                        IsVisible="{Binding IsEmpty}" />
 
                 <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Items}">
@@ -30,22 +31,22 @@
                             <Frame>
                                 <VerticalStackLayout Spacing="6">
                                     <Label Text="{Binding PupilName}" Style="{StaticResource CardTitle}" />
-                                    <Label Text="{Binding Goal, StringFormat='Цель: {0}'}" />
-                                    <Label Text="{Binding LevelCode, StringFormat='Уровень: {0}'}" />
-                                    <Label Text="{Binding Status, Converter={StaticResource RequestStatusLabelConverter}, StringFormat='Статус: {0}'}"
+                                    <Label Text="{loc:LocBinding Goal, Format='Цель: {0}'}" />
+                                    <Label Text="{loc:LocBinding LevelCode, Format='Уровень: {0}'}" />
+                                    <Label Text="{loc:LocBinding Status, Converter={StaticResource RequestStatusLabelConverter}, Format='Статус: {0}'}"
                                            Style="{StaticResource MutedLabel}" />
                                     <HorizontalStackLayout Spacing="12">
-                                        <Button Text="Принять"
+                                        <Button Text="{loc:Translate 'Принять'}"
                                                 BackgroundColor="{DynamicResource SuccessColor}"
                                                 Command="{Binding Source={RelativeSource AncestorType={x:Type vm:StudentRequestsViewModel}}, Path=AcceptCommand}"
                                                 CommandParameter="{Binding .}" />
-                                        <Button Text="Отклонить"
+                                        <Button Text="{loc:Translate 'Отклонить'}"
                                                 BackgroundColor="Transparent"
                                                 TextColor="{DynamicResource DangerColor}"
                                                 IsVisible="{Binding Status, Converter={StaticResource EqualityConverter}, ConverterParameter='Pending'}"
                                                 Command="{Binding Source={RelativeSource AncestorType={x:Type vm:StudentRequestsViewModel}}, Path=DeclineCommand}"
                                                 CommandParameter="{Binding .}" />
-                                        <Button Text="Написать"
+                                        <Button Text="{loc:Translate 'Написать'}"
                                                 Style="{StaticResource LinkButton}"
                                                 IsVisible="{Binding ConversationId, Converter={StaticResource NotNullToBoolConverter}}"
                                                 Command="{Binding Source={RelativeSource AncestorType={x:Type vm:StudentRequestsViewModel}}, Path=OpenChatCommand}"
@@ -59,7 +60,7 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <Label Text="Нет доступа: страница только для репетитора."
+        <Label Text="{loc:Translate 'Нет доступа: страница только для репетитора.'}"
                TextColor="{DynamicResource ErrorTextColor}"
                Margin="24"
                IsVisible="{Binding Denied}" />

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TutorPupil.Application.DTO;
 using TutorPupil.Application.Requests;
+using TutorPupil.Application.Resources;
 using TutorPupil.Application.Services;
 using TutorPupil.Infrastructure.Entities;
 
@@ -69,6 +70,26 @@ public class UserProfileRepository : IUserProfileService
             user.FullName ?? user.UserName ?? string.Empty,
             user.Role,
             tutorId,
-            pupilId));
+            pupilId,
+            user.PreferredUiLanguage));
+    }
+
+    public async Task<ServiceResult<CurrentUserDto>> UpdateLanguageAsync(int userId, string language)
+    {
+        var desired = UiLanguages.Normalize(language);
+        if (desired is null)
+        {
+            return ServiceResult<CurrentUserDto>.BadRequest("Язык интерфейса не поддерживается.");
+        }
+
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId);
+        if (user is null)
+        {
+            return ServiceResult<CurrentUserDto>.NotFound("Пользователь не найден.");
+        }
+
+        user.PreferredUiLanguage = desired;
+        await _db.SaveChangesAsync();
+        return await GetCurrentAsync(userId);
     }
 }

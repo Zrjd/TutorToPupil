@@ -2,11 +2,11 @@
 @inject IPupilExerciseService PupilExerciseService
 @inject NavigationManager Nav
 
-<PageTitle>История попыток</PageTitle>
+<PageTitle>@I18n.T("История попыток")</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1>История попыток</h1>
-    <NavLink class="btn btn-outline-secondary" href="/assignments">К заданиям</NavLink>
+    <h1>@I18n.T("История попыток")</h1>
+    <NavLink class="btn btn-outline-secondary" href="/assignments">@I18n.T("К заданиям")</NavLink>
 </div>
 
 @if (IsBusy)
@@ -15,11 +15,11 @@
 }
 else if (Submissions == null)
 {
-    <div class="text-center py-4">Загрузка...</div>
+    <div class="text-center py-4">@I18n.T("Загрузка...")</div>
 }
 else if (!Submissions.Any())
 {
-    <div class="text-center py-4 text-muted">Попыток нет</div>
+    <div class="text-center py-4 text-muted">@I18n.T("Попыток нет")</div>
 }
 else
 {
@@ -27,11 +27,11 @@ else
         <table class="table">
             <thead>
                 <tr>
-                    <th>Попытка</th>
-                    <th>Балл</th>
-                    <th>Статус</th>
-                    <th>Начата</th>
-                    <th>Сдана</th>
+                    <th>@I18n.T("Попытка")</th>
+                    <th>@I18n.T("Балл")</th>
+                    <th>@I18n.T("Статус")</th>
+                    <th>@I18n.T("Начата")</th>
+                    <th>@I18n.T("Сдана")</th>
                 </tr>
             </thead>
             <tbody>
@@ -41,8 +41,8 @@ else
                         <td>@s.Submission.AttemptNumber</td>
                         <td>@s.Submission.Score / @s.Submission.MaxScore</td>
                         <td>@s.Submission.Status</td>
-                        <td>@s.Submission.StartedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
-                        <td>@(s.Submission.SubmittedAt?.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "—")</td>
+                        <td>@s.Submission.StartedAt.ToLocalTime().ToString("g", I18n.CurrentCulture)</td>
+                        <td>@(s.Submission.SubmittedAt?.ToLocalTime().ToString("g", I18n.CurrentCulture) ?? "—")</td>
                     </tr>
                 }
             </tbody>
@@ -65,7 +65,7 @@ else
     {
         if (AssignmentId == 0)
         {
-            ErrorMessage = "Не указан идентификатор задания";
+            ErrorMessage = I18n.T("Не указан идентификатор задания");
             Submissions = new();
             return;
         }
@@ -78,7 +78,7 @@ else
             if (result.IsSuccess)
                 Submissions = result.Value?.ToList() ?? new();
             else
-                ErrorMessage = result.Detail ?? "Ошибка загрузки";
+                ErrorMessage = result.Detail ?? I18n.T("Ошибка загрузки");
         }
         catch (Exception ex)
         {

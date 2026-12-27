@@ -230,6 +230,53 @@ hr {
     border-bottom-color: var(--accent);
 }
 
+.lang-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex: none;
+    padding: 2px;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    background: var(--card);
+    box-shadow: var(--shadow-sm);
+}
+
+.lang-option {
+    border: 0;
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    padding: 0.38rem 0.5rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.lang-option:hover:not(.is-active) {
+    background: var(--paper-2);
+    color: var(--ink);
+}
+
+.lang-option.is-active {
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.lang-option:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.lang-option:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
 .nav-toggle {
     display: none;
     margin-left: auto;
@@ -800,10 +847,18 @@ input[type="radio"] {
 
 /* ---------- auth screens ---------- */
 .auth-shell {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
     min-height: 100vh;
     background: var(--paper);
+}
+
+.auth-lang {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 3;
 }
 
 .auth-aside {
@@ -1053,10 +1108,15 @@ input[type="radio"] {
 
     .nav-toggle {
         display: block;
+        margin-left: 0;
+    }
+
+    .topbar .lang-switch {
+        margin-left: auto;
     }
 
     .topbar {
-        gap: 1rem;
+        gap: 0.85rem;
     }
 
     .auth-shell {
@@ -1119,5 +1179,180 @@ input[type="radio"] {
         animation-iteration-count: 1 !important;
         transition-duration: 0.001ms !important;
         scroll-behavior: auto !important;
+    }
+}
+
+/* ---------- assignment kitten widget ---------- */
+.kitten-card {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    width: 100%;
+    max-width: 32rem;
+    margin: 0 0 1.35rem;
+    padding: 0.7rem 1rem 0.7rem 0.75rem;
+    text-align: left;
+    border: 1px solid rgba(214, 145, 104, 0.32);
+    border-radius: 24px;
+    background: radial-gradient(circle at 18% 15%, #fffaf2 0%, #fff1dd 45%, #ffe2c1 100%);
+    box-shadow: 0 12px 28px rgba(184, 112, 52, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    color: #6e4938;
+    cursor: pointer;
+    font: inherit;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.kitten-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(214, 145, 104, 0.5);
+    box-shadow: 0 16px 32px rgba(184, 112, 52, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.kitten-card:active {
+    transform: translateY(0) scale(0.995);
+}
+
+.kitten-card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.kitten-figure {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 4.6rem;
+    height: 4rem;
+}
+
+.kitten-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 6px 8px rgba(190, 120, 70, 0.16));
+    transform-origin: 50% 85%;
+}
+
+.kitten-copy {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.kitten-text {
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #6e4938;
+}
+
+.kitten-count {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    min-width: 2.15rem;
+    padding: 0.24rem 0.55rem;
+    border-radius: 999px;
+    background: #ffd4dc;
+    color: #b44d64;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.2;
+    box-shadow: inset 0 0 0 1px rgba(255, 153, 173, 0.45);
+}
+
+.kitten-card--sleeping .kitten-svg {
+    animation: kitten-breathe 3.6s ease-in-out infinite;
+}
+
+.kitten-card--sleeping .kitten-z {
+    animation: kitten-z-float 3.2s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.kitten-card--thoughtful .kitten-svg {
+    animation: kitten-sway 3.4s ease-in-out infinite;
+}
+
+.kitten-card--thoughtful .kitten-dot {
+    animation: kitten-dot-pulse 2s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.kitten-card--thoughtful .kitten-dot:nth-of-type(2) {
+    animation-delay: 0.22s;
+}
+
+.kitten-card--thoughtful .kitten-dot:nth-of-type(3) {
+    animation-delay: 0.44s;
+}
+
+.kitten-card--happy .kitten-svg {
+    animation: kitten-bounce 1.9s ease-in-out infinite;
+}
+
+.kitten-card--happy .kitten-sparkle {
+    animation: kitten-twinkle 1.7s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.kitten-card--happy .kitten-sparkle--slow {
+    animation-delay: 0.5s;
+}
+
+@keyframes kitten-breathe {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(1.2px) scale(1.025); }
+}
+
+@keyframes kitten-z-float {
+    0%, 100% { opacity: 0.55; transform: translateY(2px); }
+    50% { opacity: 1; transform: translateY(-3px); }
+}
+
+@keyframes kitten-sway {
+    0%, 100% { transform: rotate(-2deg); }
+    50% { transform: rotate(2deg); }
+}
+
+@keyframes kitten-dot-pulse {
+    0%, 100% { opacity: 0.45; transform: scale(0.82); }
+    50% { opacity: 1; transform: scale(1.1); }
+}
+
+@keyframes kitten-bounce {
+    0%, 100% { transform: translateY(0) scale(1); }
+    45% { transform: translateY(-3px) scale(1.02); }
+}
+
+@keyframes kitten-twinkle {
+    0%, 100% { opacity: 0.4; transform: scale(0.75) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1.08) rotate(12deg); }
+}
+
+@media (max-width: 480px) {
+    .kitten-card {
+        max-width: none;
+    }
+
+    .kitten-figure {
+        width: 4rem;
+        height: 3.6rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kitten-card .kitten-svg,
+    .kitten-card .kitten-z,
+    .kitten-card .kitten-dot,
+    .kitten-card .kitten-sparkle {
+        animation: none !important;
     }
 }

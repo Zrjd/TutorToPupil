@@ -4,26 +4,26 @@
 @inject CurrentUserState CurrentUser
 @inject NavigationManager Nav
 
-<PageTitle>Диалог</PageTitle>
+<PageTitle>@I18n.T("Диалог")</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1>@ConversationTitle</h1>
-    <button class="btn btn-outline-primary" @onclick="LoadMessages">Обновить</button>
+    <button class="btn btn-outline-primary" @onclick="LoadMessages">@I18n.T("Обновить")</button>
 </div>
 
 @if (Request is not null)
 {
     <div class="card mb-3">
         <div class="card-body">
-            <p class="mb-1"><strong>Заявка:</strong> @TranslateStatus(Request.Status)</p>
-            <p class="mb-1"><strong>Цель:</strong> @Request.Goal · <strong>Уровень:</strong> @Request.LevelCode</p>
+            <p class="mb-1"><strong>@I18n.T("Заявка:")</strong> @TranslateStatus(Request.Status)</p>
+            <p class="mb-1"><strong>@I18n.T("Цель:")</strong> @Request.Goal · <strong>@I18n.T("Уровень:")</strong> @Request.LevelCode</p>
             @if (IsTutor && Request.Status != "Accepted")
             {
                 <div class="d-flex gap-2 mt-2">
-                    <button class="btn btn-success btn-sm" disabled="@IsRequestBusy" @onclick="AcceptRequest">Принять</button>
+                    <button class="btn btn-success btn-sm" disabled="@IsRequestBusy" @onclick="AcceptRequest">@I18n.T("Принять")</button>
                     @if (Request.Status == "Pending")
                     {
-                        <button class="btn btn-outline-danger btn-sm" disabled="@IsRequestBusy" @onclick="DeclineRequest">Отклонить</button>
+                        <button class="btn btn-outline-danger btn-sm" disabled="@IsRequestBusy" @onclick="DeclineRequest">@I18n.T("Отклонить")</button>
                     }
                 </div>
             }
@@ -39,11 +39,11 @@
         }
         else if (Messages == null)
         {
-            <div class="text-center text-muted">Загрузка сообщений...</div>
+            <div class="text-center text-muted">@I18n.T("Загрузка сообщений...")</div>
         }
         else if (!Messages.Any())
         {
-            <div class="text-center text-muted">Сообщений нет</div>
+            <div class="text-center text-muted">@I18n.T("Сообщений нет")</div>
         }
         else
         {
@@ -61,8 +61,8 @@
 </div>
 
 <div class="input-group">
-    <InputText class="form-control" @bind-Value="NewMessage" placeholder="Введите сообщение..." @onkeypress="HandleKeyPress" />
-    <button class="btn btn-primary" @onclick="SendMessage" disabled="@IsSending">Отправить</button>
+    <InputText class="form-control" @bind-Value="NewMessage" placeholder="@I18n.T("Введите сообщение...")" @onkeypress="HandleKeyPress" />
+    <button class="btn btn-primary" @onclick="SendMessage" disabled="@IsSending">@I18n.T("Отправить")</button>
 </div>
 
 @if (!string.IsNullOrEmpty(ErrorMessage))
@@ -72,7 +72,7 @@
 
 @code {
     private int ConversationId => int.TryParse(Nav.GetUriQuery("id"), out var id) ? id : 0;
-    private string ConversationTitle => ConversationId > 0 ? $"Диалог #{ConversationId}" : "Диалог";
+    private string ConversationTitle => ConversationId > 0 ? I18n.Format("Диалог #{0}", ConversationId) : I18n.T("Диалог");
     private int CurrentUserId => CurrentUser.User?.Id ?? 0;
     private bool IsTutor => CurrentUser.User?.Role == "Tutor";
     private StudentRequestDto? Request;
@@ -93,7 +93,7 @@
             if (result.IsSuccess)
                 Messages = result.Value?.ToList() ?? new();
             else
-                ErrorMessage = result.Detail ?? "Ошибка загрузки";
+                ErrorMessage = result.Detail ?? I18n.T("Ошибка загрузки");
         }
         catch (Exception ex)
         {
@@ -119,7 +119,7 @@
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Ошибка отправки";
+                ErrorMessage = result.Detail ?? I18n.T("Ошибка отправки");
             }
         }
         catch (Exception ex)
@@ -171,7 +171,7 @@
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Не удалось принять заявку.";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось принять заявку.");
             }
         }
         finally
@@ -193,7 +193,7 @@
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Не удалось отклонить заявку.";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось отклонить заявку.");
             }
         }
         finally
@@ -204,9 +204,9 @@
 
     private static string TranslateStatus(string status) => status switch
     {
-        "Pending" => "Ожидает ответа",
-        "Declined" => "Отклонён",
-        "Accepted" => "Принят",
+        "Pending" => I18n.T("Ожидает ответа"),
+        "Declined" => I18n.T("Отклонён"),
+        "Accepted" => I18n.T("Принят"),
         _ => status
     };
 }

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using TutorPupil.Application.Requests;
@@ -45,7 +46,8 @@ public class AccountService : IAccountService
             UserName = email,
             Email = email,
             FullName = fullName,
-            Role = normalizedRole
+            Role = normalizedRole,
+            PreferredUiLanguage = TutorPupil.Application.Resources.UiLanguages.FromCultureName(CultureInfo.CurrentUICulture.Name)
         };
 
         var result = await _users.CreateAsync(user, password);

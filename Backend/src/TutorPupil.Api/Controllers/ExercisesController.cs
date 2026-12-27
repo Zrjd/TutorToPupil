@@ -259,6 +259,69 @@ public class ExercisesController : ControllerBase
         return FromResult(result);
     }
 
+    /// <summary>Проверяет ответы словарного упражнения без сохранения попытки.</summary>
+    [HttpPost("{id:int}/test/vocabulary")]
+    [ProducesResponseType(typeof(ExerciseTestResultDto), 200)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
+    [ProducesResponseType(typeof(ProblemDetails), 403)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 409)]
+    public async Task<IActionResult> TestVocabulary(
+        int id,
+        [FromBody] SubmitVocabularyRequest request)
+    {
+        var userId = CurrentUserId;
+        if (userId is null)
+        {
+            return AccountNotLinked();
+        }
+
+        var result = await _exerciseService.TestVocabularyAsync(userId.Value, id, request);
+        return FromResult(result, value => Ok(value));
+    }
+
+    /// <summary>Проверяет ответы упражнения с пропусками без сохранения попытки.</summary>
+    [HttpPost("{id:int}/test/gap-fill")]
+    [ProducesResponseType(typeof(ExerciseTestResultDto), 200)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
+    [ProducesResponseType(typeof(ProblemDetails), 403)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 409)]
+    public async Task<IActionResult> TestGapFill(
+        int id,
+        [FromBody] SubmitGapFillRequest request)
+    {
+        var userId = CurrentUserId;
+        if (userId is null)
+        {
+            return AccountNotLinked();
+        }
+
+        var result = await _exerciseService.TestGapFillAsync(userId.Value, id, request);
+        return FromResult(result, value => Ok(value));
+    }
+
+    /// <summary>Проверяет ответы упражнения на сборку без сохранения попытки.</summary>
+    [HttpPost("{id:int}/test/sentence-build")]
+    [ProducesResponseType(typeof(ExerciseTestResultDto), 200)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
+    [ProducesResponseType(typeof(ProblemDetails), 403)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 409)]
+    public async Task<IActionResult> TestSentenceBuild(
+        int id,
+        [FromBody] SubmitSentenceBuildRequest request)
+    {
+        var userId = CurrentUserId;
+        if (userId is null)
+        {
+            return AccountNotLinked();
+        }
+
+        var result = await _exerciseService.TestSentenceBuildAsync(userId.Value, id, request);
+        return FromResult(result, value => Ok(value));
+    }
+
     private IActionResult FromResult<T>(ServiceResult<T> result, Func<T, IActionResult> onSuccess) =>
         result.IsSuccess ? onSuccess(result.Value!) : FromError(result.Error!.Value, result.Detail);
 

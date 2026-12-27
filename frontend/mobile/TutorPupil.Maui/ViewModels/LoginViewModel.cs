@@ -1,8 +1,10 @@
+using System.Diagnostics;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 using TutorPupil.Client.Contracts;
 using TutorPupil.Client.Services;
 using TutorPupil.Maui.Services;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -28,14 +30,15 @@ public partial class LoginViewModel : BaseViewModel
     public ICommand LoginCommand => new AsyncRelayCommand(LoginAsync);
     public ICommand NavigateToRegisterCommand => new Command(() => Shell.Current.GoToAsync("//register"));
     public ICommand ForgotPasswordCommand => new Command(() => Shell.Current.GoToAsync("forgot-password"));
+    public ICommand SwitchLanguageCommand => new AsyncRelayCommand<string>(SwitchLanguageAsync);
 
-    public string LoginButtonText => IsBusy ? "Вход…" : "Войти";
+    public string LoginButtonText => IsBusy ? I18n.T("Вход…") : I18n.T("Войти");
 
     public LoginViewModel(AuthService authService, IServiceProvider serviceProvider)
     {
         _authService = authService;
         _serviceProvider = serviceProvider;
-        Title = "Вход";
+        Title = I18n.T("Вход");
 
         PropertyChanged += (_, e) =>
         {
@@ -59,6 +62,19 @@ public partial class LoginViewModel : BaseViewModel
 
             if (result.IsSuccess)
             {
+                try
+                {
+                    var me = await _authService.GetMeAsync();
+                    if (me.IsSuccess && me.Value is not null)
+                    {
+                        LanguageManager.ApplyFromProfile(me.Value.PreferredUiLanguage);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"Profile language sync failed: {ex}");
+                }
+
                 var token = result.Value?.Token;
                 var role = JwtClaims.ReadRole(token);
                 AppSession.Role = role;
@@ -79,7 +95,7 @@ public partial class LoginViewModel : BaseViewModel
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Ошибка входа";
+                ErrorMessage = result.Detail ?? I18n.T("Ошибка входа");
             }
         }
         catch (Exception ex)
@@ -90,5 +106,17 @@ public partial class LoginViewModel : BaseViewModel
         {
             IsBusy = false;
         }
+    }
+
+    private async Task SwitchLanguageAsync(string? code)
+    {
+        if (string.IsNullOrWhiteSpace(code) ||
+            string.Equals(I18n.Normalize(code), I18n.CurrentLanguage, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        LanguageManager.ApplyLocal(code);
+        await ThemeManager.ReloadShellAsync("//login");
     }
 }

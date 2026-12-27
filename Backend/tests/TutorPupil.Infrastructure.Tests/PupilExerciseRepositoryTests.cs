@@ -38,7 +38,8 @@ public class PupilExerciseRepositoryTests
 
     private static async Task<(AssignmentEntity Assignment, List<int> ItemIds)>
         CreateVocabularyAssignmentAsync(
-            AppDbContext db, TutorEntity tutor, int? pupilId, int? groupId, DateTime? dueAt = null)
+            AppDbContext db, TutorEntity tutor, int? pupilId, int? groupId,
+            DateTime? dueAt = null, bool selfAssigned = false)
     {
         var exercise = NewExercise(tutor.Id, ExerciseTypes.Vocabulary, "Animals");
         db.Exercises.Add(exercise);
@@ -61,7 +62,8 @@ public class PupilExerciseRepositoryTests
             PupilId = pupilId,
             GroupId = groupId,
             AssignedAt = DateTime.UtcNow,
-            DueAt = dueAt
+            DueAt = dueAt,
+            IsSelfAssigned = selfAssigned
         };
         db.Assignments.Add(assignment);
         await db.SaveChangesAsync();
@@ -118,7 +120,26 @@ public class PupilExerciseRepositoryTests
         Assert.Equal(2, directItem.MaxScore);
         Assert.NotNull(directItem.LastSubmittedAt);
         Assert.True(directItem.IsLocked);
+        Assert.False(directItem.IsSelfAssigned);
         Assert.Contains(result.Value, a => a.AssignmentId == grouped.Assignment.Id);
+    }
+
+    [Fact]
+    public async Task GetAssignmentsAsync_reports_self_assigned_flag_for_public_catalog_assignments()
+    {
+        var (db, repository, pupil, tutor) = await CreateAsync();
+        await using var _db = db;
+
+        var teacher = await CreateVocabularyAssignmentAsync(_db, tutor, pupil.Id, null);
+        var self = await CreateVocabularyAssignmentAsync(_db, tutor, pupil.Id, null, selfAssigned: true);
+
+        var result = await repository.GetAssignmentsAsync(UserId);
+
+        Assert.True(result.IsSuccess);
+        var teacherItem = Assert.Single(result.Value!, a => a.AssignmentId == teacher.Assignment.Id);
+        var selfItem = Assert.Single(result.Value!, a => a.AssignmentId == self.Assignment.Id);
+        Assert.False(teacherItem.IsSelfAssigned);
+        Assert.True(selfItem.IsSelfAssigned);
     }
 
     [Fact]

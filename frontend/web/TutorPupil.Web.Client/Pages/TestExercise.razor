@@ -1,0 +1,328 @@
+@page "/testexercise"
+@inject IExerciseService ExerciseService
+@inject IMediaFileService MediaFileService
+@inject NavigationManager Nav
+
+<PageTitle>@I18n.T("Тест упражнения")</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>@(_detail?.Exercise.Title ?? I18n.T("Тест упражнения"))</h1>
+    <button class="btn btn-outline-secondary" @onclick="Load">@I18n.T("Обновить")</button>
+</div>
+
+<div class="alert alert-info py-2">
+    @I18n.T("Пробный запуск: попытка не сохраняется и не блокирует упражнение.")
+</div>
+
+@if (IsBusy && _detail == null)
+{
+    <div class="text-center py-4"><div class="spinner-border"></div></div>
+}
+else if (_detail == null)
+{
+    <div class="text-center py-4">@I18n.T("Загрузка...")</div>
+}
+else
+{
+    var ex = _detail;
+
+    @if (ex.Exercise.Type == "Vocabulary")
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2>@I18n.T("Словарное упражнение")</h2>
+                @foreach (var item in ex.VocabularyItems ?? Enumerable.Empty<VocabularyItemDto>())
+                {
+                    var imageSrc = MediaFileService.ResolveImageUrl(item.ImageUrl);
+                    <div class="row g-2 mb-2 align-items-center">
+                        @if (!string.IsNullOrWhiteSpace(imageSrc))
+                        {
+                            <div class="col-auto">
+                                <img src="@imageSrc" alt="@item.Word"
+                                     class="border rounded"
+                                     style="width:80px;height:80px;object-fit:contain;display:block;" />
+                            </div>
+                        }
+                        <div class="col-4"><strong>@item.Word</strong></div>
+                        <div class="col">
+                            <input class="form-control" placeholder="@I18n.T("Перевод")"
+                                   value="@VocabValue(item.Id)"
+                                   @oninput="e => OnVocabInput(item.Id, e)" />
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else if (ex.Exercise.Type == "GapFill")
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2>@I18n.T("Упражнение с пропусками")</h2>
+                @foreach (var item in ex.GapFillItems ?? Enumerable.Empty<GapFillItemDto>())
+                {
+                    <div class="mb-3 p-2 border rounded">
+                        <div class="mb-2">@item.Text</div>
+                        @foreach (var blank in (ex.GapFillBlanks ?? Enumerable.Empty<GapFillBlankDto>())
+                                             .Where(b => b.ItemId == item.Id)
+                                             .OrderBy(b => b.Position))
+                        {
+                            <input class="form-control form-control-sm mb-1"
+                                   placeholder="@(I18n.T("Пропуск") + " " + blank.Position)"
+                                   value="@GapValue(blank.Id)"
+                                   @oninput="e => OnGapInput(blank.Id, e)" />
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else if (ex.Exercise.Type == "SentenceBuild")
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2>@I18n.T("Сборка предложений")</h2>
+                @foreach (var item in ex.SentenceBuildItems ?? Enumerable.Empty<SentenceBuildItemDto>())
+                {
+                    var bank = (ex.SentenceBuildWords ?? Enumerable.Empty<SentenceBuildWordDto>())
+                               .Where(w => w.ItemId == item.Id)
+                               .OrderBy(w => w.BankOrder)
+                               .ToList();
+                    <div class="mb-3 p-2 border rounded">
+                        <div class="mb-2 text-muted">@I18n.T("Перевод:") @item.Translation</div>
+                        <div class="mb-2 p-2 border rounded bg-light" style="min-height:2.75rem"
+                             @ondrop="() => OnDropToAnswer(item.Id)" @ondrop:preventDefault
+                             @ondragover="OnDragOver" @ondragover:preventDefault>
+                            @if (Order(item.Id).Count == 0)
+                            {
+                                <span class="text-muted">@I18n.T("Соберите предложение из слов ниже")</span>
+                            }
+                            else
+                            {
+                                @foreach (var wordId in Order(item.Id))
+                                {
+                                    <button type="button" class="btn btn-sm btn-primary me-1 mb-1"
+                                            draggable="true"
+                                            @ondragstart="() => OnDragStart(item.Id, wordId, fromBank: false)"
+                                            @ondragend="ClearDrag"
+                                            @onclick="() => RemoveWord(item.Id, wordId)">
+                                        @WordText(ex, wordId)
+                                    </button>
+                                }
+                            }
+                        </div>
+                        <div class="p-1" style="min-height:2.25rem"
+                             @ondrop="() => OnDropToBank(item.Id)" @ondrop:preventDefault
+                             @ondragover="OnDragOver" @ondragover:preventDefault>
+                            @foreach (var w in bank)
+                            {
+                                var chosen = IsChosen(item.Id, w.Id);
+                                <button type="button" class="btn btn-sm btn-outline-secondary me-1 mb-1"
+                                        draggable="@(chosen ? "false" : "true")"
+                                        disabled="@chosen"
+                                        @ondragstart="() => OnDragStart(item.Id, w.Id, fromBank: true)"
+                                        @ondragend="ClearDrag"
+                                        @onclick="() => AddWord(item.Id, w.Id)">
+                                    @w.Word
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning">@I18n.T("Неизвестный тип упражнения:") @ex.Exercise.Type</div>
+    }
+
+    <button class="btn btn-success" disabled="@IsBusy" @onclick="Test">@I18n.T("Проверить ответы")</button>
+}
+
+@if (_result != null)
+{
+    <div class="card mt-3">
+        <div class="card-body">
+            <h2>@I18n.T("Результат:") @_result.Score / @_result.MaxScore</h2>
+            <ul class="list-group">
+                @foreach (var a in _result.Answers)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@a.Given</span>
+                        <span class="@(a.IsCorrect ? "text-success" : "text-danger")">
+                            @(a.IsCorrect ? I18n.T("верно") : I18n.T("неверно"))
+                        </span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(ErrorMessage))
+{
+    <div class="alert alert-danger mt-3">@ErrorMessage</div>
+}
+
+@code {
+    private int ExerciseId => int.TryParse(Nav.GetUriQuery("id"), out var id) ? id : 0;
+
+    private ExerciseDetailDto? _detail;
+    private ExerciseTestResultDto? _result;
+    private bool IsBusy;
+    private string? ErrorMessage;
+
+    private readonly Dictionary<int, string> _vocab = new();
+    private readonly Dictionary<int, string> _gap = new();
+    private readonly Dictionary<int, List<int>> _order = new();
+    private (int ItemId, int WordId, bool FromBank)? _drag;
+
+    private string VocabValue(int id) => _vocab.TryGetValue(id, out var v) ? v : string.Empty;
+    private void OnVocabInput(int id, ChangeEventArgs e) => _vocab[id] = e.Value?.ToString() ?? string.Empty;
+
+    private string GapValue(int id) => _gap.TryGetValue(id, out var v) ? v : string.Empty;
+    private void OnGapInput(int id, ChangeEventArgs e) => _gap[id] = e.Value?.ToString() ?? string.Empty;
+
+    private List<int> Order(int itemId)
+    {
+        if (!_order.TryGetValue(itemId, out var list))
+            _order[itemId] = list = new List<int>();
+        return list;
+    }
+
+    private bool IsChosen(int itemId, int wordId) =>
+        _order.TryGetValue(itemId, out var list) && list.Contains(wordId);
+
+    private void AddWord(int itemId, int wordId)
+    {
+        var list = Order(itemId);
+        if (!list.Contains(wordId))
+            list.Add(wordId);
+    }
+
+    private void RemoveWord(int itemId, int wordId) => Order(itemId).Remove(wordId);
+
+    private void OnDragStart(int itemId, int wordId, bool fromBank) =>
+        _drag = (itemId, wordId, fromBank);
+
+    private void OnDragOver(DragEventArgs _) { }
+
+    private void ClearDrag() => _drag = null;
+
+    private void OnDropToAnswer(int itemId)
+    {
+        if (_drag is not { } d || d.ItemId != itemId || !d.FromBank) { _drag = null; return; }
+        AddWord(itemId, d.WordId);
+        _drag = null;
+    }
+
+    private void OnDropToBank(int itemId)
+    {
+        if (_drag is not { } d || d.ItemId != itemId || d.FromBank) { _drag = null; return; }
+        RemoveWord(itemId, d.WordId);
+        _drag = null;
+    }
+
+    private static string WordText(ExerciseDetailDto detail, int wordId) =>
+        detail.SentenceBuildWords?.FirstOrDefault(w => w.Id == wordId)?.Word ?? "?";
+
+    private async Task Load()
+    {
+        if (ExerciseId == 0)
+        {
+            ErrorMessage = I18n.T("Не указан идентификатор упражнения");
+            return;
+        }
+
+        IsBusy = true;
+        ErrorMessage = null;
+        _result = null;
+        try
+        {
+            var result = await ExerciseService.GetByIdAsync(ExerciseId);
+            if (!result.IsSuccess)
+                result = await ExerciseService.GetPublicDetailAsync(ExerciseId);
+
+            if (result.IsSuccess)
+            {
+                _detail = result.Value;
+                _vocab.Clear();
+                _gap.Clear();
+                _order.Clear();
+            }
+            else
+            {
+                ErrorMessage = result.Detail ?? I18n.T("Ошибка загрузки");
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task Test()
+    {
+        if (_detail == null) return;
+
+        IsBusy = true;
+        ErrorMessage = null;
+        _result = null;
+        try
+        {
+            var detail = _detail;
+            var type = detail.Exercise.Type;
+            ServiceResult<ExerciseTestResultDto> result;
+
+            if (type == "Vocabulary")
+            {
+                var answers = (detail.VocabularyItems ?? Enumerable.Empty<VocabularyItemDto>())
+                    .Select(i => new VocabularyAnswer(i.Id, VocabValue(i.Id)))
+                    .ToList();
+                result = await ExerciseService.TestVocabularyAsync(
+                    ExerciseId, new SubmitVocabularyRequest(answers));
+            }
+            else if (type == "GapFill")
+            {
+                var answers = (detail.GapFillBlanks ?? Enumerable.Empty<GapFillBlankDto>())
+                    .Select(b => new GapFillAnswer(b.Id, GapValue(b.Id)))
+                    .ToList();
+                result = await ExerciseService.TestGapFillAsync(
+                    ExerciseId, new SubmitGapFillRequest(answers));
+            }
+            else if (type == "SentenceBuild")
+            {
+                var answers = (detail.SentenceBuildItems ?? Enumerable.Empty<SentenceBuildItemDto>())
+                    .Select(i => new SentenceBuildAnswer(i.Id, Order(i.Id).ToList()))
+                    .ToList();
+                result = await ExerciseService.TestSentenceBuildAsync(
+                    ExerciseId, new SubmitSentenceBuildRequest(answers));
+            }
+            else
+            {
+                ErrorMessage = I18n.Format("Неизвестный тип упражнения: {0}", type);
+                return;
+            }
+
+            if (result.IsSuccess)
+                _result = result.Value;
+            else
+                ErrorMessage = result.Detail ?? I18n.T("Ошибка проверки");
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    protected override async Task OnInitializedAsync() => await Load();
+}

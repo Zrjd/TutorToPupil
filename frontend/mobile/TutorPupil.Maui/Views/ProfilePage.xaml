@@ -5,37 +5,38 @@
              xmlns:behaviors="clr-namespace:TutorPupil.Maui.Behaviors"
              x:Class="TutorPupil.Maui.Views.ProfilePage"
              BackgroundColor="{DynamicResource PageBackgroundColor}"
-             Title="Профиль">
+             Title="{loc:Translate 'Профиль'}"
+             xmlns:loc="clr-namespace:TutorPupil.Maui.Localization">
 
     <ScrollView>
         <VerticalStackLayout Spacing="20" Padding="30" MaximumWidthRequest="600" HorizontalOptions="Fill">
 
-            <Label Text="Профиль" Style="{StaticResource PageTitle}" />
+            <Label Text="{loc:Translate 'Профиль'}" Style="{StaticResource PageTitle}" />
 
             <Frame Padding="15" BackgroundColor="{DynamicResource SurfaceColor}">
                 <VerticalStackLayout Spacing="10">
-                    <Label Text="{Binding UserName, StringFormat='Имя: {0}'}" FontSize="18" />
+                    <Label Text="{loc:LocBinding UserName, Format='Имя: {0}'}" FontSize="18" />
                     <Label Text="{Binding Email, StringFormat='Email: {0}'}" FontSize="16" />
-                    <Label Text="{Binding RoleDisplayName, StringFormat='Роль: {0}'}" FontSize="16" />
+                    <Label Text="{loc:LocBinding RoleDisplayName, Format='Роль: {0}'}" FontSize="16" />
                 </VerticalStackLayout>
             </Frame>
 
             <Frame Padding="15" BackgroundColor="{DynamicResource SurfaceColor}"
                    IsVisible="{Binding HasTutorProfile}">
                 <VerticalStackLayout Spacing="8">
-                    <Label Text="Профиль репетитора" Style="{StaticResource SectionTitle}" />
+                    <Label Text="{loc:Translate 'Профиль репетитора'}" Style="{StaticResource SectionTitle}" />
 
-                    <Label Text="Имя" Style="{StaticResource MutedLabel}" />
-                    <Entry Text="{Binding TutorName}" Placeholder="Имя">
+                    <Label Text="{loc:Translate 'Имя'}" Style="{StaticResource MutedLabel}" />
+                    <Entry Text="{Binding TutorName}" Placeholder="{loc:Translate 'Имя'}">
                         <Entry.Behaviors>
                             <behaviors:ScrollToFocusedBehavior />
                         </Entry.Behaviors>
                     </Entry>
 
-                    <Label Text="Краткое описание" Style="{StaticResource MutedLabel}" />
-                    <Editor Text="{Binding TutorBio}" Placeholder="О себе" HeightRequest="100" />
+                    <Label Text="{loc:Translate 'Краткое описание'}" Style="{StaticResource MutedLabel}" />
+                    <Editor Text="{Binding TutorBio}" Placeholder="{loc:Translate 'О себе'}" HeightRequest="100" />
 
-                    <Label Text="Уровни CEFR" Style="{StaticResource MutedLabel}" Margin="0,6,0,0" />
+                    <Label Text="{loc:Translate 'Уровни CEFR'}" Style="{StaticResource MutedLabel}" Margin="0,6,0,0" />
                     <VerticalStackLayout Spacing="2" BindableLayout.ItemsSource="{Binding Levels}">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="vm:LevelToggleItem">
@@ -47,7 +48,7 @@
                         </BindableLayout.ItemTemplate>
                     </VerticalStackLayout>
 
-                    <Button Text="Сохранить профиль" Command="{Binding SaveProfileCommand}" />
+                    <Button Text="{loc:Translate 'Сохранить профиль'}" Command="{Binding SaveProfileCommand}" />
 
                     <Label Text="{Binding AvailabilityText}" Style="{StaticResource MutedLabel}" />
                     <Button Text="{Binding AvailabilityButtonText}" Command="{Binding ToggleAvailabilityCommand}"
@@ -58,16 +59,26 @@
 
             <Frame Padding="15" BackgroundColor="{DynamicResource SurfaceColor}">
                 <VerticalStackLayout Spacing="6">
-                    <Label Text="Оформление" Style="{StaticResource SectionTitle}" />
+                    <Label Text="{loc:Translate 'language.label'}" Style="{StaticResource SectionTitle}" />
+                    <Picker Title="{loc:Translate 'language.label'}"
+                            ItemsSource="{Binding UiLanguages}"
+                            SelectedItem="{Binding SelectedLanguage}"
+                            ItemDisplayBinding="{Binding Display}" />
+                </VerticalStackLayout>
+            </Frame>
 
-                    <Label Text="Настроение" Style="{StaticResource MutedLabel}" Margin="0,8,0,0" />
-                    <Picker Title="Настроение"
+            <Frame Padding="15" BackgroundColor="{DynamicResource SurfaceColor}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="{loc:Translate 'Оформление'}" Style="{StaticResource SectionTitle}" />
+
+                    <Label Text="{loc:Translate 'Настроение'}" Style="{StaticResource MutedLabel}" Margin="0,8,0,0" />
+                    <Picker Title="{loc:Translate 'Настроение'}"
                             ItemsSource="{Binding Moods}"
                             SelectedItem="{Binding SelectedMood}"
                             ItemDisplayBinding="{Binding Display}" />
 
-                    <Label Text="Вариант" Style="{StaticResource MutedLabel}" Margin="0,8,0,0" />
-                    <Picker Title="Вариант"
+                    <Label Text="{loc:Translate 'Вариант'}" Style="{StaticResource MutedLabel}" Margin="0,8,0,0" />
+                    <Picker Title="{loc:Translate 'Вариант'}"
                             ItemsSource="{Binding Variants}"
                             SelectedItem="{Binding SelectedVariant}"
                             ItemDisplayBinding="{Binding Display}" />
@@ -81,9 +92,9 @@
             <Label Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}"
                    IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
 
-            <Button Text="Обновить" Command="{Binding RefreshCommand}" />
+            <Button Text="{loc:Translate 'Обновить'}" Command="{Binding RefreshCommand}" />
 
-            <Button Text="Выйти" Command="{Binding LogoutCommand}"
+            <Button Text="{loc:Translate 'Выйти'}" Command="{Binding LogoutCommand}"
                     BackgroundColor="{DynamicResource DangerColor}" />
 
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />

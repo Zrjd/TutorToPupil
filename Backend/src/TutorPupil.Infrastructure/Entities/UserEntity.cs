@@ -8,4 +8,5 @@ public class UserEntity : IdentityUser<int>
     // Можешь добавить свои поля:
     public string? FullName { get; set; }
     public string Role { get; set; } = "Pupil"; // "Tutor" или "Pupil"
+    public string? PreferredUiLanguage { get; set; }
 }

@@ -11,6 +11,9 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="FluentValidation" Version="12.2.0" />
+    <EmbeddedResource Include="Resources\ApiText.en.json"
+                      LogicalName="TutorPupil.Application.Resources.ApiText.en.json"
+                      WithCulture="false" />
   </ItemGroup>
   <!-- IdentityOptions для правил пароля и Microsoft.Extensions.Options. -->
   <ItemGroup>

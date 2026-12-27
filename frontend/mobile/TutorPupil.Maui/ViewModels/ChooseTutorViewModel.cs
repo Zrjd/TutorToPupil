@@ -5,6 +5,7 @@ using TutorPupil.Client.Contracts.DTO;
 using TutorPupil.Client.Contracts.Requests;
 using TutorPupil.Client.Services;
 using TutorPupil.Maui.Services;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -70,7 +71,7 @@ public partial class ChooseTutorViewModel : BaseListViewModel<TutorCardDto>
     public bool HasSelectedTutor => SelectedTutor is not null;
     public string SelectedTutorLevelsText => SelectedTutor is null
         ? string.Empty
-        : $"Уровни: {string.Join(", ", SelectedTutor.Levels)}";
+        : I18n.Format("Уровни: {0}", string.Join(", ", SelectedTutor.Levels));
 
     public bool IsEmpty => Items.Count == 0;
 
@@ -88,7 +89,7 @@ public partial class ChooseTutorViewModel : BaseListViewModel<TutorCardDto>
         _catalogService = catalogService;
         _inviteService = inviteService;
         _requestService = requestService;
-        Title = "Выбрать репетитора";
+        Title = I18n.T("Выбрать репетитора");
     }
 
     public async Task LoadAsync()
@@ -111,7 +112,7 @@ public partial class ChooseTutorViewModel : BaseListViewModel<TutorCardDto>
             }
             else
             {
-                ErrorMessage = ResultFormatting.Format(result, "Не удалось загрузить каталог.");
+                ErrorMessage = ResultFormatting.Format(result, I18n.T("Не удалось загрузить каталог."));
             }
         }
         catch (Exception ex)
@@ -147,7 +148,7 @@ public partial class ChooseTutorViewModel : BaseListViewModel<TutorCardDto>
     {
         if (string.IsNullOrWhiteSpace(InviteCodeInput))
         {
-            ErrorMessage = "Введите код приглашения.";
+            ErrorMessage = I18n.T("Введите код приглашения.");
             return;
         }
 
@@ -162,11 +163,11 @@ public partial class ChooseTutorViewModel : BaseListViewModel<TutorCardDto>
             {
                 _inviteCode = code;
                 SetSelectedTutor(result.Value);
-                SuccessMessage = "Приглашение найдено. Заполните запрос.";
+                SuccessMessage = I18n.T("Приглашение найдено. Заполните запрос.");
             }
             else
             {
-                ErrorMessage = ResultFormatting.Format(result, "Приглашение недействительно.");
+                ErrorMessage = ResultFormatting.Format(result, I18n.T("Приглашение недействительно."));
             }
         }
         catch (Exception ex)
@@ -183,7 +184,7 @@ public partial class ChooseTutorViewModel : BaseListViewModel<TutorCardDto>
     {
         if (SelectedTutor is null)
         {
-            ErrorMessage = "Выберите репетитора.";
+            ErrorMessage = I18n.T("Выберите репетитора.");
             return;
         }
 
@@ -205,7 +206,7 @@ public partial class ChooseTutorViewModel : BaseListViewModel<TutorCardDto>
             }
             else
             {
-                ErrorMessage = ResultFormatting.Format(result, "Не удалось отправить запрос.");
+                ErrorMessage = ResultFormatting.Format(result, I18n.T("Не удалось отправить запрос."));
             }
         }
         catch (Exception ex)

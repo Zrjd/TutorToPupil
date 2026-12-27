@@ -2,13 +2,18 @@
 @inject IStudentRequestService RequestService
 @inject CurrentUserState CurrentUser
 
-<PageTitle>Мои учителя · TutorPupil</PageTitle>
+<PageTitle>@I18n.T("Мои учителя · TutorPupil")</PageTitle>
 
-<h1 class="mb-3">Мои учителя</h1>
+<h1 class="mb-3">@I18n.T("Мои учителя")</h1>
+
+@if (!Denied)
+{
+    <KittenAssignmentWidget />
+}
 
 @if (Denied)
 {
-    <div class="alert alert-danger" role="alert">Нет доступа: страница только для ученика.</div>
+    <div class="alert alert-danger" role="alert">@I18n.T("Нет доступа: страница только для ученика.")</div>
 }
 else if (Loading)
 {
@@ -22,13 +27,13 @@ else
     }
 
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h4 mb-0">Активные репетиторы</h2>
-        <a class="btn btn-primary" href="/choose-tutor">Выбрать репетитора</a>
+        <h2 class="h4 mb-0">@I18n.T("Активные репетиторы")</h2>
+        <a class="btn btn-primary" href="/choose-tutor">@I18n.T("Выбрать репетитора")</a>
     </div>
 
     @if (Tutors.Count == 0)
     {
-        <div class="alert alert-info">Активных репетиторов пока нет. Открытые упражнения доступны в разделе «Задания».</div>
+        <div class="alert alert-info">@I18n.T("Активных репетиторов пока нет. Открытые упражнения доступны в разделе «Задания».")</div>
     }
     else
     {
@@ -43,23 +48,23 @@ else
                             {
                                 <p>@tutor.Bio</p>
                             }
-                            <p class="text-muted">Уровни: @string.Join(", ", tutor.Levels)</p>
+                            <p class="text-muted">@I18n.T("Уровни:") @string.Join(", ", tutor.Levels)</p>
                             <div class="d-flex gap-2 flex-wrap">
                                 @if (tutor.ConversationId > 0)
                                 {
-                                    <a class="btn btn-outline-primary" href="@($"/conversationdetail?id={tutor.ConversationId}")">Чат</a>
+                                    <a class="btn btn-outline-primary" href="@($"/conversationdetail?id={tutor.ConversationId}")">@I18n.T("Чат")</a>
                                 }
-                                <button class="btn btn-outline-danger" @onclick="() => StartEnding(tutor.TutorId)">Прекратить обучение</button>
+                                <button class="btn btn-outline-danger" @onclick="() => StartEnding(tutor.TutorId)">@I18n.T("Прекратить обучение")</button>
                             </div>
 
                             @if (EndingTutorId == tutor.TutorId)
                             {
                                 <div class="mt-3">
-                                    <label class="form-label" for="@($"end-reason-{tutor.TutorId}")">Причина прекращения</label>
+                                    <label class="form-label" for="@($"end-reason-{tutor.TutorId}")">@I18n.T("Причина прекращения")</label>
                                     <InputTextArea id="@($"end-reason-{tutor.TutorId}")" class="form-control" @bind-Value="EndReason" />
                                     <div class="mt-2 d-flex gap-2">
-                                        <button class="btn btn-danger" disabled="@IsBusy" @onclick="() => ConfirmEnd(tutor.TutorId)">Подтвердить</button>
-                                        <button class="btn btn-outline-secondary" @onclick="CancelEnding">Отмена</button>
+                                        <button class="btn btn-danger" disabled="@IsBusy" @onclick="() => ConfirmEnd(tutor.TutorId)">@I18n.T("Подтвердить")</button>
+                                        <button class="btn btn-outline-secondary" @onclick="CancelEnding">@I18n.T("Отмена")</button>
                                     </div>
                                 </div>
                             }
@@ -70,10 +75,10 @@ else
         </div>
     }
 
-    <h2 class="h4">Мои запросы</h2>
+    <h2 class="h4">@I18n.T("Мои запросы")</h2>
     @if (Requests.Count == 0)
     {
-        <p class="text-muted">Запросов пока нет.</p>
+        <p class="text-muted">@I18n.T("Запросов пока нет.")</p>
     }
     else
     {
@@ -81,10 +86,10 @@ else
             <table class="table">
                 <thead>
                     <tr>
-                        <th>Репетитор</th>
-                        <th>Цель</th>
-                        <th>Уровень</th>
-                        <th>Статус</th>
+                        <th>@I18n.T("Репетитор")</th>
+                        <th>@I18n.T("Цель")</th>
+                        <th>@I18n.T("Уровень")</th>
+                        <th>@I18n.T("Статус")</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -99,7 +104,7 @@ else
                             <td>
                                 @if (request.ConversationId > 0)
                                 {
-                                    <a href="@($"/conversationdetail?id={request.ConversationId}")">Открыть чат</a>
+                                    <a href="@($"/conversationdetail?id={request.ConversationId}")">@I18n.T("Открыть чат")</a>
                                 }
                             </td>
                         </tr>
@@ -144,7 +149,7 @@ else
         }
         else
         {
-            ErrorMessage = tutors.Detail ?? "Не удалось загрузить репетиторов.";
+            ErrorMessage = tutors.Detail ?? I18n.T("Не удалось загрузить репетиторов.");
         }
         if (requests.IsSuccess)
         {
@@ -169,7 +174,7 @@ else
     {
         if (string.IsNullOrWhiteSpace(EndReason))
         {
-            ErrorMessage = "Укажите причину прекращения обучения.";
+            ErrorMessage = I18n.T("Укажите причину прекращения обучения.");
             return;
         }
 
@@ -185,7 +190,7 @@ else
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Не удалось прекратить обучение.";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось прекратить обучение.");
             }
         }
         catch (Exception ex)
@@ -200,9 +205,9 @@ else
 
     private static string TranslateStatus(string status) => status switch
     {
-        "Pending" => "Ожидает ответа",
-        "Declined" => "Отклонён",
-        "Accepted" => "Принят",
+        "Pending" => I18n.T("Ожидает ответа"),
+        "Declined" => I18n.T("Отклонён"),
+        "Accepted" => I18n.T("Принят"),
         _ => status
     };
 }

@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Mail;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using TutorPupil.Application.Resources;
 using TutorPupil.Application.Services;
 using TutorPupil.Infrastructure.Configuration;
 
@@ -28,11 +29,13 @@ public sealed class SmtpEmailSender : IEmailSender
             throw new InvalidOperationException("SMTP не настроен.");
         }
 
+        var bodyTemplate = ApiText.Get(
+            "Для смены пароля перейдите по ссылке:\n{link}\n\nСсылка действует 1 час.");
         using var message = new MailMessage
         {
             From = new MailAddress(options.FromEmail, options.FromName),
-            Subject = "Восстановление пароля TutorPupil",
-            Body = $"Для смены пароля перейдите по ссылке:\n{link}\n\nСсылка действует 1 час.",
+            Subject = ApiText.Get("Восстановление пароля TutorPupil"),
+            Body = bodyTemplate.Replace("{link}", link),
             IsBodyHtml = false
         };
         message.To.Add(email);

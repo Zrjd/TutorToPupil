@@ -4,11 +4,11 @@
 @inject CurrentUserState CurrentUser
 @inject NavigationManager Nav
 
-<PageTitle>Каталог упражнений</PageTitle>
+<PageTitle>@I18n.T("Каталог упражнений")</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1>Каталог упражнений</h1>
-    <button class="btn btn-outline-secondary" @onclick="Load">Обновить</button>
+    <h1>@I18n.T("Каталог упражнений")</h1>
+    <button class="btn btn-outline-secondary" @onclick="Load">@I18n.T("Обновить")</button>
 </div>
 
 @if (IsBusy && Exercises == null)
@@ -20,25 +20,25 @@ else
     <div class="row mb-3">
         <div class="col-md-3">
             <select class="form-select" @bind="TypeFilter">
-                <option value="">Все типы</option>
+                <option value="">@I18n.T("Все типы")</option>
                 <option value="Vocabulary">@ExerciseTypeLabels.Get("Vocabulary")</option>
                 <option value="GapFill">@ExerciseTypeLabels.Get("GapFill")</option>
                 <option value="SentenceBuild">@ExerciseTypeLabels.Get("SentenceBuild")</option>
             </select>
         </div>
         <div class="col-md-6">
-            <input class="form-control" placeholder="Поиск по названию" @bind="SearchQuery" />
+            <input class="form-control" placeholder="@I18n.T("Поиск по названию")" @bind="SearchQuery" />
         </div>
         <div class="col-md-3">
-            <button class="btn btn-primary w-100" disabled="@IsBusy" @onclick="Load">Найти</button>
+            <button class="btn btn-primary w-100" disabled="@IsBusy" @onclick="Load">@I18n.T("Найти")</button>
         </div>
     </div>
 
     @if (IsTutor)
     {
         <div class="alert alert-info">
-            Чтобы выдать упражнение из каталога своему ученику, откройте раздел
-            <a href="/my-students">Мои ученики</a> и выберите его из группы «Общедоступные».
+            @I18n.T("Чтобы выдать упражнение из каталога своему ученику, откройте раздел")
+            <a href="/my-students">@I18n.T("Мои ученики")</a> @I18n.T("и выберите его из группы «Общедоступные».")
         </div>
     }
 
@@ -49,11 +49,11 @@ else
 
     @if (Exercises == null)
     {
-        <div class="text-center py-4">Загрузка...</div>
+        <div class="text-center py-4">@I18n.T("Загрузка...")</div>
     }
     else if (!Exercises.Any())
     {
-        <div class="text-center py-4 text-muted">Общедоступных упражнений нет</div>
+        <div class="text-center py-4 text-muted">@I18n.T("Общедоступных упражнений нет")</div>
     }
     else
     {
@@ -72,8 +72,15 @@ else
                                 <button class="btn btn-success w-100"
                                         disabled="@IsBusy"
                                         @onclick="() => TakeAsync(ex.Id)">
-                                    Взять упражнение
+                                    @I18n.T("Взять упражнение")
                                 </button>
+                            }
+                            @if (IsTutor)
+                            {
+                                <NavLink class="btn btn-outline-primary w-100"
+                                         href="@($"/testexercise?id={ex.Id}")">
+                                    @I18n.T("Тестировать")
+                                </NavLink>
                             }
                         </div>
                     </div>
@@ -108,7 +115,7 @@ else
             if (result.IsSuccess)
                 Exercises = result.Value?.ToList() ?? new();
             else
-                ErrorMessage = result.Detail ?? "Ошибка загрузки";
+                ErrorMessage = result.Detail ?? I18n.T("Ошибка загрузки");
         }
         catch (Exception ex)
         {
@@ -133,7 +140,7 @@ else
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Не удалось взять упражнение";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось взять упражнение");
             }
         }
         catch (Exception ex)

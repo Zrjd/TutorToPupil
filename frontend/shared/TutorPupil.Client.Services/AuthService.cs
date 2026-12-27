@@ -37,6 +37,12 @@ public class AuthService : ApiClient
     public Task<ServiceResult<CurrentUserDto>> GetMeAsync(CancellationToken ct = default) =>
         GetAsync<CurrentUserDto>("api/auth/me", ct);
 
+    /// <summary>Сохранить язык интерфейса в профиле пользователя.</summary>
+    public Task<ServiceResult<CurrentUserDto>> UpdateLanguageAsync(
+        string language, CancellationToken ct = default) =>
+        PutAsync<CurrentUserDto>("api/auth/me/language",
+            new UpdateUiLanguageRequest { Language = language }, ct);
+
     /// <summary>Запросить письмо восстановления пароля.</summary>
     public Task<ServiceResult<ForgotPasswordResponse>> ForgotPasswordAsync(
         ForgotPasswordRequest request, CancellationToken ct = default) =>

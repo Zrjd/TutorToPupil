@@ -5,10 +5,11 @@
              xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
              x:Class="TutorPupil.Maui.Views.PublicExercisesPage"
              BackgroundColor="{DynamicResource PageBackgroundColor}"
-             Title="Каталог упражнений">
+             Title="{loc:Translate 'Каталог упражнений'}"
+             xmlns:loc="clr-namespace:TutorPupil.Maui.Localization">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Обновить" Command="{Binding LoadPublicExercisesCommand}" />
+        <ToolbarItem Text="{loc:Translate 'Обновить'}" Command="{Binding LoadPublicExercisesCommand}" />
     </ContentPage.ToolbarItems>
 
     <Grid RowDefinitions="Auto,Auto,*,Auto">
@@ -16,17 +17,17 @@
         <Frame Grid.Row="0" Margin="16,12,16,8">
             <VerticalStackLayout Spacing="6">
                 <Picker ItemsSource="{Binding TypeFilters}" SelectedItem="{Binding SelectedTypeFilter}" />
-                <Entry Text="{Binding SearchQuery}" Placeholder="Поиск по названию" />
-                <Button Text="Найти" Command="{Binding LoadPublicExercisesCommand}" />
+                <Entry Text="{Binding SearchQuery}" Placeholder="{loc:Translate 'Поиск по названию'}" />
+                <Button Text="{loc:Translate 'Найти'}" Command="{Binding LoadPublicExercisesCommand}" />
             </VerticalStackLayout>
         </Frame>
 
         <Frame Grid.Row="1" Margin="16,0,16,8"
                IsVisible="{Binding IsTutor}">
             <VerticalStackLayout Spacing="4">
-                <Label Text="Чтобы выдать упражнение из каталога своему ученику, откройте раздел «Мои ученики» и выберите его из списка общедоступных."
+                <Label Text="{loc:Translate 'Чтобы выдать упражнение из каталога своему ученику, откройте раздел «Мои ученики» и выберите его из списка общедоступных.'}"
                        Style="{StaticResource MutedLabel}" />
-                <Button Text="Мои ученики" Style="{StaticResource LinkButton}"
+                <Button Text="{loc:Translate 'Мои ученики'}" Style="{StaticResource LinkButton}"
                         HorizontalOptions="Start"
                         Command="{Binding OpenMyStudentsCommand}" />
             </VerticalStackLayout>
@@ -45,9 +46,13 @@
                                 <Label Text="{Binding Title}" Style="{StaticResource CardTitle}" />
                                 <Label Text="{Binding Type, Converter={StaticResource ExerciseTypeLabelConverter}}"
                                        Style="{StaticResource MutedLabel}" />
-                                <Button Text="Взять упражнение"
+                                <Button Text="{loc:Translate 'Взять упражнение'}"
                                         IsVisible="{Binding Source={RelativeSource AncestorType={x:Type vm:PublicExercisesViewModel}}, Path=IsPupil}"
                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PublicExercisesViewModel}}, Path=TakeExerciseCommand}"
+                                        CommandParameter="{Binding .}" />
+                                <Button Text="{loc:Translate 'Тестировать'}"
+                                        IsVisible="{Binding Source={RelativeSource AncestorType={x:Type vm:PublicExercisesViewModel}}, Path=IsTutor}"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PublicExercisesViewModel}}, Path=TestExerciseCommand}"
                                         CommandParameter="{Binding .}" />
                             </VerticalStackLayout>
                         </Frame>

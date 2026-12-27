@@ -4,12 +4,13 @@
              xmlns:behaviors="clr-namespace:TutorPupil.Maui.Behaviors"
              x:Class="TutorPupil.Maui.Views.InvitePage"
              BackgroundColor="{DynamicResource PageBackgroundColor}"
-             Title="Приглашение">
+             Title="{loc:Translate 'Приглашение'}"
+             xmlns:loc="clr-namespace:TutorPupil.Maui.Localization">
 
     <Grid>
         <ScrollView IsVisible="{Binding Denied, Converter={StaticResource InverseBoolConverter}}">
             <VerticalStackLayout Spacing="14" Padding="20,20" MaximumWidthRequest="640" HorizontalOptions="Fill">
-                <Label Text="Приглашение репетитора" Style="{StaticResource PageTitle}" />
+                <Label Text="{loc:Translate 'Приглашение репетитора'}" Style="{StaticResource PageTitle}" />
 
                 <Label Text="{Binding SuccessMessage}" TextColor="{DynamicResource SuccessColor}"
                        IsVisible="{Binding SuccessMessage, Converter={StaticResource StringToBoolConverter}}" />
@@ -18,14 +19,14 @@
 
                 <Frame>
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Токен или ссылка приглашения" Style="{StaticResource SectionTitle}" />
-                        <Entry Text="{Binding InviteTokenInput}" Placeholder="Токен или ссылка .../invite/...">
+                        <Label Text="{loc:Translate 'Токен или ссылка приглашения'}" Style="{StaticResource SectionTitle}" />
+                        <Entry Text="{Binding InviteTokenInput}" Placeholder="{loc:Translate 'Токен или ссылка .../invite/...'}">
                             <Entry.Behaviors>
                                 <behaviors:ScrollToFocusedBehavior />
                             </Entry.Behaviors>
                         </Entry>
-                        <Button Text="Найти репетитора" Command="{Binding ResolveCommand}" />
-                        <Button Text="Есть код приглашения? Выбрать репетитора"
+                        <Button Text="{loc:Translate 'Найти репетитора'}" Command="{Binding ResolveCommand}" />
+                        <Button Text="{loc:Translate 'Есть код приглашения? Выбрать репетитора'}"
                                 Style="{StaticResource LinkButton}"
                                 Command="{Binding OpenChooseTutorCommand}" />
                     </VerticalStackLayout>
@@ -38,19 +39,19 @@
                                IsVisible="{Binding Tutor.Bio, Converter={StaticResource StringToBoolConverter}}" />
                         <Label Text="{Binding TutorLevelsText}" Style="{StaticResource MutedLabel}" />
 
-                        <Label Text="Цель обучения" Style="{StaticResource SectionTitle}" Margin="0,10,0,0" />
-                        <Editor Text="{Binding Goal}" Placeholder="Опишите цель обучения" HeightRequest="90" />
-                        <Label Text="Уровень" Style="{StaticResource SectionTitle}" />
-                        <Picker Title="Выберите уровень"
+                        <Label Text="{loc:Translate 'Цель обучения'}" Style="{StaticResource SectionTitle}" Margin="0,10,0,0" />
+                        <Editor Text="{Binding Goal}" Placeholder="{loc:Translate 'Опишите цель обучения'}" HeightRequest="90" />
+                        <Label Text="{loc:Translate 'Уровень'}" Style="{StaticResource SectionTitle}" />
+                        <Picker Title="{loc:Translate 'Выберите уровень'}"
                                 ItemsSource="{Binding Levels}"
                                 SelectedItem="{Binding SelectedLevel}" />
-                        <Button Text="Отправить запрос" Command="{Binding SubmitCommand}" />
+                        <Button Text="{loc:Translate 'Отправить запрос'}" Command="{Binding SubmitCommand}" />
                     </VerticalStackLayout>
                 </Frame>
             </VerticalStackLayout>
         </ScrollView>
 
-        <Label Text="Нет доступа: страница только для ученика."
+        <Label Text="{loc:Translate 'Нет доступа: страница только для ученика.'}"
                TextColor="{DynamicResource ErrorTextColor}"
                Margin="24"
                IsVisible="{Binding Denied}" />

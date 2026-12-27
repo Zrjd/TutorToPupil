@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
+             xmlns:behaviors="clr-namespace:TutorPupil.Maui.Behaviors"
+             x:Class="TutorPupil.Maui.Views.TestExercisePage"
+             BackgroundColor="{DynamicResource PageBackgroundColor}"
+             Title="{loc:Translate 'Тест упражнения'}"
+             xmlns:loc="clr-namespace:TutorPupil.Maui.Localization">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="{loc:Translate 'Обновить'}" Command="{Binding LoadCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="20" Padding="20,24" MaximumWidthRequest="720" HorizontalOptions="Fill">
+
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{Binding ExerciseTitle}" Style="{StaticResource PageTitle}" />
+                <Label Text="{Binding ExerciseType, Converter={StaticResource ExerciseTypeLabelConverter}}"
+                       Style="{StaticResource MutedLabel}" />
+                <Label Text="{loc:Translate 'Пробный запуск: попытка не сохраняется и не блокирует упражнение.'}"
+                       Style="{StaticResource MutedLabel}" />
+            </VerticalStackLayout>
+
+            <StackLayout IsVisible="{Binding ExerciseType, Converter={StaticResource EqualityConverter}, ConverterParameter='Vocabulary'}"
+                         Spacing="10">
+                <Label Text="{loc:Translate 'Введите перевод'}" Style="{StaticResource SectionTitle}" />
+                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding VocabularyAnswers}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:VocabularyAnswerItem">
+                            <Frame>
+                                <VerticalStackLayout Spacing="6">
+                                    <Image Source="{Binding ImageSource}"
+                                           HeightRequest="80" WidthRequest="80"
+                                           Aspect="AspectFit"
+                                           HorizontalOptions="Start"
+                                           IsVisible="{Binding HasImage}" />
+                                    <Label Text="{Binding Word}" Style="{StaticResource CardTitle}" />
+                                    <Entry Text="{Binding Answer}" Placeholder="{loc:Translate 'Перевод'}">
+                                        <Entry.Behaviors>
+                                            <behaviors:ScrollToFocusedBehavior />
+                                        </Entry.Behaviors>
+                                    </Entry>
+                                </VerticalStackLayout>
+                            </Frame>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </StackLayout>
+
+            <StackLayout IsVisible="{Binding ExerciseType, Converter={StaticResource EqualityConverter}, ConverterParameter='GapFill'}"
+                         Spacing="10">
+                <Label Text="{loc:Translate 'Заполните пропуски'}" Style="{StaticResource SectionTitle}" />
+                <Label Text="{loc:Translate 'Перетащите слово в пропуск. Или нажмите на слово, затем на пропуск.'}"
+                       Style="{StaticResource MutedLabel}" />
+
+                <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding GapFillSentences}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:GapFillSentenceItem">
+                            <Frame>
+                                <VerticalStackLayout Spacing="12">
+
+                                    <FlexLayout Wrap="Wrap" Direction="Row" AlignItems="Center"
+                                                BindableLayout.ItemsSource="{Binding Parts}">
+                                        <BindableLayout.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:GapFillPart">
+                                                <Grid Margin="0,0,2,4">
+                                                    <Label Text="{Binding Text}"
+                                                           IsVisible="{Binding IsText}"
+                                                           VerticalOptions="Center" />
+
+                                                    <Border IsVisible="{Binding IsSlot}"
+                                                            StrokeThickness="1"
+                                                            StrokeShape="RoundRectangle 10"
+                                                            Padding="12,6"
+                                                            MinimumWidthRequest="64">
+                                                        <Border.GestureRecognizers>
+                                                            <DropGestureRecognizer Drop="OnSlotDrop" />
+                                                            <TapGestureRecognizer Command="{Binding Slot.TapCommand}" />
+                                                        </Border.GestureRecognizers>
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="BackgroundColor" Value="{DynamicResource SurfaceMutedColor}" />
+                                                                <Setter Property="Stroke" Value="{DynamicResource BorderColor}" />
+                                                                <Setter Property="StrokeDashArray" Value="3,2" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger TargetType="Border" Binding="{Binding Slot.HasWord}" Value="True">
+                                                                        <Setter Property="BackgroundColor" Value="{DynamicResource PrimaryColor}" />
+                                                                        <Setter Property="Stroke" Value="{DynamicResource PrimaryColor}" />
+                                                                        <Setter Property="StrokeDashArray" Value="" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+
+                                                        <Label Text="{Binding Slot.DisplayText}"
+                                                               HorizontalOptions="Center"
+                                                               FontAttributes="Bold">
+                                                            <Label.Style>
+                                                                <Style TargetType="Label">
+                                                                    <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger TargetType="Label" Binding="{Binding Slot.HasWord}" Value="True">
+                                                                            <Setter Property="TextColor" Value="{DynamicResource OnPrimaryColor}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Label.Style>
+                                                        </Label>
+                                                    </Border>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </BindableLayout.ItemTemplate>
+                                    </FlexLayout>
+
+                                    <Border StrokeThickness="1"
+                                            StrokeShape="RoundRectangle 12"
+                                            Padding="10"
+                                            MinimumHeightRequest="54">
+                                        <Border.GestureRecognizers>
+                                            <DropGestureRecognizer Drop="OnBankDrop" />
+                                        </Border.GestureRecognizers>
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="BackgroundColor" Value="{DynamicResource SurfaceMutedColor}" />
+                                                <Setter Property="Stroke" Value="{DynamicResource BorderColor}" />
+                                            </Style>
+                                        </Border.Style>
+
+                                        <FlexLayout Wrap="Wrap" Direction="Row"
+                                                    BindableLayout.ItemsSource="{Binding Words}">
+                                            <BindableLayout.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:GapFillWordItem">
+                                                    <Frame Padding="14,8" Margin="0,0,8,8"
+                                                           CornerRadius="12" HasShadow="False"
+                                                           IsVisible="{Binding IsUsed, Converter={StaticResource InverseBoolConverter}}">
+                                                        <Frame.GestureRecognizers>
+                                                            <DragGestureRecognizer DragStarting="OnWordDragStarting" />
+                                                            <TapGestureRecognizer Command="{Binding TapCommand}" />
+                                                        </Frame.GestureRecognizers>
+                                                        <Frame.Style>
+                                                            <Style TargetType="Frame">
+                                                                <Setter Property="BackgroundColor" Value="{DynamicResource SurfaceColor}" />
+                                                                <Setter Property="BorderColor" Value="{DynamicResource BorderColor}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger TargetType="Frame" Binding="{Binding IsSelected}" Value="True">
+                                                                        <Setter Property="BackgroundColor" Value="{DynamicResource PrimaryColor}" />
+                                                                        <Setter Property="BorderColor" Value="{DynamicResource PrimaryColor}" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Frame.Style>
+
+                                                        <Label Text="{Binding Text}" FontAttributes="Bold">
+                                                            <Label.Style>
+                                                                <Style TargetType="Label">
+                                                                    <Setter Property="TextColor" Value="{DynamicResource TextPrimaryColor}" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                                                            <Setter Property="TextColor" Value="{DynamicResource OnPrimaryColor}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Label.Style>
+                                                        </Label>
+                                                    </Frame>
+                                                </DataTemplate>
+                                            </BindableLayout.ItemTemplate>
+                                        </FlexLayout>
+                                    </Border>
+
+                                </VerticalStackLayout>
+                            </Frame>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </StackLayout>
+
+            <StackLayout IsVisible="{Binding ExerciseType, Converter={StaticResource EqualityConverter}, ConverterParameter='SentenceBuild'}"
+                         Spacing="10">
+                <Label Text="{loc:Translate 'Соберите предложение'}" Style="{StaticResource SectionTitle}" />
+                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding SentenceBuildAnswers}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SentenceBuildAnswerItem">
+                            <Frame>
+                                <VerticalStackLayout Spacing="8">
+                                    <Label Text="{Binding Translation}" Style="{StaticResource CardTitle}" />
+
+                                    <Label Text="{Binding SelectedText}"
+                                           TextColor="{DynamicResource PrimaryColor}" />
+
+                                    <FlexLayout Wrap="Wrap" Direction="Row"
+                                                BindableLayout.ItemsSource="{Binding Words}">
+                                        <BindableLayout.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:SentenceBuildWordItem">
+                                                <Button Text="{Binding Display}"
+                                                        Command="{Binding ToggleCommand}"
+                                                        Margin="0,0,6,6"
+                                                        Padding="12,6"
+                                                        HeightRequest="40"
+                                                        FontSize="15">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button">
+                                                            <Setter Property="BackgroundColor" Value="{DynamicResource SurfaceMutedColor}" />
+                                                            <Setter Property="TextColor" Value="{DynamicResource TextPrimaryColor}" />
+                                                            <Setter Property="CornerRadius" Value="8" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                                                    <Setter Property="BackgroundColor" Value="{DynamicResource PrimaryColor}" />
+                                                                    <Setter Property="TextColor" Value="{DynamicResource OnPrimaryColor}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                            </DataTemplate>
+                                        </BindableLayout.ItemTemplate>
+                                    </FlexLayout>
+
+                                    <Button Text="{loc:Translate 'Сброс'}" Command="{Binding ClearCommand}"
+                                            Style="{StaticResource LinkButton}"
+                                            HorizontalOptions="Start" />
+                                </VerticalStackLayout>
+                            </Frame>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </StackLayout>
+
+            <Button Text="{loc:Translate 'Проверить ответы'}" Command="{Binding TestCommand}" />
+
+            <Frame IsVisible="{Binding HasResult}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="{Binding ResultSummary}" Style="{StaticResource SectionTitle}" />
+                    <VerticalStackLayout Spacing="2" BindableLayout.ItemsSource="{Binding ResultAnswers}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:AnswerBreakdownItem">
+                                <Label Text="{Binding Display}"
+                                       TextColor="{Binding Color}"
+                                       FontSize="14" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Frame>
+
+            <Label Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}"
+                   IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

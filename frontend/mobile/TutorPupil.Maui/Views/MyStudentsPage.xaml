@@ -5,23 +5,24 @@
              xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
              x:Class="TutorPupil.Maui.Views.MyStudentsPage"
              BackgroundColor="{DynamicResource PageBackgroundColor}"
-             Title="Мои ученики">
+             Title="{loc:Translate 'Мои ученики'}"
+             xmlns:loc="clr-namespace:TutorPupil.Maui.Localization">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Обновить" Command="{Binding LoadCommand}" />
+        <ToolbarItem Text="{loc:Translate 'Обновить'}" Command="{Binding LoadCommand}" />
     </ContentPage.ToolbarItems>
 
     <Grid>
         <ScrollView IsVisible="{Binding Denied, Converter={StaticResource InverseBoolConverter}}">
             <VerticalStackLayout Spacing="14" Padding="20,20" MaximumWidthRequest="720" HorizontalOptions="Fill">
-                <Label Text="Мои ученики" Style="{StaticResource PageTitle}" />
+                <Label Text="{loc:Translate 'Мои ученики'}" Style="{StaticResource PageTitle}" />
 
                 <Label Text="{Binding SuccessMessage}" TextColor="{DynamicResource SuccessColor}"
                        IsVisible="{Binding SuccessMessage, Converter={StaticResource StringToBoolConverter}}" />
                 <Label Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}"
                        IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
 
-                <Label Text="Активных учеников пока нет." Style="{StaticResource MutedLabel}"
+                <Label Text="{loc:Translate 'Активных учеников пока нет.'}" Style="{StaticResource MutedLabel}"
                        IsVisible="{Binding IsEmpty}" />
 
                 <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Items}">
@@ -30,9 +31,9 @@
                             <Frame>
                                 <VerticalStackLayout Spacing="4">
                                     <Label Text="{Binding Name}" Style="{StaticResource CardTitle}" />
-                                    <Label Text="{Binding StartedAt, StringFormat='Начало обучения: {0:dd.MM.yyyy HH:mm}'}"
+                                    <Label Text="{loc:LocBinding StartedAt, Format='Начало обучения: {0:dd.MM.yyyy HH:mm}'}"
                                            Style="{StaticResource MutedLabel}" />
-                                    <Button Text="Чат"
+                                    <Button Text="{loc:Translate 'Чат'}"
                                             Style="{StaticResource LinkButton}"
                                             HorizontalOptions="Start"
                                             IsVisible="{Binding ConversationId, Converter={StaticResource NotNullToBoolConverter}}"
@@ -46,24 +47,24 @@
 
                 <Frame IsVisible="{Binding HasExercises}">
                     <VerticalStackLayout Spacing="8">
-                        <Label Text="Индивидуальное задание" Style="{StaticResource SectionTitle}" />
-                        <Label Text="Ученик" Style="{StaticResource MutedLabel}" />
-                        <Picker Title="Выберите ученика"
+                        <Label Text="{loc:Translate 'Индивидуальное задание'}" Style="{StaticResource SectionTitle}" />
+                        <Label Text="{loc:Translate 'Ученик'}" Style="{StaticResource MutedLabel}" />
+                        <Picker Title="{loc:Translate 'Выберите ученика'}"
                                 ItemsSource="{Binding StudentOptions}"
                                 ItemDisplayBinding="{Binding Name}"
                                 SelectedItem="{Binding SelectedPupil}" />
-                        <Label Text="Упражнение" Style="{StaticResource MutedLabel}" />
-                        <Picker Title="Выберите упражнение"
+                        <Label Text="{loc:Translate 'Упражнение'}" Style="{StaticResource MutedLabel}" />
+                        <Picker Title="{loc:Translate 'Выберите упражнение'}"
                                 ItemsSource="{Binding ExerciseOptions}"
                                 ItemDisplayBinding="{Binding Display}"
                                 SelectedItem="{Binding SelectedExercise}" />
-                        <Button Text="Выдать задание" Command="{Binding AssignCommand}" />
+                        <Button Text="{loc:Translate 'Выдать задание'}" Command="{Binding AssignCommand}" />
                     </VerticalStackLayout>
                 </Frame>
             </VerticalStackLayout>
         </ScrollView>
 
-        <Label Text="Нет доступа: страница только для репетитора."
+        <Label Text="{loc:Translate 'Нет доступа: страница только для репетитора.'}"
                TextColor="{DynamicResource ErrorTextColor}"
                Margin="24"
                IsVisible="{Binding Denied}" />

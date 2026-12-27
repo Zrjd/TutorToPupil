@@ -1,11 +1,11 @@
 @page "/groups"
 @inject IGroupService GroupService
 
-<PageTitle>Мои группы</PageTitle>
+<PageTitle>@I18n.T("Мои группы")</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1>Мои группы</h1>
-    <button class="btn btn-primary" @onclick="OpenCreateDialog">Новая группа</button>
+    <h1>@I18n.T("Мои группы")</h1>
+    <button class="btn btn-primary" @onclick="OpenCreateDialog">@I18n.T("Новая группа")</button>
 </div>
 
 @if (IsBusy)
@@ -14,11 +14,11 @@
 }
 else if (groupList == null)
 {
-    <div class="text-center py-4">Загрузка...</div>
+    <div class="text-center py-4">@I18n.T("Загрузка...")</div>
 }
 else if (!groupList.Any())
 {
-    <div class="text-center py-4 text-muted">Групп нет</div>
+    <div class="text-center py-4 text-muted">@I18n.T("Групп нет")</div>
 }
 else
 {
@@ -29,12 +29,12 @@ else
                 <div class="card">
                     <div class="card-body">
                         <h2 class="card-title">@group.Name</h2>
-                        <p class="card-text">Создан: @group.CreatedAt.ToString("dd.MM.yyyy")</p>
+                        <p class="card-text">@I18n.T("Создан:") @group.CreatedAt.ToString("d", I18n.CurrentCulture)</p>
                         @if (group.IsArchived)
                         {
-                            <span class="badge bg-warning">В архиве</span>
+                            <span class="badge bg-warning">@I18n.T("В архиве")</span>
                         }
-                        <NavLink class="btn btn-outline-primary mt-2" href="@($"/groupdetail?id={group.Id}")">Открыть</NavLink>
+                        <NavLink class="btn btn-outline-primary mt-2" href="@($"/groupdetail?id={group.Id}")">@I18n.T("Открыть")</NavLink>
                     </div>
                 </div>
             </div>
@@ -55,9 +55,9 @@ else
              aria-modal="true"
              aria-labelledby="create-group-title"
              @onclick:stopPropagation="true">
-            <h2 id="create-group-title" class="dialog-title">Новая группа</h2>
+            <h2 id="create-group-title" class="dialog-title">@I18n.T("Новая группа")</h2>
             <form @onsubmit="SubmitCreateGroup" @onsubmit:preventDefault="true">
-                <label class="form-label" for="create-group-name">Введите название группы</label>
+                <label class="form-label" for="create-group-name">@I18n.T("Введите название группы")</label>
                 <input @ref="_groupNameInput"
                        id="create-group-name"
                        class="form-control"
@@ -69,9 +69,9 @@ else
                     <div class="alert alert-danger mt-3" role="alert">@_dialogError</div>
                 }
                 <div class="dialog-actions">
-                    <button type="button" class="btn btn-outline-secondary" @onclick="CloseCreateDialog">Отмена</button>
+                    <button type="button" class="btn btn-outline-secondary" @onclick="CloseCreateDialog">@I18n.T("Отмена")</button>
                     <button type="submit" class="btn btn-primary" disabled="@IsBusy">
-                        @(IsBusy ? "Создаём…" : "Создать")
+                        @(IsBusy ? I18n.T("Создаём…") : I18n.T("Создать"))
                     </button>
                 </div>
             </form>
@@ -126,7 +126,7 @@ else
         var name = _newGroupName.Trim();
         if (name.Length == 0)
         {
-            _dialogError = "Введите название группы.";
+            _dialogError = I18n.T("Введите название группы.");
             return;
         }
 
@@ -142,7 +142,7 @@ else
             }
             else
             {
-                _dialogError = result.Detail ?? "Ошибка создания";
+                _dialogError = result.Detail ?? I18n.T("Ошибка создания");
             }
         }
         catch (Exception ex)
@@ -164,7 +164,7 @@ else
             if (result.IsSuccess)
                 groupList = result.Value?.ToList() ?? new();
             else
-                ErrorMessage = result.Detail ?? "Ошибка загрузки";
+                ErrorMessage = result.Detail ?? I18n.T("Ошибка загрузки");
         }
         catch (Exception ex)
         {

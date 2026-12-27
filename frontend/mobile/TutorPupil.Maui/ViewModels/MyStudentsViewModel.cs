@@ -5,6 +5,7 @@ using TutorPupil.Client.Contracts.DTO;
 using TutorPupil.Client.Contracts.Requests;
 using TutorPupil.Client.Services;
 using TutorPupil.Maui.Services;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -60,7 +61,7 @@ public partial class MyStudentsViewModel : BaseListViewModel<ActiveStudentDto>
         _requestService = requestService;
         _exerciseService = exerciseService;
         _assignmentService = assignmentService;
-        Title = "Мои ученики";
+        Title = I18n.T("Мои ученики");
     }
 
     public async Task LoadAsync()
@@ -87,7 +88,7 @@ public partial class MyStudentsViewModel : BaseListViewModel<ActiveStudentDto>
             }
             else
             {
-                ErrorMessage = ResultFormatting.Format(studentsResult, "Не удалось загрузить учеников.");
+                ErrorMessage = ResultFormatting.Format(studentsResult, I18n.T("Не удалось загрузить учеников."));
             }
 
             ExerciseOptions.Clear();
@@ -99,14 +100,14 @@ public partial class MyStudentsViewModel : BaseListViewModel<ActiveStudentDto>
             }
             else if (mine.Detail is not null && ErrorMessage is null)
             {
-                ErrorMessage = ResultFormatting.Format(mine, "Не удалось загрузить упражнения.");
+                ErrorMessage = ResultFormatting.Format(mine, I18n.T("Не удалось загрузить упражнения."));
             }
 
             var publicExercises = await _exerciseService.GetPublicAsync();
             if (publicExercises.IsSuccess && publicExercises.Value is not null)
             {
                 foreach (var exercise in publicExercises.Value)
-                    ExerciseOptions.Add(new AssignmentExerciseOption(exercise.Id, $"Общедоступное: {exercise.Title}"));
+                    ExerciseOptions.Add(new AssignmentExerciseOption(exercise.Id, I18n.Format("Общедоступное: {0}", exercise.Title)));
             }
 
             SelectedExercise = null;
@@ -128,7 +129,7 @@ public partial class MyStudentsViewModel : BaseListViewModel<ActiveStudentDto>
         SuccessMessage = null;
         if (SelectedPupil is null || SelectedExercise is null)
         {
-            ErrorMessage = "Выберите ученика и упражнение.";
+            ErrorMessage = I18n.T("Выберите ученика и упражнение.");
             return;
         }
 
@@ -142,12 +143,12 @@ public partial class MyStudentsViewModel : BaseListViewModel<ActiveStudentDto>
             });
             if (result.IsSuccess)
             {
-                SuccessMessage = "Задание выдано.";
+                SuccessMessage = I18n.T("Задание выдано.");
                 SelectedExercise = null;
             }
             else
             {
-                ErrorMessage = ResultFormatting.Format(result, "Не удалось выдать задание.");
+                ErrorMessage = ResultFormatting.Format(result, I18n.T("Не удалось выдать задание."));
             }
         }
         catch (Exception ex)

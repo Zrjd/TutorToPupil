@@ -7,20 +7,22 @@
             <span class="brand-mark" aria-hidden="true">TP</span>
             <span class="brand-text">
                 <span class="brand-name">TutorPupil</span>
-                <span class="brand-note">учебная тетрадь</span>
+                <span class="brand-note">@I18n.T("учебная тетрадь")</span>
             </span>
         </a>
 
-        <nav class="nav-rail" aria-label="Основная навигация">
+        <nav class="nav-rail" aria-label="@I18n.T("Основная навигация")">
             @RenderLinks()
         </nav>
+
+        <LanguageSwitcher />
 
         <button type="button"
                 class="nav-toggle"
                 @onclick="ToggleMobileMenu"
                 aria-expanded="@(_showMobileMenu ? "true" : "false")"
                 aria-controls="mobile-nav">
-            <span class="sr-only">Меню разделов</span>
+            <span class="sr-only">@I18n.T("Меню разделов")</span>
             <span aria-hidden="true"></span>
             <span aria-hidden="true"></span>
             <span aria-hidden="true"></span>
@@ -29,7 +31,7 @@
 
     @if (_showMobileMenu)
     {
-        <nav id="mobile-nav" class="mobile-nav" aria-label="Мобильная навигация">
+        <nav id="mobile-nav" class="mobile-nav" aria-label="@I18n.T("Мобильная навигация")">
             @RenderLinks()
         </nav>
     }
@@ -38,7 +40,7 @@
         @Body
     </main>
 
-    <footer class="foot-note">TutorPupil · локальный стенд</footer>
+    <footer class="foot-note">@I18n.T("TutorPupil · локальный стенд")</footer>
 </div>
 
 @code {
@@ -57,30 +59,31 @@
         switch (role)
         {
             case "Admin":
-                AddLink(builder, "admin/password-resets", "Журнал сбросов");
-                AddLink(builder, "profile", "Профиль");
+                AddLink(builder, "admin/password-resets", I18n.T("Журнал сбросов"));
+                AddLink(builder, "profile", I18n.T("Профиль"));
                 break;
             case "Tutor":
-                AddLink(builder, "student-requests", "Заявки");
-                AddLink(builder, "my-students", "Мои ученики");
-                AddLink(builder, "invitations", "Приглашения");
-                AddLink(builder, "groups", "Группы");
-                AddLink(builder, "exercises", "Упражнения");
-                AddLink(builder, "dictionary", "Словарь");
-                AddLink(builder, "lessons", "Уроки");
-                AddLink(builder, "conversations", "Чат");
-                AddLink(builder, "profile", "Профиль");
+                AddLink(builder, "student-requests", I18n.T("Заявки"));
+                AddLink(builder, "my-students", I18n.T("Мои ученики"));
+                AddLink(builder, "invitations", I18n.T("Приглашения"));
+                AddLink(builder, "groups", I18n.T("Группы"));
+                AddLink(builder, "exercises", I18n.T("Упражнения"));
+                AddLink(builder, "public-exercises", I18n.T("Каталог упражнений"));
+                AddLink(builder, "dictionary", I18n.T("Словарь"));
+                AddLink(builder, "lessons", I18n.T("Уроки"));
+                AddLink(builder, "conversations", I18n.T("Чат"));
+                AddLink(builder, "profile", I18n.T("Профиль"));
                 break;
             case "Pupil":
-                AddLink(builder, "my-teachers", "Мои учителя");
-                AddLink(builder, "choose-tutor", "Выбрать репетитора");
-                AddLink(builder, "assignments", "Задания");
-                AddLink(builder, "public-exercises", "Каталог упражнений");
-                AddLink(builder, "conversations", "Чат");
-                AddLink(builder, "profile", "Профиль");
+                AddLink(builder, "my-teachers", I18n.T("Мои учителя"));
+                AddLink(builder, "choose-tutor", I18n.T("Выбрать репетитора"));
+                AddLink(builder, "assignments", I18n.T("Задания"));
+                AddLink(builder, "public-exercises", I18n.T("Каталог упражнений"));
+                AddLink(builder, "conversations", I18n.T("Чат"));
+                AddLink(builder, "profile", I18n.T("Профиль"));
                 break;
             default:
-                AddLink(builder, "login", "Вход");
+                AddLink(builder, "login", I18n.T("Вход"));
                 break;
         }
     };

@@ -25,4 +25,5 @@ public record PupilAssignmentListItemDto(
     int AttemptCount,
     int? BestScore,
     int MaxScore,
-    DateTime? LastSubmittedAt);
+    DateTime? LastSubmittedAt,
+    bool IsSelfAssigned);

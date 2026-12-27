@@ -5,16 +5,17 @@
              xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
              x:Class="TutorPupil.Maui.Views.ChooseTutorPage"
              BackgroundColor="{DynamicResource PageBackgroundColor}"
-             Title="Выбрать репетитора">
+             Title="{loc:Translate 'Выбрать репетитора'}"
+             xmlns:loc="clr-namespace:TutorPupil.Maui.Localization">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Обновить" Command="{Binding LoadCommand}" />
+        <ToolbarItem Text="{loc:Translate 'Обновить'}" Command="{Binding LoadCommand}" />
     </ContentPage.ToolbarItems>
 
     <Grid>
         <ScrollView IsVisible="{Binding Denied, Converter={StaticResource InverseBoolConverter}}">
             <VerticalStackLayout Spacing="14" Padding="20,20" MaximumWidthRequest="720" HorizontalOptions="Fill">
-                <Label Text="Выбрать репетитора" Style="{StaticResource PageTitle}" />
+                <Label Text="{loc:Translate 'Выбрать репетитора'}" Style="{StaticResource PageTitle}" />
 
                 <Label Text="{Binding SuccessMessage}" TextColor="{DynamicResource SuccessColor}"
                        IsVisible="{Binding SuccessMessage, Converter={StaticResource StringToBoolConverter}}" />
@@ -23,10 +24,10 @@
 
                 <Frame>
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Есть код приглашения?" Style="{StaticResource SectionTitle}" />
-                        <Entry Text="{Binding InviteCodeInput}" Placeholder="Код приглашения" />
-                        <Button Text="Найти репетитора" Command="{Binding ResolveCodeCommand}" />
-                        <Button Text="У меня ссылка или токен приглашения"
+                        <Label Text="{loc:Translate 'Есть код приглашения?'}" Style="{StaticResource SectionTitle}" />
+                        <Entry Text="{Binding InviteCodeInput}" Placeholder="{loc:Translate 'Код приглашения'}" />
+                        <Button Text="{loc:Translate 'Найти репетитора'}" Command="{Binding ResolveCodeCommand}" />
+                        <Button Text="{loc:Translate 'У меня ссылка или токен приглашения'}"
                                 Style="{StaticResource LinkButton}"
                                 Command="{Binding OpenInviteCommand}" />
                     </VerticalStackLayout>
@@ -38,18 +39,18 @@
                         <Label Text="{Binding SelectedTutor.Bio}"
                                IsVisible="{Binding SelectedTutor.Bio, Converter={StaticResource StringToBoolConverter}}" />
                         <Label Text="{Binding SelectedTutorLevelsText}" Style="{StaticResource MutedLabel}" />
-                        <Label Text="Цель обучения" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
-                        <Editor Text="{Binding Goal}" Placeholder="Опишите цель обучения" HeightRequest="90" />
-                        <Label Text="Уровень" Style="{StaticResource SectionTitle}" />
-                        <Picker Title="Выберите уровень"
+                        <Label Text="{loc:Translate 'Цель обучения'}" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
+                        <Editor Text="{Binding Goal}" Placeholder="{loc:Translate 'Опишите цель обучения'}" HeightRequest="90" />
+                        <Label Text="{loc:Translate 'Уровень'}" Style="{StaticResource SectionTitle}" />
+                        <Picker Title="{loc:Translate 'Выберите уровень'}"
                                 ItemsSource="{Binding Levels}"
                                 SelectedItem="{Binding SelectedLevel}" />
-                        <Button Text="Отправить запрос" Command="{Binding SubmitRequestCommand}" />
+                        <Button Text="{loc:Translate 'Отправить запрос'}" Command="{Binding SubmitRequestCommand}" />
                     </VerticalStackLayout>
                 </Frame>
 
-                <Label Text="Доступные репетиторы" Style="{StaticResource SectionTitle}" />
-                <Label Text="Доступных репетиторов пока нет." Style="{StaticResource MutedLabel}"
+                <Label Text="{loc:Translate 'Доступные репетиторы'}" Style="{StaticResource SectionTitle}" />
+                <Label Text="{loc:Translate 'Доступных репетиторов пока нет.'}" Style="{StaticResource MutedLabel}"
                        IsVisible="{Binding IsEmpty}" />
 
                 <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Items}">
@@ -61,7 +62,7 @@
                                     <Label Text="{Binding Bio}"
                                            IsVisible="{Binding Bio, Converter={StaticResource StringToBoolConverter}}" />
                                     <Label Text="{Binding Levels}" Style="{StaticResource MutedLabel}" />
-                                    <Button Text="Выбрать"
+                                    <Button Text="{loc:Translate 'Выбрать'}"
                                             Style="{StaticResource LinkButton}"
                                             HorizontalOptions="Start"
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ChooseTutorViewModel}}, Path=SelectTutorCommand}"
@@ -74,7 +75,7 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <Label Text="Нет доступа: страница только для ученика."
+        <Label Text="{loc:Translate 'Нет доступа: страница только для ученика.'}"
                TextColor="{DynamicResource ErrorTextColor}"
                Margin="24"
                IsVisible="{Binding Denied}" />

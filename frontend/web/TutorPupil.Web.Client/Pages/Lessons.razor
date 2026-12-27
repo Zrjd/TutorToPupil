@@ -1,10 +1,10 @@
 @page "/lessons"
 @inject ILessonService LessonService
 
-<PageTitle>Мои уроки</PageTitle>
+<PageTitle>@I18n.T("Мои уроки")</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1>Мои уроки</h1>
+    <h1>@I18n.T("Мои уроки")</h1>
 </div>
 
 @if (IsBusy)
@@ -13,11 +13,11 @@
 }
 else if (lessonList == null)
 {
-    <div class="text-center py-4">Загрузка...</div>
+    <div class="text-center py-4">@I18n.T("Загрузка...")</div>
 }
 else if (!lessonList.Any())
 {
-    <div class="text-center py-4 text-muted">Уроков нет</div>
+    <div class="text-center py-4 text-muted">@I18n.T("Уроков нет")</div>
 }
 else
 {
@@ -25,9 +25,9 @@ else
         <table class="table">
             <thead>
                 <tr>
-                    <th>Статус</th>
-                    <th>Время</th>
-                    <th>Длительность</th>
+                    <th>@I18n.T("Статус")</th>
+                    <th>@I18n.T("Время")</th>
+                    <th>@I18n.T("Длительность")</th>
                 </tr>
             </thead>
             <tbody>
@@ -37,8 +37,8 @@ else
                         <td>
                             <span class="badge @(lesson.Status == "Scheduled" ? "bg-primary" : "bg-secondary")">@lesson.Status</span>
                         </td>
-                        <td>@lesson.ScheduledAt.ToString("dd.MM.yyyy HH:mm")</td>
-                        <td>@lesson.DurationMinutes мин</td>
+                        <td>@lesson.ScheduledAt.ToString("g", I18n.CurrentCulture)</td>
+                        <td>@lesson.DurationMinutes @I18n.T("мин")</td>
                     </tr>
                 }
             </tbody>
@@ -66,7 +66,7 @@ else
             if (result.IsSuccess)
                 lessonList = result.Value?.ToList() ?? new();
             else
-                ErrorMessage = result.Detail ?? "Ошибка загрузки";
+                ErrorMessage = result.Detail ?? I18n.T("Ошибка загрузки");
         }
         catch (Exception ex)
         {

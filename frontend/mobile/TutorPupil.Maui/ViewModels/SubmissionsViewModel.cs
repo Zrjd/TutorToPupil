@@ -3,6 +3,7 @@ using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 using TutorPupil.Client.Contracts.DTO;
 using TutorPupil.Client.Services;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -16,7 +17,7 @@ public partial class SubmissionsViewModel : BaseListViewModel<SubmissionHistoryI
     public SubmissionsViewModel(IPupilExerciseService exerciseService)
     {
         _exerciseService = exerciseService;
-        Title = "История попыток";
+        Title = I18n.T("История попыток");
     }
 
     public void SetAssignmentId(int id) => _assignmentId = id;
@@ -25,7 +26,7 @@ public partial class SubmissionsViewModel : BaseListViewModel<SubmissionHistoryI
     {
         if (_assignmentId <= 0)
         {
-            ErrorMessage = "Не указан идентификатор задания";
+            ErrorMessage = I18n.T("Не указан идентификатор задания");
             Items = new ObservableCollection<SubmissionHistoryItem>();
             return;
         }
@@ -42,7 +43,7 @@ public partial class SubmissionsViewModel : BaseListViewModel<SubmissionHistoryI
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Не удалось загрузить попытки";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось загрузить попытки");
             }
         }
         catch (Exception ex)
@@ -71,18 +72,18 @@ public sealed class SubmissionHistoryItem
     public bool IsLate { get; }
     public ObservableCollection<AnswerBreakdownItem> Answers { get; }
 
-    public string AttemptLabel => $"Попытка №{Submission.AttemptNumber}";
+    public string AttemptLabel => I18n.Format("Попытка №{0}", Submission.AttemptNumber);
     public string StatusLabel => Submission.Status switch
     {
-        "Submitted" => "Сдана",
-        "InProgress" => "В процессе",
+        "Submitted" => I18n.T("Сдана"),
+        "InProgress" => I18n.T("В процессе"),
         _ => Submission.Status
     };
-    public string StartedText => $"Начата: {Submission.StartedAt.ToLocalTime():dd.MM.yyyy HH:mm}";
+    public string StartedText => I18n.Format("Начата: {0}", Submission.StartedAt.ToLocalTime().ToString("g", I18n.CurrentCulture));
     public string SubmittedText => Submission.SubmittedAt is null
-        ? "Сдана: —"
-        : $"Сдана: {Submission.SubmittedAt.Value.ToLocalTime():dd.MM.yyyy HH:mm}";
-    public string LateText => "Сдана после срока";
+        ? I18n.T("Сдана: —")
+        : I18n.Format("Сдана: {0}", Submission.SubmittedAt.Value.ToLocalTime().ToString("g", I18n.CurrentCulture));
+    public string LateText => I18n.T("Сдана после срока");
 }
 
 /// <summary>Строка разбора одного ответа.</summary>
@@ -92,8 +93,8 @@ public sealed class AnswerBreakdownItem
     {
         var given = string.IsNullOrWhiteSpace(answer.Given) ? "—" : answer.Given;
         Display = answer.IsCorrect
-            ? $"Вопрос #{answer.TargetId}: {given} — верно"
-            : $"Вопрос #{answer.TargetId}: {given} — неверно";
+            ? I18n.Format("Вопрос #{0}: {1} — верно", answer.TargetId, given)
+            : I18n.Format("Вопрос #{0}: {1} — неверно", answer.TargetId, given);
         Color = answer.IsCorrect ? Colors.ForestGreen : Colors.IndianRed;
     }
 

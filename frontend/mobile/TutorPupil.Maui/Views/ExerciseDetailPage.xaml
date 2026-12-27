@@ -4,10 +4,11 @@
              xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
              x:Class="TutorPupil.Maui.Views.ExerciseDetailPage"
              BackgroundColor="{DynamicResource PageBackgroundColor}"
-             Title="Упражнение">
+             Title="{loc:Translate 'Упражнение'}"
+             xmlns:loc="clr-namespace:TutorPupil.Maui.Localization">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Обновить" Command="{Binding LoadCommand}" />
+        <ToolbarItem Text="{loc:Translate 'Обновить'}" Command="{Binding LoadCommand}" />
     </ContentPage.ToolbarItems>
 
     <ScrollView>
@@ -17,26 +18,26 @@
                 <Label Text="{Binding Exercise.Title}" Style="{StaticResource PageTitle}" />
                 <Label Text="{Binding Exercise.Type, Converter={StaticResource ExerciseTypeLabelConverter}}"
                        Style="{StaticResource MutedLabel}" />
-                <Label Text="В архиве"
+                <Label Text="{loc:Translate 'В архиве'}"
                        Style="{StaticResource BadgeLabel}"
                        IsVisible="{Binding Exercise.IsArchived}"
                        HorizontalOptions="Start" />
-                <Label Text="Общедоступно"
+                <Label Text="{loc:Translate 'Общедоступно'}"
                        Style="{StaticResource BadgeLabel}"
                        IsVisible="{Binding Exercise.IsPublic}"
                        HorizontalOptions="Start" />
-                <Label Text="{Binding Exercise.SourceLanguage, StringFormat='Языки: {0}'}"
+                <Label Text="{loc:LocBinding Exercise.SourceLanguage, Format='Языки: {0}'}"
                        Style="{StaticResource MutedLabel}" />
                 <Label Text="{Binding Exercise.TargetLanguage, StringFormat='→ {0}'}"
                        Style="{StaticResource MutedLabel}" />
-                <Label Text="{Binding Exercise.CreatedAt, Converter={StaticResource LocalDateTimeConverter}, StringFormat='Создан: {0}'}"
+                <Label Text="{loc:LocBinding Exercise.CreatedAt, Converter={StaticResource LocalDateTimeConverter}, Format='Создан: {0}'}"
                        Style="{StaticResource MutedLabel}" />
-                <Label Text="{Binding Exercise.UpdatedAt, Converter={StaticResource LocalDateTimeConverter}, StringFormat='Изменён: {0}'}"
+                <Label Text="{loc:LocBinding Exercise.UpdatedAt, Converter={StaticResource LocalDateTimeConverter}, Format='Изменён: {0}'}"
                        Style="{StaticResource MutedLabel}" />
             </VerticalStackLayout>
 
             <StackLayout IsVisible="{Binding Exercise.Type, Converter={StaticResource EqualityConverter}, ConverterParameter='Vocabulary'}" Spacing="10">
-                <Label Text="Словарные элементы" Style="{StaticResource SectionTitle}" />
+                <Label Text="{loc:Translate 'Словарные элементы'}" Style="{StaticResource SectionTitle}" />
                 <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding VocabularyItems}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="dto:VocabularyItemDto">
@@ -52,7 +53,7 @@
             </StackLayout>
 
             <StackLayout IsVisible="{Binding Exercise.Type, Converter={StaticResource EqualityConverter}, ConverterParameter='GapFill'}" Spacing="10">
-                <Label Text="Предложения с пропусками" Style="{StaticResource SectionTitle}" />
+                <Label Text="{loc:Translate 'Предложения с пропусками'}" Style="{StaticResource SectionTitle}" />
                 <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding GapFillItems}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="dto:GapFillItemDto">
@@ -65,14 +66,14 @@
             </StackLayout>
 
             <StackLayout IsVisible="{Binding Exercise.Type, Converter={StaticResource EqualityConverter}, ConverterParameter='SentenceBuild'}" Spacing="10">
-                <Label Text="Предложения для сборки" Style="{StaticResource SectionTitle}" />
+                <Label Text="{loc:Translate 'Предложения для сборки'}" Style="{StaticResource SectionTitle}" />
                 <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding SentenceBuildItems}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="dto:SentenceBuildItemDto">
                             <Frame>
                                 <VerticalStackLayout Spacing="2">
-                                    <Label Text="{Binding Original, StringFormat='Оригинал: {0}'}" />
-                                    <Label Text="{Binding Translation, StringFormat='Перевод: {0}'}"
+                                    <Label Text="{loc:LocBinding Original, Format='Оригинал: {0}'}" />
+                                    <Label Text="{loc:LocBinding Translation, Format='Перевод: {0}'}"
                                            Style="{StaticResource MutedLabel}" />
                                 </VerticalStackLayout>
                             </Frame>
@@ -81,21 +82,23 @@
                 </VerticalStackLayout>
             </StackLayout>
 
-            <Button Text="Редактировать" Command="{Binding EditCommand}" />
+            <Button Text="{loc:Translate 'Редактировать'}" Command="{Binding EditCommand}" />
 
-            <Button Text="Вернуть из архива" Command="{Binding UnarchiveCommand}"
+            <Button Text="{loc:Translate 'Тестировать'}" Command="{Binding TestCommand}" />
+
+            <Button Text="{loc:Translate 'Вернуть из архива'}" Command="{Binding UnarchiveCommand}"
                     IsVisible="{Binding Exercise.IsArchived}"
                     BackgroundColor="{DynamicResource SuccessColor}" />
 
-            <Button Text="В архив" Command="{Binding ArchiveCommand}"
+            <Button Text="{loc:Translate 'В архив'}" Command="{Binding ArchiveCommand}"
                     IsVisible="{Binding Exercise.IsArchived, Converter={StaticResource InverseBoolConverter}}"
                     BackgroundColor="{DynamicResource WarningColor}" />
 
-            <Button Text="Сделать общедоступным" Command="{Binding PublishCommand}"
+            <Button Text="{loc:Translate 'Сделать общедоступным'}" Command="{Binding PublishCommand}"
                     IsVisible="{Binding Exercise.IsPublic, Converter={StaticResource InverseBoolConverter}}"
                     BackgroundColor="{DynamicResource SuccessColor}" />
 
-            <Button Text="Снять с публикации" Command="{Binding UnpublishCommand}"
+            <Button Text="{loc:Translate 'Снять с публикации'}" Command="{Binding UnpublishCommand}"
                     IsVisible="{Binding Exercise.IsPublic}"
                     BackgroundColor="{DynamicResource WarningColor}" />
 

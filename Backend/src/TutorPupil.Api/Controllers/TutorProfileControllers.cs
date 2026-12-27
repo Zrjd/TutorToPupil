@@ -13,7 +13,7 @@ public class LevelsController : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType(typeof(IReadOnlyList<LevelDto>), 200)]
-    public IActionResult Get() => Ok(CefrLevels.All);
+    public IActionResult Get() => Ok(CefrLevels.LocalizedAll);
 }
 
 [ApiController]

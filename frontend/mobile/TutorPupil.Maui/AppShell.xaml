@@ -11,87 +11,88 @@
        Shell.UnselectedColor="{DynamicResource ShellUnselectedColor}"
        Shell.DisabledColor="{DynamicResource TextSecondaryColor}"
        Shell.FlyoutBackgroundColor="{DynamicResource SurfaceColor}"
-       Title="TutorPupil">
+       Title="TutorPupil"
+             xmlns:loc="clr-namespace:TutorPupil.Maui.Localization">
 
     <ShellContent x:Name="LoginItem"
-                  Title="Вход"
+                  Title="{loc:Translate 'Вход'}"
                   FlyoutItemIsVisible="False"
                   ContentTemplate="{DataTemplate views:LoginPage}"
                   Route="login" />
 
     <ShellContent x:Name="RegisterItem"
-                  Title="Регистрация"
+                  Title="{loc:Translate 'Регистрация'}"
                   FlyoutItemIsVisible="False"
                   ContentTemplate="{DataTemplate views:RegisterPage}"
                   Route="register" />
 
     <ShellContent x:Name="StudentRequestsItem"
-                  Title="Заявки"
+                  Title="{loc:Translate 'Заявки'}"
                   ContentTemplate="{DataTemplate views:StudentRequestsPage}"
                   Route="student-requests" />
 
     <ShellContent x:Name="MyStudentsItem"
-                  Title="Мои ученики"
+                  Title="{loc:Translate 'Мои ученики'}"
                   ContentTemplate="{DataTemplate views:MyStudentsPage}"
                   Route="my-students" />
 
     <ShellContent x:Name="InvitationsItem"
-                  Title="Приглашения"
+                  Title="{loc:Translate 'Приглашения'}"
                   ContentTemplate="{DataTemplate views:InvitationsPage}"
                   Route="invitations" />
 
     <ShellContent x:Name="GroupsItem"
-                  Title="Группы"
+                  Title="{loc:Translate 'Группы'}"
                   ContentTemplate="{DataTemplate views:GroupsPage}"
                   Route="groups" />
 
     <ShellContent x:Name="ExercisesItem"
-                  Title="Упражнения"
+                  Title="{loc:Translate 'Упражнения'}"
                   ContentTemplate="{DataTemplate views:ExercisesPage}"
                   Route="exercises" />
 
     <ShellContent x:Name="DictionaryItem"
-                  Title="Словарь"
+                  Title="{loc:Translate 'Словарь'}"
                   ContentTemplate="{DataTemplate views:DictionaryPage}"
                   Route="dictionary" />
 
     <ShellContent x:Name="LessonsItem"
-                  Title="Уроки"
+                  Title="{loc:Translate 'Уроки'}"
                   ContentTemplate="{DataTemplate views:LessonsPage}"
                   Route="lessons" />
 
     <ShellContent x:Name="MyTeachersItem"
-                  Title="Мои учителя"
+                  Title="{loc:Translate 'Мои учителя'}"
                   ContentTemplate="{DataTemplate views:MyTeachersPage}"
                   Route="my-teachers" />
 
     <ShellContent x:Name="ChooseTutorItem"
-                  Title="Выбрать репетитора"
+                  Title="{loc:Translate 'Выбрать репетитора'}"
                   ContentTemplate="{DataTemplate views:ChooseTutorPage}"
                   Route="choose-tutor" />
 
     <ShellContent x:Name="AssignmentsItem"
-                  Title="Задания"
+                  Title="{loc:Translate 'Задания'}"
                   ContentTemplate="{DataTemplate views:AssignmentsPage}"
                   Route="assignments" />
 
     <ShellContent x:Name="PublicExercisesItem"
-                  Title="Каталог упражнений"
+                  Title="{loc:Translate 'Каталог упражнений'}"
                   ContentTemplate="{DataTemplate views:PublicExercisesPage}"
                   Route="public-exercises" />
 
     <ShellContent x:Name="AdminResetsItem"
-                  Title="Журнал сбросов"
+                  Title="{loc:Translate 'Журнал сбросов'}"
                   ContentTemplate="{DataTemplate views:AdminPasswordResetsPage}"
                   Route="admin-resets" />
 
     <ShellContent x:Name="ChatItem"
-                  Title="Чат"
+                  Title="{loc:Translate 'Чат'}"
                   ContentTemplate="{DataTemplate views:ChatPage}"
                   Route="chat" />
 
     <ShellContent x:Name="ProfileItem"
-                  Title="Профиль"
+                  Title="{loc:Translate 'Профиль'}"
                   ContentTemplate="{DataTemplate views:ProfilePage}"
                   Route="profile" />
 

@@ -5,6 +5,7 @@ using TutorPupil.Client.Contracts.DTO;
 using TutorPupil.Client.Contracts.Requests;
 using TutorPupil.Client.Services;
 using TutorPupil.Maui.Services;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -68,10 +69,10 @@ public partial class ChatViewModel : BaseListViewModel<MessageDto>
     public bool CanDeclineRequest => CanManageRequest && Request?.Status == "Pending";
     public string RequestStatusText => Request is null
         ? string.Empty
-        : $"Заявка: {ResultFormatting.RequestStatus(Request.Status)}";
+        : I18n.Format("Заявка: {0}", ResultFormatting.RequestStatus(Request.Status));
     public string RequestGoalText => Request is null
         ? string.Empty
-        : $"Цель: {Request.Goal} · Уровень: {Request.LevelCode}";
+        : I18n.Format("Цель: {0} · Уровень: {1}", Request.Goal, Request.LevelCode);
 
     public ICommand LoadCommand => new AsyncRelayCommand(LoadConversationsAsync);
     public ICommand SendMessageCommand => new AsyncRelayCommand(SendMessageAsync);
@@ -84,7 +85,7 @@ public partial class ChatViewModel : BaseListViewModel<MessageDto>
     {
         _conversationService = conversationService;
         _requestService = requestService;
-        Title = "Чат";
+        Title = I18n.T("Чат");
     }
 
     public void SetConversationId(int id)
@@ -101,7 +102,7 @@ public partial class ChatViewModel : BaseListViewModel<MessageDto>
             var result = await _conversationService.GetMineAsync();
             if (!result.IsSuccess || result.Value is null)
             {
-                ErrorMessage = result.Detail ?? "Не удалось загрузить беседы";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось загрузить беседы");
                 return;
             }
 
@@ -113,10 +114,10 @@ public partial class ChatViewModel : BaseListViewModel<MessageDto>
             foreach (var conversation in result.Value)
             {
                 var title = string.IsNullOrWhiteSpace(conversation.Title)
-                    ? (conversation.Kind == "Direct" ? "Личный диалог" : "Групповой чат")
+                    ? (conversation.Kind == "Direct" ? I18n.T("Личный диалог") : I18n.T("Групповой чат"))
                     : conversation.Title;
                 var preview = conversation.LastMessage is null
-                    ? conversation.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                    ? conversation.CreatedAt.ToLocalTime().ToString("g", I18n.CurrentCulture)
                     : $"{conversation.LastMessage.SenderUserId}: {conversation.LastMessage.Body}";
                 Conversations.Add(new ConversationOption(conversation.Id, title, preview));
             }
@@ -127,7 +128,7 @@ public partial class ChatViewModel : BaseListViewModel<MessageDto>
                 target = Conversations.FirstOrDefault(c => c.Id == targetId);
                 if (target is null)
                 {
-                    target = new ConversationOption(targetId, $"Диалог #{targetId}", string.Empty);
+                    target = new ConversationOption(targetId, I18n.Format("Диалог #{0}", targetId), string.Empty);
                     Conversations.Add(target);
                 }
             }
@@ -192,7 +193,7 @@ public partial class ChatViewModel : BaseListViewModel<MessageDto>
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Не удалось загрузить сообщения";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось загрузить сообщения");
             }
         }
         catch (Exception ex)
@@ -230,7 +231,7 @@ public partial class ChatViewModel : BaseListViewModel<MessageDto>
     {
         if (_conversationId <= 0)
         {
-            ErrorMessage = "Сначала выберите беседу";
+            ErrorMessage = I18n.T("Сначала выберите беседу");
             return;
         }
 
@@ -250,7 +251,7 @@ public partial class ChatViewModel : BaseListViewModel<MessageDto>
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Не удалось отправить сообщение";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось отправить сообщение");
             }
         }
         catch (Exception ex)
@@ -277,7 +278,7 @@ public partial class ChatViewModel : BaseListViewModel<MessageDto>
             }
             else
             {
-                ErrorMessage = ResultFormatting.Format(result, "Не удалось принять заявку.");
+                ErrorMessage = ResultFormatting.Format(result, I18n.T("Не удалось принять заявку."));
             }
         }
         catch (Exception ex)
@@ -304,7 +305,7 @@ public partial class ChatViewModel : BaseListViewModel<MessageDto>
             }
             else
             {
-                ErrorMessage = ResultFormatting.Format(result, "Не удалось отклонить заявку.");
+                ErrorMessage = ResultFormatting.Format(result, I18n.T("Не удалось отклонить заявку."));
             }
         }
         catch (Exception ex)

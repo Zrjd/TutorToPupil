@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using TutorPupil.Client.Contracts.DTO;
 using TutorPupil.Client.Contracts.Requests;
 using TutorPupil.Client.Services;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -35,6 +36,7 @@ public partial class ExerciseDetailViewModel : BaseViewModel
 
     public ICommand LoadCommand => new AsyncRelayCommand(LoadAsync);
     public ICommand EditCommand => new AsyncRelayCommand(EditAsync);
+    public ICommand TestCommand => new AsyncRelayCommand(TestAsync);
     public ICommand ArchiveCommand => new AsyncRelayCommand(ArchiveAsync);
     public ICommand UnarchiveCommand => new AsyncRelayCommand(UnarchiveAsync);
     public ICommand PublishCommand => new AsyncRelayCommand(PublishAsync);
@@ -43,7 +45,7 @@ public partial class ExerciseDetailViewModel : BaseViewModel
     public ExerciseDetailViewModel(IExerciseService exerciseService)
     {
         _exerciseService = exerciseService;
-        Title = "Упражнение";
+        Title = I18n.T("Упражнение");
     }
 
     public void SetExerciseId(int id) => _exerciseId = id;
@@ -59,12 +61,12 @@ public partial class ExerciseDetailViewModel : BaseViewModel
             {
                 Detail = result.Value;
                 Exercise = Detail.Exercise;
-                Title = Exercise?.Title ?? "Упражнение";
+                Title = Exercise?.Title ?? I18n.T("Упражнение");
                 PopulateContent();
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Не удалось загрузить упражнение";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось загрузить упражнение");
             }
         }
         catch (Exception ex)
@@ -119,6 +121,12 @@ public partial class ExerciseDetailViewModel : BaseViewModel
         await Shell.Current.GoToAsync($"createexercise?id={Exercise.Id}&type={Exercise.Type}");
     }
 
+    private async Task TestAsync()
+    {
+        if (_exerciseId <= 0) return;
+        await Shell.Current.GoToAsync($"testexercise?id={_exerciseId}");
+    }
+
     private async Task ArchiveAsync()
     {
         IsBusy = true;
@@ -128,7 +136,7 @@ public partial class ExerciseDetailViewModel : BaseViewModel
             if (result.IsSuccess)
                 await Shell.Current.GoToAsync("..");
             else
-                ErrorMessage = result.Detail ?? "Ошибка архивации";
+                ErrorMessage = result.Detail ?? I18n.T("Ошибка архивации");
         }
         catch (Exception ex)
         {
@@ -149,7 +157,7 @@ public partial class ExerciseDetailViewModel : BaseViewModel
             if (result.IsSuccess)
                 await Shell.Current.GoToAsync("..");
             else
-                ErrorMessage = result.Detail ?? "Ошибка разархивации";
+                ErrorMessage = result.Detail ?? I18n.T("Ошибка разархивации");
         }
         catch (Exception ex)
         {
@@ -171,7 +179,7 @@ public partial class ExerciseDetailViewModel : BaseViewModel
             if (result.IsSuccess)
                 await LoadAsync();
             else
-                ErrorMessage = result.Detail ?? "Ошибка публикации";
+                ErrorMessage = result.Detail ?? I18n.T("Ошибка публикации");
         }
         catch (Exception ex)
         {
@@ -193,7 +201,7 @@ public partial class ExerciseDetailViewModel : BaseViewModel
             if (result.IsSuccess)
                 await LoadAsync();
             else
-                ErrorMessage = result.Detail ?? "Ошибка снятия с публикации";
+                ErrorMessage = result.Detail ?? I18n.T("Ошибка снятия с публикации");
         }
         catch (Exception ex)
         {

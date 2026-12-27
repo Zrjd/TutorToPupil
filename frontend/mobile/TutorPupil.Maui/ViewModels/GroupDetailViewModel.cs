@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using TutorPupil.Client.Contracts.DTO;
 using TutorPupil.Client.Contracts.Requests;
 using TutorPupil.Client.Services;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -33,7 +34,7 @@ public partial class GroupDetailViewModel : BaseViewModel
     public bool IsArchived => Group?.IsArchived == true;
     public string GroupCreatedText => Group is null
         ? string.Empty
-        : $"Создана: {Group.CreatedAt.ToLocalTime():dd.MM.yyyy HH:mm}";
+        : I18n.Format("Создана: {0}", Group.CreatedAt.ToLocalTime().ToString("g", I18n.CurrentCulture));
 
     public string GroupName
     {
@@ -70,7 +71,7 @@ public partial class GroupDetailViewModel : BaseViewModel
     {
         _groupService = groupService;
         _studentService = studentService;
-        Title = "Группа";
+        Title = I18n.T("Группа");
     }
 
     public void SetGroupId(int id) => _groupId = id;
@@ -94,7 +95,7 @@ public partial class GroupDetailViewModel : BaseViewModel
     {
         if (_groupId <= 0)
         {
-            ErrorMessage = "Группа не найдена.";
+            ErrorMessage = I18n.T("Группа не найдена.");
             return;
         }
 
@@ -116,7 +117,7 @@ public partial class GroupDetailViewModel : BaseViewModel
         }
         else
         {
-            ErrorMessage = result.Detail ?? "Не удалось загрузить группу";
+            ErrorMessage = result.Detail ?? I18n.T("Не удалось загрузить группу");
         }
     }
 
@@ -156,7 +157,7 @@ public partial class GroupDetailViewModel : BaseViewModel
             var name = GroupName.Trim();
             if (name.Length == 0)
             {
-                ErrorMessage = "Название группы не может быть пустым.";
+                ErrorMessage = I18n.T("Название группы не может быть пустым.");
                 return;
             }
 
@@ -166,11 +167,11 @@ public partial class GroupDetailViewModel : BaseViewModel
                 Group = result.Value;
                 GroupName = Group.Name;
                 Title = Group.Name;
-                SuccessMessage = "Название сохранено.";
+                SuccessMessage = I18n.T("Название сохранено.");
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Не удалось сохранить название";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось сохранить название");
             }
         }
         catch (Exception ex)
@@ -189,7 +190,7 @@ public partial class GroupDetailViewModel : BaseViewModel
         SuccessMessage = null;
         if (SelectedPupil is null)
         {
-            ErrorMessage = "Выберите ученика.";
+            ErrorMessage = I18n.T("Выберите ученика.");
             return;
         }
 
@@ -205,11 +206,11 @@ public partial class GroupDetailViewModel : BaseViewModel
                 SortMembers();
                 SelectedPupil = null;
                 RefreshAvailableStudents();
-                SuccessMessage = "Ученик добавлен в группу.";
+                SuccessMessage = I18n.T("Ученик добавлен в группу.");
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Не удалось добавить участника";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось добавить участника");
             }
         }
         catch (Exception ex)
@@ -244,11 +245,11 @@ public partial class GroupDetailViewModel : BaseViewModel
                 Members.Remove(member);
                 OnPropertyChanged(nameof(HasMembers));
                 RefreshAvailableStudents();
-                SuccessMessage = "Ученик удалён из группы.";
+                SuccessMessage = I18n.T("Ученик удалён из группы.");
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Не удалось удалить участника";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось удалить участника");
             }
         }
         catch (Exception ex)
@@ -272,11 +273,11 @@ public partial class GroupDetailViewModel : BaseViewModel
             if (result.IsSuccess && Group is not null)
             {
                 Group = Group with { IsArchived = true };
-                SuccessMessage = "Группа перенесена в архив.";
+                SuccessMessage = I18n.T("Группа перенесена в архив.");
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Ошибка архивации";
+                ErrorMessage = result.Detail ?? I18n.T("Ошибка архивации");
             }
         }
         catch (Exception ex)
@@ -300,11 +301,11 @@ public partial class GroupDetailViewModel : BaseViewModel
             if (result.IsSuccess && Group is not null)
             {
                 Group = Group with { IsArchived = false };
-                SuccessMessage = "Группа возвращена из архива.";
+                SuccessMessage = I18n.T("Группа возвращена из архива.");
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Ошибка разархивации";
+                ErrorMessage = result.Detail ?? I18n.T("Ошибка разархивации");
             }
         }
         catch (Exception ex)

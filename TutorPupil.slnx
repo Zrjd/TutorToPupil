@@ -14,7 +14,11 @@
   </Folder>
   <Folder Name="/frontend/shared/">
     <Project Path="frontend/shared/TutorPupil.Client.Contracts/TutorPupil.Client.Contracts.csproj" />
+    <Project Path="frontend/shared/TutorPupil.Client.Localization/TutorPupil.Client.Localization.csproj" />
     <Project Path="frontend/shared/TutorPupil.Client.Services/TutorPupil.Client.Services.csproj" />
+  </Folder>
+  <Folder Name="/frontend/tests/">
+    <Project Path="frontend/tests/TutorPupil.Client.Tests/TutorPupil.Client.Tests.csproj" />
   </Folder>
   <Folder Name="/frontend/web/">
     <Project Path="frontend/web/TutorPupil.Web.Client/TutorPupil.Web.Client.csproj" />

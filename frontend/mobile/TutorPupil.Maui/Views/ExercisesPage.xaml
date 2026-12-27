@@ -5,30 +5,31 @@
              xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
              x:Class="TutorPupil.Maui.Views.ExercisesPage"
              BackgroundColor="{DynamicResource PageBackgroundColor}"
-             Title="Упражнения">
+             Title="{loc:Translate 'Упражнения'}"
+             xmlns:loc="clr-namespace:TutorPupil.Maui.Localization">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Обновить" Command="{Binding LoadExercisesCommand}" />
+        <ToolbarItem Text="{loc:Translate 'Обновить'}" Command="{Binding LoadExercisesCommand}" />
     </ContentPage.ToolbarItems>
 
     <Grid RowDefinitions="Auto,*,Auto,Auto">
 
         <Frame Grid.Row="0" Margin="16,12,16,8">
             <VerticalStackLayout Spacing="6">
-                <Label Text="Фильтр" Style="{StaticResource SectionTitle}" />
-                <Label Text="Тип" Style="{StaticResource MutedLabel}" />
+                <Label Text="{loc:Translate 'Фильтр'}" Style="{StaticResource SectionTitle}" />
+                <Label Text="{loc:Translate 'Тип'}" Style="{StaticResource MutedLabel}" />
                 <Entry Text="{Binding FilterType}" Placeholder="Vocabulary, GapFill, SentenceBuild" />
                 <HorizontalStackLayout Spacing="8">
                     <CheckBox IsChecked="{Binding IncludeArchived}" VerticalOptions="Center" />
-                    <Label Text="Включить архив" Style="{StaticResource MutedLabel}" VerticalOptions="Center" />
+                    <Label Text="{loc:Translate 'Включить архив'}" Style="{StaticResource MutedLabel}" VerticalOptions="Center" />
                 </HorizontalStackLayout>
-                <Button Text="Загрузить" Command="{Binding LoadExercisesCommand}" />
+                <Button Text="{loc:Translate 'Загрузить'}" Command="{Binding LoadExercisesCommand}" />
             </VerticalStackLayout>
         </Frame>
 
         <CollectionView Grid.Row="1" ItemsSource="{Binding Items}">
             <CollectionView.EmptyView>
-                <Label Text="Упражнений пока нет."
+                <Label Text="{loc:Translate 'Упражнений пока нет.'}"
                        Style="{StaticResource EmptyLabel}" />
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
@@ -38,14 +39,14 @@
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                 <Label Grid.Column="0" Text="{Binding Title}"
                                        Style="{StaticResource CardTitle}" />
-                                <Label Grid.Column="1" Text="В архиве"
+                                <Label Grid.Column="1" Text="{loc:Translate 'В архиве'}"
                                        Style="{StaticResource BadgeLabel}"
                                        IsVisible="{Binding IsArchived}"
                                        VerticalOptions="Center" />
                             </Grid>
                             <Label Text="{Binding Type, Converter={StaticResource ExerciseTypeLabelConverter}}"
                                    Style="{StaticResource MutedLabel}" />
-                            <Button Text="Открыть"
+                            <Button Text="{loc:Translate 'Открыть'}"
                                     Style="{StaticResource LinkButton}"
                                     HorizontalOptions="Start"
                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ExercisesViewModel}}, Path=OpenExerciseCommand}"
@@ -58,10 +59,10 @@
 
         <Frame Grid.Row="2" Margin="16,8,16,12">
             <VerticalStackLayout Spacing="6">
-                <Label Text="Создать упражнение" Style="{StaticResource SectionTitle}" />
-                <Button Text="Словарное" Command="{Binding CreateVocabularyCommand}" />
-                <Button Text="С пропусками" Command="{Binding CreateGapFillCommand}" />
-                <Button Text="Сборка предложения" Command="{Binding CreateSentenceBuildCommand}" />
+                <Label Text="{loc:Translate 'Создать упражнение'}" Style="{StaticResource SectionTitle}" />
+                <Button Text="{loc:Translate 'Словарное'}" Command="{Binding CreateVocabularyCommand}" />
+                <Button Text="{loc:Translate 'С пропусками'}" Command="{Binding CreateGapFillCommand}" />
+                <Button Text="{loc:Translate 'Сборка предложения'}" Command="{Binding CreateSentenceBuildCommand}" />
             </VerticalStackLayout>
         </Frame>
 

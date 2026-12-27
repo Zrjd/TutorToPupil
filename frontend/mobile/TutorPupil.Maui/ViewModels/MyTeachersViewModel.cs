@@ -5,18 +5,39 @@ using TutorPupil.Client.Contracts.DTO;
 using TutorPupil.Client.Contracts.Requests;
 using TutorPupil.Client.Services;
 using TutorPupil.Maui.Services;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Maui.ViewModels;
 
 public partial class MyTeachersViewModel : BaseListViewModel<ActiveTutorDto>
 {
     private readonly IStudentRequestService _requestService;
+    private readonly IPupilExerciseService _exerciseService;
     private bool _denied;
     private ActiveTutorDto? _endingTutor;
     private string _endReason = string.Empty;
     private string _tutorName = string.Empty;
+    private AssignmentKittenState _assignmentState = PupilAssignmentProgress.GetState(null);
 
     public ObservableCollection<StudentRequestDto> Requests { get; } = new();
+
+    public AssignmentKittenState AssignmentState
+    {
+        get => _assignmentState;
+        private set
+        {
+            if (SetProperty(ref _assignmentState, value))
+            {
+                OnPropertyChanged(nameof(AssignmentMood));
+                OnPropertyChanged(nameof(AssignmentBadge));
+                OnPropertyChanged(nameof(AssignmentAria));
+            }
+        }
+    }
+
+    public AssignmentKittenMood AssignmentMood => AssignmentState.Mood;
+    public string AssignmentBadge => AssignmentState.Badge;
+    public string AssignmentAria => AssignmentState.AriaLabel;
 
     public bool Denied
     {
@@ -61,11 +82,13 @@ public partial class MyTeachersViewModel : BaseListViewModel<ActiveTutorDto>
     public ICommand ConfirmEndCommand => new AsyncRelayCommand(ConfirmEndAsync);
     public ICommand ChooseTutorCommand => new Command(() => Shell.Current.GoToAsync("//choose-tutor"));
     public ICommand OpenInviteCommand => new Command(() => Shell.Current.GoToAsync("invite"));
+    public ICommand OpenAssignmentsCommand => new AsyncRelayCommand(OpenAssignmentsAsync);
 
-    public MyTeachersViewModel(IStudentRequestService requestService)
+    public MyTeachersViewModel(IStudentRequestService requestService, IPupilExerciseService exerciseService)
     {
         _requestService = requestService;
-        Title = "Мои учителя";
+        _exerciseService = exerciseService;
+        Title = I18n.T("Мои учителя");
     }
 
     public async Task LoadAsync()
@@ -78,6 +101,7 @@ public partial class MyTeachersViewModel : BaseListViewModel<ActiveTutorDto>
 
         IsBusy = true;
         ErrorMessage = null;
+        AssignmentState = PupilAssignmentProgress.GetState(null);
         try
         {
             var tutors = await _requestService.GetMyTutorsAsync();
@@ -88,7 +112,7 @@ public partial class MyTeachersViewModel : BaseListViewModel<ActiveTutorDto>
             }
             else
             {
-                ErrorMessage = ResultFormatting.Format(tutors, "Не удалось загрузить репетиторов.");
+                ErrorMessage = ResultFormatting.Format(tutors, I18n.T("Не удалось загрузить репетиторов."));
             }
 
             var requests = await _requestService.GetPupilRequestsAsync();
@@ -98,6 +122,19 @@ public partial class MyTeachersViewModel : BaseListViewModel<ActiveTutorDto>
                 foreach (var request in requests.Value)
                     Requests.Add(request);
                 OnPropertyChanged(nameof(HasNoRequests));
+            }
+
+            try
+            {
+                var assignments = await _exerciseService.GetAssignmentsAsync();
+                AssignmentState = assignments.IsSuccess && assignments.Value is not null
+                    ? PupilAssignmentProgress.GetState(assignments.Value)
+                    : PupilAssignmentProgress.GetState(null);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Assignment kitten load failed: {ex.Message}");
+                AssignmentState = PupilAssignmentProgress.GetState(null);
             }
 
             if (EndingTutor is not null)
@@ -137,7 +174,7 @@ public partial class MyTeachersViewModel : BaseListViewModel<ActiveTutorDto>
         if (EndingTutor is null) return;
         if (string.IsNullOrWhiteSpace(EndReason))
         {
-            ErrorMessage = "Укажите причину прекращения обучения.";
+            ErrorMessage = I18n.T("Укажите причину прекращения обучения.");
             return;
         }
 
@@ -155,7 +192,7 @@ public partial class MyTeachersViewModel : BaseListViewModel<ActiveTutorDto>
             }
             else
             {
-                ErrorMessage = ResultFormatting.Format(result, "Не удалось прекратить обучение.");
+                ErrorMessage = ResultFormatting.Format(result, I18n.T("Не удалось прекратить обучение."));
             }
         }
         catch (Exception ex)
@@ -172,5 +209,10 @@ public partial class MyTeachersViewModel : BaseListViewModel<ActiveTutorDto>
     {
         if (conversationId <= 0) return;
         await Shell.Current.GoToAsync($"conversation?conversationId={conversationId}");
+    }
+
+    private async Task OpenAssignmentsAsync()
+    {
+        await Shell.Current.GoToAsync("//assignments");
     }
 }

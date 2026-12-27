@@ -50,7 +50,8 @@ namespace TutorPupil.Infrastructure.Data
                     submitted.Count == 0 ? null : submitted.Max(s => (int?)s.Score),
                     await CountExerciseItemsAsync(assignment.Exercise),
                     submitted.OrderByDescending(s => s.SubmittedAt)
-                        .Select(s => s.SubmittedAt).FirstOrDefault()));
+                        .Select(s => s.SubmittedAt).FirstOrDefault(),
+                    assignment.IsSelfAssigned));
             }
 
             return ServiceResult<List<PupilAssignmentListItemDto>>.Ok(items);
@@ -159,37 +160,21 @@ namespace TutorPupil.Infrastructure.Data
             }
 
             var current = assignment!;
-            var itemIds = request.Answers.Select(a => a.ItemId).ToList();
-            if (itemIds.Count != itemIds.Distinct().Count())
+            var detail = await ExerciseContentMapper.MapDetailAsync(
+                _db, current.ExerciseId, MapExerciseHeader(current.Exercise));
+            var graded = ExerciseAnswerGrader.GradeVocabulary(detail, request);
+            if (!graded.IsSuccess)
             {
-                return ServiceResult<SubmissionResultDto>.Conflict("Одно слово указано несколько раз.");
+                return ToSubmissionError<SubmissionResultDto>(graded);
             }
 
-            var items = await _db.VocabularyItems
-                .AsNoTracking()
-                .Where(i => i.ExerciseId == current.ExerciseId && itemIds.Contains(i.Id))
-                .ToDictionaryAsync(i => i.Id);
-            if (items.Count != itemIds.Count)
+            var checks = graded.Value!.Answers.ToList();
+            var answers = request.Answers.Zip(checks, (input, check) => new VocabularyAnswerEntity
             {
-                return ServiceResult<SubmissionResultDto>.Conflict("Ответ относится к другому упражнению.");
-            }
-
-            var answers = new List<VocabularyAnswerEntity>();
-            var checks = new List<AnswerCheckDto>();
-            foreach (var answer in request.Answers)
-            {
-                var given = answer.GivenText.Trim();
-                var correct = string.Equals(
-                    given, items[answer.ItemId].Translation.Trim(), StringComparison.OrdinalIgnoreCase);
-
-                answers.Add(new VocabularyAnswerEntity
-                {
-                    ItemId = answer.ItemId,
-                    GivenText = given,
-                    IsCorrect = correct
-                });
-                checks.Add(new AnswerCheckDto(answer.ItemId, given, correct));
-            }
+                ItemId = check.TargetId,
+                GivenText = check.Given,
+                IsCorrect = check.IsCorrect
+            }).ToList();
 
             return await SaveSubmissionAsync(
                 current, pupilId, attemptNumber, now, answers, checks,
@@ -207,39 +192,21 @@ namespace TutorPupil.Infrastructure.Data
             }
 
             var current = assignment!;
-            var blankIds = request.Answers.Select(a => a.BlankId).ToList();
-            if (blankIds.Count != blankIds.Distinct().Count())
+            var detail = await ExerciseContentMapper.MapDetailAsync(
+                _db, current.ExerciseId, MapExerciseHeader(current.Exercise));
+            var graded = ExerciseAnswerGrader.GradeGapFill(detail, request);
+            if (!graded.IsSuccess)
             {
-                return ServiceResult<SubmissionResultDto>.Conflict("Один пропуск указан несколько раз.");
+                return ToSubmissionError<SubmissionResultDto>(graded);
             }
 
-            var blanks = await _db.GapFillBlanks
-                .AsNoTracking()
-                .Where(b => b.Item.ExerciseId == current.ExerciseId && blankIds.Contains(b.Id))
-                .ToDictionaryAsync(b => b.Id);
-            if (blanks.Count != blankIds.Count)
+            var checks = graded.Value!.Answers.ToList();
+            var answers = request.Answers.Zip(checks, (input, check) => new GapFillAnswerEntity
             {
-                return ServiceResult<SubmissionResultDto>.Conflict("Ответ относится к другому упражнению.");
-            }
-
-            var answers = new List<GapFillAnswerEntity>();
-            var checks = new List<AnswerCheckDto>();
-            foreach (var answer in request.Answers)
-            {
-                var given = answer.GivenText.Trim();
-                var accepted = JsonSerializer.Deserialize<List<string>>(blanks[answer.BlankId].AcceptedAnswers)
-                    ?? new List<string>();
-                var correct = accepted.Any(a =>
-                    string.Equals(given, a.Trim(), StringComparison.OrdinalIgnoreCase));
-
-                answers.Add(new GapFillAnswerEntity
-                {
-                    BlankId = answer.BlankId,
-                    GivenText = given,
-                    IsCorrect = correct
-                });
-                checks.Add(new AnswerCheckDto(answer.BlankId, given, correct));
-            }
+                BlankId = check.TargetId,
+                GivenText = check.Given,
+                IsCorrect = check.IsCorrect
+            }).ToList();
 
             return await SaveSubmissionAsync(
                 current, pupilId, attemptNumber, now, answers, checks,
@@ -257,61 +224,21 @@ namespace TutorPupil.Infrastructure.Data
             }
 
             var current = assignment!;
-            var itemIds = request.Answers.Select(a => a.ItemId).ToList();
-            if (itemIds.Count != itemIds.Distinct().Count())
+            var detail = await ExerciseContentMapper.MapDetailAsync(
+                _db, current.ExerciseId, MapExerciseHeader(current.Exercise));
+            var graded = ExerciseAnswerGrader.GradeSentenceBuild(detail, request);
+            if (!graded.IsSuccess)
             {
-                return ServiceResult<SubmissionResultDto>.Conflict("Одно предложение указано несколько раз.");
+                return ToSubmissionError<SubmissionResultDto>(graded);
             }
 
-            var items = await _db.SentenceBuildItems
-                .AsNoTracking()
-                .Include(i => i.Words)
-                .Where(i => i.ExerciseId == current.ExerciseId && itemIds.Contains(i.Id))
-                .ToDictionaryAsync(i => i.Id);
-            if (items.Count != itemIds.Count)
+            var checks = graded.Value!.Answers.ToList();
+            var answers = request.Answers.Zip(checks, (input, check) => new SentenceBuildAnswerEntity
             {
-                return ServiceResult<SubmissionResultDto>.Conflict("Ответ относится к другому упражнению.");
-            }
-
-            var answers = new List<SentenceBuildAnswerEntity>();
-            var checks = new List<AnswerCheckDto>();
-            foreach (var answer in request.Answers)
-            {
-                var item = items[answer.ItemId];
-                if (answer.SelectedWordIds.Count != answer.SelectedWordIds.Distinct().Count())
-                {
-                    return ServiceResult<SubmissionResultDto>.Conflict("Слово выбрано несколько раз.");
-                }
-
-                var selectedWords = new List<SentenceBuildWordEntity>();
-                foreach (var wordId in answer.SelectedWordIds)
-                {
-                    var word = item.Words.FirstOrDefault(w => w.Id == wordId);
-                    if (word is null)
-                    {
-                        return ServiceResult<SubmissionResultDto>.Conflict(
-                            "Выбранное слово не относится к предложению.");
-                    }
-
-                    selectedWords.Add(word);
-                }
-
-                var correctOrder = item.Words
-                    .Where(w => w.AnswerPosition.HasValue)
-                    .OrderBy(w => w.AnswerPosition!.Value)
-                    .Select(w => w.Id)
-                    .ToList();
-                var correct = answer.SelectedWordIds.SequenceEqual(correctOrder);
-
-                answers.Add(new SentenceBuildAnswerEntity
-                {
-                    ItemId = answer.ItemId,
-                    SelectedWordIds = JsonSerializer.Serialize(answer.SelectedWordIds),
-                    IsCorrect = correct
-                });
-                checks.Add(new AnswerCheckDto(
-                    answer.ItemId, string.Join(" ", selectedWords.Select(w => w.Word)), correct));
-            }
+                ItemId = check.TargetId,
+                SelectedWordIds = JsonSerializer.Serialize(input.SelectedWordIds),
+                IsCorrect = check.IsCorrect
+            }).ToList();
 
             return await SaveSubmissionAsync(
                 current, pupilId, attemptNumber, now, answers, checks,
@@ -432,6 +359,9 @@ namespace TutorPupil.Infrastructure.Data
 
             return (null, assignment, pupilId.Value, attemptNumber, DateTime.UtcNow);
         }
+
+        private static ServiceResult<T> ToSubmissionError<T>(ServiceResult<ExerciseGrade> graded) =>
+            ServiceResult<T>.Fail(graded.Error!.Value, graded.Detail!);
 
         private async Task<ServiceResult<SubmissionResultDto>> SaveSubmissionAsync<TAnswer>(
             AssignmentEntity assignment,

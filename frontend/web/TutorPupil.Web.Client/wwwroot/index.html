@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 
 <head>
     <meta charset="utf-8" />
@@ -18,9 +18,56 @@
     <div id="app">
         <div class="boot">
             <span class="boot-mark" aria-hidden="true">TP</span>
-            <span>Открываем тетрадь…</span>
+            <span id="boot-text">Opening your notebook…</span>
         </div>
     </div>
+    <script>
+        (function () {
+            var key = "tutorpupil_ui_language";
+            var supported = ["ru", "en"];
+            function normalize(value) {
+                if (!value) return "en";
+                var primary = String(value).trim().split(/[-_]/)[0].toLowerCase();
+                return supported.indexOf(primary) >= 0 ? primary : "en";
+            }
+            function detect() {
+                var saved = null;
+                try { saved = localStorage.getItem(key); } catch (e) { }
+                if (saved && supported.indexOf(normalize(saved)) >= 0 && supported.indexOf(saved) >= 0) {
+                    return saved;
+                }
+                var locales = (navigator.languages && navigator.languages.length)
+                    ? navigator.languages
+                    : [navigator.language || "en"];
+                for (var i = 0; i < locales.length; i++) {
+                    var primary = String(locales[i]).split(/[-_]/)[0].toLowerCase();
+                    if (supported.indexOf(primary) >= 0) return primary;
+                }
+                return "en";
+            }
+            function apply(lang) {
+                var code = normalize(lang);
+                document.documentElement.lang = code;
+                try { localStorage.setItem(key, code); } catch (e) { }
+                var boot = document.getElementById("boot-text");
+                if (boot) {
+                    boot.textContent = code === "ru" ? "Открываем тетрадь…" : "Opening your notebook…";
+                }
+            }
+            apply(detect());
+            window.tutorpupil = {
+                getSavedLanguage: function () {
+                    try { return localStorage.getItem(key); } catch (e) { return null; }
+                },
+                getBrowserLanguage: function () {
+                    return (navigator.languages && navigator.languages.length)
+                        ? navigator.languages.join(",")
+                        : (navigator.language || "en");
+                },
+                setLanguage: function (lang) { apply(lang); }
+            };
+        })();
+    </script>
     <script src="_framework/blazor.webassembly.js"></script>
 </body>
 

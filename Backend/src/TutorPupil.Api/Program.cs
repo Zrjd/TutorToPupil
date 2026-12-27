@@ -3,6 +3,7 @@ using FluentValidation.AspNetCore;
 using Microsoft.EntityFrameworkCore;
 using Swashbuckle.AspNetCore.Swagger;
 using TutorPupil.Application.Services;
+using TutorPupil.Application.Resources;
 using TutorPupil.Application.Validators;
 using TutorPupil.Infrastructure.Data;
 using TutorPupil.Api.Middleware;
@@ -10,9 +11,11 @@ using TutorPupil.Api.Configuration;
 using TutorPupil.Infrastructure.Entities;
 using System.Security.Claims;
 using System.Text;
+using System.Globalization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using TutorPupil.Infrastructure.Configuration;
@@ -92,7 +95,21 @@ builder.Services.AddAuthentication(options =>
 });
 
 // 3. Контроллеры и авторизация
-builder.Services.AddControllers();
+builder.Services.AddControllers(options => options.Filters.Add<LocalizationResultFilter>());
+builder.Services.AddLocalization();
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    var cultures = UiLanguages.Supported
+        .Select(CultureInfo.GetCultureInfo)
+        .ToList();
+    options.DefaultRequestCulture = new RequestCulture(UiLanguages.Default);
+    options.SupportedCultures = cultures;
+    options.SupportedUICultures = cultures;
+    options.RequestCultureProviders =
+    [
+        new AcceptLanguageHeaderRequestCultureProvider { Options = options }
+    ];
+});
 builder.Services.AddAuthorization();
 builder.Services.AddRateLimiter(options =>
 {
@@ -176,6 +193,7 @@ var app = builder.Build();
 
 // Ошибки ловим первыми, чтобы форматировать ответы и Swagger, и контроллеров.
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+app.UseRequestLocalization();
 
 app.UseSwagger();
 

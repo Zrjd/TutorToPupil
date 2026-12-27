@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using TutorPupil.Client.Contracts.DTO;
 using TutorPupil.Client.Contracts.Requests;
 using TutorPupil.Client.Services;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -22,7 +23,7 @@ public partial class DictionaryViewModel : BaseListViewModel<DictionaryEntryDto>
     public DictionaryViewModel(IDictionaryService dictionaryService)
     {
         _dictionaryService = dictionaryService;
-        Title = "Словарь";
+        Title = I18n.T("Словарь");
     }
 
     public async Task LoadDictionaryAsync()
@@ -36,7 +37,7 @@ public partial class DictionaryViewModel : BaseListViewModel<DictionaryEntryDto>
             if (result.IsSuccess && result.Value is not null)
                 Items = new ObservableCollection<DictionaryEntryDto>(result.Value);
             else
-                ErrorMessage = result.Detail ?? "Не удалось загрузить словарь";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось загрузить словарь");
         }
         catch (Exception ex)
         {

@@ -5,37 +5,38 @@
              xmlns:behaviors="clr-namespace:TutorPupil.Maui.Behaviors"
              x:Class="TutorPupil.Maui.Views.DictionaryDetailPage"
              BackgroundColor="{DynamicResource PageBackgroundColor}"
-             Title="Словарная запись">
+             Title="{loc:Translate 'Словарная запись'}"
+             xmlns:loc="clr-namespace:TutorPupil.Maui.Localization">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Загрузить" Command="{Binding LoadCommand}" />
+        <ToolbarItem Text="{loc:Translate 'Загрузить'}" Command="{Binding LoadCommand}" />
     </ContentPage.ToolbarItems>
 
     <ScrollView>
         <VerticalStackLayout Spacing="20" Padding="20,24" MaximumWidthRequest="600" HorizontalOptions="Fill">
 
-            <Label Text="Словарная запись" Style="{StaticResource PageTitle}" />
+            <Label Text="{loc:Translate 'Словарная запись'}" Style="{StaticResource PageTitle}" />
 
             <Frame>
                 <VerticalStackLayout Spacing="6">
-                    <Label Text="Языки" Style="{StaticResource SectionTitle}" />
-                    <Entry Text="{Binding SourceLanguage}" Placeholder="Язык оригинала (ISO)">
+                    <Label Text="{loc:Translate 'Языки'}" Style="{StaticResource SectionTitle}" />
+                    <Entry Text="{Binding SourceLanguage}" Placeholder="{loc:Translate 'Язык оригинала (ISO)'}">
                         <Entry.Behaviors>
                             <behaviors:ScrollToFocusedBehavior />
                         </Entry.Behaviors>
                     </Entry>
-                    <Entry Text="{Binding TargetLanguage}" Placeholder="Язык перевода (ISO)">
+                    <Entry Text="{Binding TargetLanguage}" Placeholder="{loc:Translate 'Язык перевода (ISO)'}">
                         <Entry.Behaviors>
                             <behaviors:ScrollToFocusedBehavior />
                         </Entry.Behaviors>
                     </Entry>
-                    <Label Text="Перевод" Style="{StaticResource SectionTitle}" Margin="0,10,0,0" />
-                    <Entry Text="{Binding Word}" Placeholder="Слово">
+                    <Label Text="{loc:Translate 'Перевод'}" Style="{StaticResource SectionTitle}" Margin="0,10,0,0" />
+                    <Entry Text="{Binding Word}" Placeholder="{loc:Translate 'Слово'}">
                         <Entry.Behaviors>
                             <behaviors:ScrollToFocusedBehavior />
                         </Entry.Behaviors>
                     </Entry>
-                    <Entry Text="{Binding Translation}" Placeholder="Перевод">
+                    <Entry Text="{Binding Translation}" Placeholder="{loc:Translate 'Перевод'}">
                         <Entry.Behaviors>
                             <behaviors:ScrollToFocusedBehavior />
                         </Entry.Behaviors>
@@ -43,7 +44,7 @@
                 </VerticalStackLayout>
             </Frame>
 
-            <Button Text="Сохранить" Command="{Binding SaveCommand}" />
+            <Button Text="{loc:Translate 'Сохранить'}" Command="{Binding SaveCommand}" />
 
             <Label Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}"
                    IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />

@@ -4,9 +4,9 @@
 @inject CurrentUserState CurrentUser
 @inject NavigationManager Nav
 
-<PageTitle>Профиль · TutorPupil</PageTitle>
+<PageTitle>@I18n.T("Профиль · TutorPupil")</PageTitle>
 
-<h1 class="mb-3">Профиль</h1>
+<h1 class="mb-3">@I18n.T("Профиль")</h1>
 
 @if (Loading)
 {
@@ -14,7 +14,7 @@
 }
 else if (User is null)
 {
-    <div class="alert alert-danger" role="alert">Не удалось загрузить профиль.</div>
+    <div class="alert alert-danger" role="alert">@I18n.T("Не удалось загрузить профиль.")</div>
 }
 else
 {
@@ -38,21 +38,21 @@ else
     {
         <div class="card mb-3">
             <div class="card-body">
-                <h2 class="h5">Профиль репетитора</h2>
+                <h2 class="h5">@I18n.T("Профиль репетитора")</h2>
                 <EditForm Model="TutorModel" OnValidSubmit="SaveProfile">
                     <DataAnnotationsValidator />
                     <div class="mb-3">
-                        <label class="form-label" for="profile-name">Имя</label>
+                        <label class="form-label" for="profile-name">@I18n.T("Имя")</label>
                         <InputText id="profile-name" class="form-control" @bind-Value="TutorModel.Name" />
                         <ValidationMessage For="() => TutorModel.Name" class="field-error" />
                     </div>
                     <div class="mb-3">
-                        <label class="form-label" for="profile-bio">Краткое описание</label>
+                        <label class="form-label" for="profile-bio">@I18n.T("Краткое описание")</label>
                         <InputTextArea id="profile-bio" class="form-control" @bind-Value="TutorModel.Bio" />
                         <ValidationMessage For="() => TutorModel.Bio" class="field-error" />
                     </div>
                     <div class="mb-3">
-                        <span class="form-label d-block">Уровни CEFR</span>
+                        <span class="form-label d-block">@I18n.T("Уровни CEFR")</span>
                         @foreach (var level in AllLevels)
                         {
                             var isChecked = TutorModel.Levels.Contains(level.Code);
@@ -66,26 +66,26 @@ else
                             </div>
                         }
                     </div>
-                    <button type="submit" class="btn btn-primary" disabled="@IsBusy">Сохранить профиль</button>
+                    <button type="submit" class="btn btn-primary" disabled="@IsBusy">@I18n.T("Сохранить профиль")</button>
                 </EditForm>
 
                 <hr />
 
                 <div class="d-flex align-items-center gap-2 flex-wrap">
-                    <span>Показ ученикам: <strong>@(TutorProfile.IsAvailable ? "включён" : "выключен")</strong></span>
+                    <span>@I18n.T("Показ ученикам:") <strong>@(TutorProfile.IsAvailable ? I18n.T("включён") : I18n.T("выключен"))</strong></span>
                     <button class="btn btn-outline-primary" disabled="@IsBusy" @onclick="ToggleAvailability">
-                        @(TutorProfile.IsAvailable ? "Скрыть меня" : "Показать меня ученикам")
+                        @(TutorProfile.IsAvailable ? I18n.T("Скрыть меня") : I18n.T("Показать меня ученикам"))
                     </button>
                 </div>
                 @if (TutorModel.Levels.Count == 0)
                 {
-                    <p class="text-muted mt-2 mb-0">Чтобы включить показ, выберите хотя бы один уровень.</p>
+                    <p class="text-muted mt-2 mb-0">@I18n.T("Чтобы включить показ, выберите хотя бы один уровень.")</p>
                 }
             </div>
         </div>
     }
 
-    <button class="btn btn-danger" @onclick="Logout">Выйти</button>
+    <button class="btn btn-danger" @onclick="Logout">@I18n.T("Выйти")</button>
 }
 
 @code {
@@ -122,7 +122,7 @@ else
             }
             else
             {
-                ErrorMessage = profile.Detail ?? "Не удалось загрузить профиль репетитора.";
+                ErrorMessage = profile.Detail ?? I18n.T("Не удалось загрузить профиль репетитора.");
             }
         }
 
@@ -156,11 +156,11 @@ else
             {
                 TutorProfile = result.Value;
                 TutorModel.Levels = result.Value.Levels.ToList();
-                SuccessMessage = "Профиль сохранён.";
+                SuccessMessage = I18n.T("Профиль сохранён.");
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Не удалось сохранить профиль.";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось сохранить профиль.");
             }
         }
         catch (Exception ex)
@@ -189,11 +189,11 @@ else
             if (result.IsSuccess && result.Value is not null)
             {
                 TutorProfile = result.Value;
-                SuccessMessage = TutorProfile.IsAvailable ? "Показ ученикам включён." : "Показ ученикам выключен.";
+                SuccessMessage = TutorProfile.IsAvailable ? I18n.T("Показ ученикам включён.") : I18n.T("Показ ученикам выключен.");
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Не удалось изменить доступность.";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось изменить доступность.");
             }
         }
         catch (Exception ex)
@@ -208,9 +208,9 @@ else
 
     private static string TranslateRole(string role) => role switch
     {
-        "Tutor" => "Репетитор",
-        "Pupil" => "Ученик",
-        "Admin" => "Администратор",
+        "Tutor" => I18n.T("Репетитор"),
+        "Pupil" => I18n.T("Ученик"),
+        "Admin" => I18n.T("Администратор"),
         _ => role
     };
 

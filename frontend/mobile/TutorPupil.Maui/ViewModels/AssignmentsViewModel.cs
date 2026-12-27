@@ -3,6 +3,7 @@ using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 using TutorPupil.Client.Contracts.DTO;
 using TutorPupil.Client.Services;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -19,7 +20,7 @@ public partial class AssignmentsViewModel : BaseListViewModel<PupilAssignmentLis
     public AssignmentsViewModel(IPupilExerciseService exerciseService)
     {
         _exerciseService = exerciseService;
-        Title = "Мои задания";
+        Title = I18n.T("Мои задания");
     }
 
     public async Task LoadAssignmentsAsync()
@@ -35,7 +36,7 @@ public partial class AssignmentsViewModel : BaseListViewModel<PupilAssignmentLis
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Не удалось загрузить задания";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось загрузить задания");
             }
         }
         catch (Exception ex)

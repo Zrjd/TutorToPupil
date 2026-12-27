@@ -2,14 +2,15 @@
 @inject IExerciseService ExerciseService
 @inject NavigationManager Nav
 
-<PageTitle>Упражнение</PageTitle>
+<PageTitle>@I18n.T("Упражнение")</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1>@Exercise?.Title</h1>
     <div>
-        <button class="btn btn-warning me-2" @onclick="ToggleArchive">@((Exercise?.IsArchived == true) ? "Из архива" : "В архив")</button>
-        <button class="btn btn-success me-2" @onclick="TogglePublish">@((Exercise?.IsPublic == true) ? "Снять с публикации" : "Сделать общедоступным")</button>
-        <NavLink class="btn btn-primary" href="@($"createexercise?id={ExerciseId}&type={Exercise?.Type}")">Редактировать</NavLink>
+        <NavLink class="btn btn-outline-primary me-2" href="@($"/testexercise?id={ExerciseId}")">@I18n.T("Тестировать")</NavLink>
+        <button class="btn btn-warning me-2" @onclick="ToggleArchive">@((Exercise?.IsArchived == true) ? I18n.T("Из архива") : I18n.T("В архив"))</button>
+        <button class="btn btn-success me-2" @onclick="TogglePublish">@((Exercise?.IsPublic == true) ? I18n.T("Снять с публикации") : I18n.T("Сделать общедоступным"))</button>
+        <NavLink class="btn btn-primary" href="@($"createexercise?id={ExerciseId}&type={Exercise?.Type}")">@I18n.T("Редактировать")</NavLink>
     </div>
 </div>
 
@@ -19,7 +20,7 @@
 }
 else if (Detail == null)
 {
-    <div class="text-center py-4">Загрузка...</div>
+    <div class="text-center py-4">@I18n.T("Загрузка...")</div>
 }
 else
 {
@@ -27,7 +28,7 @@ else
         <div class="col-md-8">
             <div class="card">
                 <div class="card-body">
-                    <h2>Содержимое (@ExerciseTypeLabels.Get(Detail.Exercise.Type))</h2>
+                    <h2>@I18n.T("Содержимое") (@ExerciseTypeLabels.Get(Detail.Exercise.Type))</h2>
                     @if (Detail.Exercise.Type == "Vocabulary")
                     {
                         @foreach (var item in Detail.VocabularyItems ?? Enumerable.Empty<VocabularyItemDto>())
@@ -56,8 +57,8 @@ else
                                 .OrderBy(w => w.BankOrder)
                                 .ToList();
                             <div class="mb-3 p-2 border rounded">
-                                <p class="mb-1"><strong>Оригинал:</strong> @item.Original</p>
-                                <p class="text-muted mb-2">Перевод: @item.Translation</p>
+                                <p class="mb-1"><strong>@I18n.T("Оригинал:")</strong> @item.Original</p>
+                                <p class="text-muted mb-2">@I18n.T("Перевод:") @item.Translation</p>
                                 <div class="d-flex flex-wrap gap-2">
                                     @foreach (var word in words)
                                     {
@@ -72,21 +73,21 @@ else
             <div class="col-md-4">
                 <div class="card">
                     <div class="card-body">
-                        <h3>Информация</h3>
+                        <h3>@I18n.T("Информация")</h3>
                         <p><strong>ID:</strong> @Detail.Exercise.Id</p>
-                        <p><strong>Тип:</strong> @ExerciseTypeLabels.Get(Detail.Exercise.Type)</p>
-                        <p><strong>Создан:</strong> @Detail.Exercise.CreatedAt.ToString("dd.MM.yyyy HH:mm")</p>
-                        <p><strong>Изменён:</strong> @Detail.Exercise.UpdatedAt.ToString("dd.MM.yyyy HH:mm")</p>
-                        <p><strong>Языки:</strong> @Detail.Exercise.SourceLanguage → @Detail.Exercise.TargetLanguage</p>
+                        <p><strong>@I18n.T("Тип:")</strong> @ExerciseTypeLabels.Get(Detail.Exercise.Type)</p>
+                        <p><strong>@I18n.T("Создан:")</strong> @Detail.Exercise.CreatedAt.ToString("g", I18n.CurrentCulture)</p>
+                        <p><strong>@I18n.T("Изменён:")</strong> @Detail.Exercise.UpdatedAt.ToString("g", I18n.CurrentCulture)</p>
+                        <p><strong>@I18n.T("Языки:")</strong> @Detail.Exercise.SourceLanguage → @Detail.Exercise.TargetLanguage</p>
                         <p>
-                            <strong>Публичность:</strong>
+                            <strong>@I18n.T("Публичность:")</strong>
                             @if (Detail.Exercise.IsPublic && !Detail.Exercise.IsArchived)
                             {
-                                <span class="badge bg-success">Общедоступно</span>
+                                <span class="badge bg-success">@I18n.T("Общедоступно")</span>
                             }
                             else
                             {
-                                <span class="badge bg-secondary">Только для автора</span>
+                                <span class="badge bg-secondary">@I18n.T("Только для автора")</span>
                             }
                         </p>
                     </div>
@@ -123,7 +124,7 @@ else
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Ошибка";
+                ErrorMessage = result.Detail ?? I18n.T("Ошибка");
             }
         }
         catch (Exception ex)
@@ -152,7 +153,7 @@ else
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Ошибка изменения публичности";
+                ErrorMessage = result.Detail ?? I18n.T("Ошибка изменения публичности");
             }
         }
         catch (Exception ex)
@@ -179,7 +180,7 @@ else
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Ошибка загрузки";
+                ErrorMessage = result.Detail ?? I18n.T("Ошибка загрузки");
             }
         }
         catch (Exception ex)

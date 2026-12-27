@@ -2,40 +2,39 @@
 @layout AuthLayout
 @inject AuthService AuthService
 
-<PageTitle>Регистрация · TutorPupil</PageTitle>
+<PageTitle>@I18n.T("Регистрация · TutorPupil")</PageTitle>
 
 <section class="auth-aside">
     <a class="brand" href="/">
         <span class="brand-mark" aria-hidden="true">TP</span>
         <span class="brand-text">
             <span class="brand-name">TutorPupil</span>
-            <span class="brand-note">учебная тетрадь</span>
+            <span class="brand-note">@I18n.T("учебная тетрадь")</span>
         </span>
     </a>
 
     <div class="auth-aside-body">
-        <p class="eyebrow">Новый аккаунт</p>
+        <p class="eyebrow">@I18n.T("Новый аккаунт")</p>
         <h1 class="auth-display">
-            Заведите тетрадь — <em>репетитор или ученик</em>.
+            @I18n.T("Заведите тетрадь —") <em>@I18n.T("репетитор или ученик")</em>.
         </h1>
         <p class="auth-lead">
-            Роль выбирается один раз при регистрации. Дальше кабинет сам
-            покажет нужные разделы.
+            @I18n.T("Роль выбирается один раз при регистрации. Дальше кабинет сам покажет нужные разделы.")
         </p>
         <ol class="auth-points">
-            <li>Репетитор: группы, упражнения, задания</li>
-            <li>Ученик: задания, попытки, история</li>
-            <li>Общий чат и словарь</li>
+            <li>@I18n.T("Репетитор: группы, упражнения, задания")</li>
+            <li>@I18n.T("Ученик: задания, попытки, история")</li>
+            <li>@I18n.T("Общий чат и словарь")</li>
         </ol>
     </div>
 
-    <p class="auth-aside-foot">Локальный стенд · порт 5123</p>
+    <p class="auth-aside-foot">@I18n.T("Локальный стенд · порт 5123")</p>
 </section>
 
 <section class="auth-main">
     <div class="auth-form">
-        <h2>Регистрация</h2>
-        <p class="auth-sub">Четыре поля — и готово</p>
+        <h2>@I18n.T("Регистрация")</h2>
+        <p class="auth-sub">@I18n.T("Четыре поля — и готово")</p>
 
         <EditForm EditContext="_editContext" OnValidSubmit="HandleRegister">
             <DataAnnotationsValidator />
@@ -51,7 +50,7 @@
             }
 
             <div class="auth-field">
-                <label class="form-label" for="register-name">Полное имя</label>
+                <label class="form-label" for="register-name">@I18n.T("Полное имя")</label>
                 <InputText @ref="_fullNameInput"
                            id="register-name"
                            class="@($"form-control {FieldClass(nameof(Model.FullName))}")"
@@ -76,7 +75,7 @@
             </div>
 
             <div class="auth-field">
-                <label class="form-label" for="register-password">Пароль</label>
+                <label class="form-label" for="register-password">@I18n.T("Пароль")</label>
                 <InputText @ref="_passwordInput"
                            id="register-password"
                            class="@($"form-control {FieldClass(nameof(Model.Password))}")"
@@ -89,26 +88,26 @@
             </div>
 
             <div class="auth-field">
-                <label class="form-label" for="register-role">Роль</label>
+                <label class="form-label" for="register-role">@I18n.T("Роль")</label>
                 <InputSelect @ref="_roleInput"
                              id="register-role"
                              class="@($"form-select {FieldClass(nameof(Model.Role))}")"
                              aria-invalid="@AriaInvalid(nameof(Model.Role))"
                              aria-describedby="register-role-error"
                              @bind-Value="Model.Role">
-                    <option value="Pupil">Ученик</option>
-                    <option value="Tutor">Репетитор</option>
+                    <option value="Pupil">@I18n.T("Ученик")</option>
+                    <option value="Tutor">@I18n.T("Репетитор")</option>
                 </InputSelect>
                 <ValidationMessage For="() => Model.Role" id="register-role-error" class="field-error" />
             </div>
 
             <button type="submit" class="btn btn-primary w-100" disabled="@IsBusy">
-                @(IsBusy ? "Создаём…" : "Зарегистрироваться")
+                @(IsBusy ? I18n.T("Создаём…") : I18n.T("Зарегистрироваться"))
             </button>
         </EditForm>
 
         <p class="auth-switch">
-            Уже есть аккаунт? <a href="login">Войти</a>
+            @I18n.T("Уже есть аккаунт?") <a href="login">@I18n.T("Войти")</a>
         </p>
     </div>
 </section>

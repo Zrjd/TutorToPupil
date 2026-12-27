@@ -1,3 +1,5 @@
+using TutorPupil.Client.Localization;
+
 namespace TutorPupil.Maui.Services;
 
 /// <summary>Справочник языков для выпадающих списков интерфейса.</summary>
@@ -5,7 +7,7 @@ internal static class LanguageOptions
 {
     public sealed record Option(string Code, string Name)
     {
-        public string DisplayName => $"{Name} ({Code})";
+        public string DisplayName => $"{I18n.T(Name)} ({Code})";
     }
 
     public static IReadOnlyList<Option> All { get; } = new[]

@@ -1,10 +1,10 @@
 @page "/conversations"
 @inject IConversationService ConversationService
 
-<PageTitle>Чат</PageTitle>
+<PageTitle>@I18n.T("Чат")</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1>Мои диалоги</h1>
+    <h1>@I18n.T("Мои диалоги")</h1>
 </div>
 
 @if (IsBusy)
@@ -13,11 +13,11 @@
 }
 else if (conversationList == null)
 {
-    <div class="text-center py-4">Загрузка...</div>
+    <div class="text-center py-4">@I18n.T("Загрузка...")</div>
 }
 else if (!conversationList.Any())
 {
-    <div class="text-center py-4 text-muted">Диалогов нет</div>
+    <div class="text-center py-4 text-muted">@I18n.T("Диалогов нет")</div>
 }
 else
 {
@@ -26,8 +26,8 @@ else
         {
             <a href="@($"/conversationdetail?id={conv.Id}")" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
                 <div>
-                    <h2 class="list-title mb-1">@conv.Title ?? (@conv.Kind == "Direct" ? "Личный диалог" : "Групповой чат")</h2>
-                    <small class="text-muted">@conv.CreatedAt.ToString("dd.MM.yyyy HH:mm")</small>
+                    <h2 class="list-title mb-1">@(conv.Title ?? (conv.Kind == "Direct" ? I18n.T("Личный диалог") : I18n.T("Групповой чат")))</h2>
+                    <small class="text-muted">@conv.CreatedAt.ToString("g", I18n.CurrentCulture)</small>
                 </div>
                 @if (conv.LastMessage is not null)
                 {
@@ -60,7 +60,7 @@ else
             if (result.IsSuccess)
                 conversationList = result.Value?.ToList() ?? new();
             else
-                ErrorMessage = result.Detail ?? "Ошибка загрузки";
+                ErrorMessage = result.Detail ?? I18n.T("Ошибка загрузки");
         }
         catch (Exception ex)
         {

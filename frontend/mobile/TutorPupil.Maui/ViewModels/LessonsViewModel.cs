@@ -3,6 +3,7 @@ using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 using TutorPupil.Client.Contracts.DTO;
 using TutorPupil.Client.Services;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -15,7 +16,7 @@ public partial class LessonsViewModel : BaseListViewModel<LessonDto>
     public LessonsViewModel(ILessonService lessonService)
     {
         _lessonService = lessonService;
-        Title = "Мои уроки";
+        Title = I18n.T("Мои уроки");
     }
 
     public async Task LoadLessonsAsync()
@@ -28,7 +29,7 @@ public partial class LessonsViewModel : BaseListViewModel<LessonDto>
             if (result.IsSuccess && result.Value is not null)
                 Items = new ObservableCollection<LessonDto>(result.Value);
             else
-                ErrorMessage = result.Detail ?? "Не удалось загрузить уроки";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось загрузить уроки");
         }
         catch (Exception ex)
         {

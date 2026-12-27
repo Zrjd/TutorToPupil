@@ -5,10 +5,11 @@
              xmlns:behaviors="clr-namespace:TutorPupil.Maui.Behaviors"
              x:Class="TutorPupil.Maui.Views.AssignmentDetailPage"
              BackgroundColor="{DynamicResource PageBackgroundColor}"
-             Title="Задание">
+             Title="{loc:Translate 'Задание'}"
+             xmlns:loc="clr-namespace:TutorPupil.Maui.Localization">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Обновить" Command="{Binding LoadCommand}" />
+        <ToolbarItem Text="{loc:Translate 'Обновить'}" Command="{Binding LoadCommand}" />
     </ContentPage.ToolbarItems>
 
     <ScrollView>
@@ -22,7 +23,7 @@
 
             <StackLayout IsVisible="{Binding ExerciseType, Converter={StaticResource EqualityConverter}, ConverterParameter='Vocabulary'}"
                          Spacing="10">
-                <Label Text="Введите перевод" Style="{StaticResource SectionTitle}" />
+                <Label Text="{loc:Translate 'Введите перевод'}" Style="{StaticResource SectionTitle}" />
                 <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding VocabularyAnswers}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="vm:VocabularyAnswerItem">
@@ -34,7 +35,7 @@
                                            HorizontalOptions="Start"
                                            IsVisible="{Binding HasImage}" />
                                     <Label Text="{Binding Word}" Style="{StaticResource CardTitle}" />
-                                    <Entry Text="{Binding Answer}" Placeholder="Перевод">
+                                    <Entry Text="{Binding Answer}" Placeholder="{loc:Translate 'Перевод'}">
                                         <Entry.Behaviors>
                                             <behaviors:ScrollToFocusedBehavior />
                                         </Entry.Behaviors>
@@ -48,8 +49,8 @@
 
             <StackLayout IsVisible="{Binding ExerciseType, Converter={StaticResource EqualityConverter}, ConverterParameter='GapFill'}"
                          Spacing="10">
-                <Label Text="Заполните пропуски" Style="{StaticResource SectionTitle}" />
-                <Label Text="Перетащите слово в пропуск. Или нажмите на слово, затем на пропуск."
+                <Label Text="{loc:Translate 'Заполните пропуски'}" Style="{StaticResource SectionTitle}" />
+                <Label Text="{loc:Translate 'Перетащите слово в пропуск. Или нажмите на слово, затем на пропуск.'}"
                        Style="{StaticResource MutedLabel}" />
 
                 <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding GapFillSentences}">
@@ -176,7 +177,7 @@
 
             <StackLayout IsVisible="{Binding ExerciseType, Converter={StaticResource EqualityConverter}, ConverterParameter='SentenceBuild'}"
                          Spacing="10">
-                <Label Text="Соберите предложение" Style="{StaticResource SectionTitle}" />
+                <Label Text="{loc:Translate 'Соберите предложение'}" Style="{StaticResource SectionTitle}" />
                 <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding SentenceBuildAnswers}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="vm:SentenceBuildAnswerItem">
@@ -215,7 +216,7 @@
                                         </BindableLayout.ItemTemplate>
                                     </FlexLayout>
 
-                                    <Button Text="Сброс" Command="{Binding ClearCommand}"
+                                    <Button Text="{loc:Translate 'Сброс'}" Command="{Binding ClearCommand}"
                                             Style="{StaticResource LinkButton}"
                                             HorizontalOptions="Start" />
                                 </VerticalStackLayout>
@@ -225,9 +226,9 @@
                 </VerticalStackLayout>
             </StackLayout>
 
-            <Button Text="Отправить ответ" Command="{Binding SubmitCommand}" />
+            <Button Text="{loc:Translate 'Отправить ответ'}" Command="{Binding SubmitCommand}" />
 
-            <Button Text="История попыток" Command="{Binding OpenSubmissionsCommand}"
+            <Button Text="{loc:Translate 'История попыток'}" Command="{Binding OpenSubmissionsCommand}"
                     Style="{StaticResource LinkButton}" />
 
             <Frame IsVisible="{Binding HasResult}">

@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using TutorPupil.Client.Contracts.DTO;
 using TutorPupil.Client.Services;
 using TutorPupil.Maui.Services;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -35,7 +36,7 @@ public partial class StudentRequestsViewModel : BaseListViewModel<StudentRequest
     public StudentRequestsViewModel(IStudentRequestService requestService)
     {
         _requestService = requestService;
-        Title = "Заявки учеников";
+        Title = I18n.T("Заявки учеников");
     }
 
     public async Task LoadAsync()
@@ -58,7 +59,7 @@ public partial class StudentRequestsViewModel : BaseListViewModel<StudentRequest
             }
             else
             {
-                ErrorMessage = ResultFormatting.Format(result, "Не удалось загрузить заявки.");
+                ErrorMessage = ResultFormatting.Format(result, I18n.T("Не удалось загрузить заявки."));
             }
         }
         catch (Exception ex)
@@ -82,12 +83,12 @@ public partial class StudentRequestsViewModel : BaseListViewModel<StudentRequest
             var result = await _requestService.AcceptAsync(request.Id);
             if (result.IsSuccess)
             {
-                SuccessMessage = "Ученик принят.";
+                SuccessMessage = I18n.T("Ученик принят.");
                 await LoadAsync();
             }
             else
             {
-                ErrorMessage = ResultFormatting.Format(result, "Не удалось принять заявку.");
+                ErrorMessage = ResultFormatting.Format(result, I18n.T("Не удалось принять заявку."));
             }
         }
         catch (Exception ex)
@@ -111,12 +112,12 @@ public partial class StudentRequestsViewModel : BaseListViewModel<StudentRequest
             var result = await _requestService.DeclineAsync(request.Id);
             if (result.IsSuccess)
             {
-                SuccessMessage = "Заявка отклонена. Её можно принять позже из переписки.";
+                SuccessMessage = I18n.T("Заявка отклонена. Её можно принять позже из переписки.");
                 await LoadAsync();
             }
             else
             {
-                ErrorMessage = ResultFormatting.Format(result, "Не удалось отклонить заявку.");
+                ErrorMessage = ResultFormatting.Format(result, I18n.T("Не удалось отклонить заявку."));
             }
         }
         catch (Exception ex)

@@ -20,4 +20,7 @@ public interface IExerciseService
     Task<ServiceResult> UnpublishAsync(int id, CancellationToken ct = default);
     Task<ServiceResult<List<ExerciseDto>>> GetPublicAsync(string? type = null, string? query = null, CancellationToken ct = default);
     Task<ServiceResult<ExerciseDetailDto>> GetPublicDetailAsync(int id, CancellationToken ct = default);
+    Task<ServiceResult<ExerciseTestResultDto>> TestVocabularyAsync(int id, SubmitVocabularyRequest request, CancellationToken ct = default);
+    Task<ServiceResult<ExerciseTestResultDto>> TestGapFillAsync(int id, SubmitGapFillRequest request, CancellationToken ct = default);
+    Task<ServiceResult<ExerciseTestResultDto>> TestSentenceBuildAsync(int id, SubmitSentenceBuildRequest request, CancellationToken ct = default);
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using Microsoft.Maui.Controls;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Maui.Converters;
 
@@ -27,9 +28,9 @@ public class ExerciseTypeLabelConverter : IValueConverter
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
         value?.ToString() switch
         {
-            "Vocabulary" => "Словарь",
-            "GapFill" => "Пропуски",
-            "SentenceBuild" => "Сборка предложения",
+            "Vocabulary" => I18n.T("Словарь"),
+            "GapFill" => I18n.T("Пропуски"),
+            "SentenceBuild" => I18n.T("Сборка предложения"),
             var other => other ?? string.Empty
         };
 
@@ -58,7 +59,7 @@ public class NotNullToBoolConverter : IValueConverter
 public class NullableScoreConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
-        value is int score ? score.ToString(culture) : "—";
+        value is int score ? score.ToString(I18n.CurrentCulture) : "—";
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
         throw new NotImplementedException();
@@ -77,7 +78,7 @@ public class LocalDateTimeConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
         value is DateTime time
-            ? time.ToLocalTime().ToString("dd.MM.yyyy HH:mm", culture)
+            ? time.ToLocalTime().ToString("g", I18n.CurrentCulture)
             : "—";
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
@@ -89,9 +90,9 @@ public class RequestStatusLabelConverter : IValueConverter
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
         value?.ToString() switch
         {
-            "Pending" => "Ожидает ответа",
-            "Declined" => "Отклонён",
-            "Accepted" => "Принят",
+            "Pending" => I18n.T("Ожидает ответа"),
+            "Declined" => I18n.T("Отклонён"),
+            "Accepted" => I18n.T("Принят"),
             var other => other ?? string.Empty
         };
 

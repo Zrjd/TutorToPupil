@@ -5,32 +5,33 @@
              xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
              x:Class="TutorPupil.Maui.Views.DictionaryPage"
              BackgroundColor="{DynamicResource PageBackgroundColor}"
-             Title="Словарь">
+             Title="{loc:Translate 'Словарь'}"
+             xmlns:loc="clr-namespace:TutorPupil.Maui.Localization">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Обновить" Command="{Binding LoadDictionaryCommand}" />
-        <ToolbarItem Text="Создать" Command="{Binding CreateEntryCommand}" />
+        <ToolbarItem Text="{loc:Translate 'Обновить'}" Command="{Binding LoadDictionaryCommand}" />
+        <ToolbarItem Text="{loc:Translate 'Создать'}" Command="{Binding CreateEntryCommand}" />
     </ContentPage.ToolbarItems>
 
     <Grid RowDefinitions="Auto,*,Auto,Auto">
 
         <Frame Grid.Row="0" Margin="16,12,16,8">
             <VerticalStackLayout Spacing="6">
-                <Label Text="Поиск" Style="{StaticResource SectionTitle}" />
-                <Entry Text="{Binding SourceLanguage}" Placeholder="Язык оригинала (ISO)" />
-                <Entry Text="{Binding TargetLanguage}" Placeholder="Язык перевода (ISO)" />
-                <Entry Text="{Binding Query}" Placeholder="Поиск" />
+                <Label Text="{loc:Translate 'Поиск'}" Style="{StaticResource SectionTitle}" />
+                <Entry Text="{Binding SourceLanguage}" Placeholder="{loc:Translate 'Язык оригинала (ISO)'}" />
+                <Entry Text="{Binding TargetLanguage}" Placeholder="{loc:Translate 'Язык перевода (ISO)'}" />
+                <Entry Text="{Binding Query}" Placeholder="{loc:Translate 'Поиск'}" />
                 <HorizontalStackLayout Spacing="8">
                     <CheckBox IsChecked="{Binding IncludeArchived}" VerticalOptions="Center" />
-                    <Label Text="Включить архив" Style="{StaticResource MutedLabel}" VerticalOptions="Center" />
+                    <Label Text="{loc:Translate 'Включить архив'}" Style="{StaticResource MutedLabel}" VerticalOptions="Center" />
                 </HorizontalStackLayout>
-                <Button Text="Загрузить" Command="{Binding LoadDictionaryCommand}" />
+                <Button Text="{loc:Translate 'Загрузить'}" Command="{Binding LoadDictionaryCommand}" />
             </VerticalStackLayout>
         </Frame>
 
         <CollectionView Grid.Row="1" ItemsSource="{Binding Items}">
             <CollectionView.EmptyView>
-                <Label Text="Словарных записей пока нет."
+                <Label Text="{loc:Translate 'Словарных записей пока нет.'}"
                        Style="{StaticResource EmptyLabel}" />
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>

@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using TutorPupil.Application.DTO;
 using TutorPupil.Application.Requests;
+using TutorPupil.Application.Resources;
 using TutorPupil.Application.Services;
 using TutorPupil.Infrastructure.Configuration;
 using TutorPupil.Infrastructure.Entities;
@@ -42,7 +43,7 @@ public class PasswordResetRepository : IPasswordResetService
     public async Task<ForgotPasswordResponse> ForgotAsync(string email, bool isDevelopment)
     {
         var trimmed = email.Trim();
-        var response = new ForgotPasswordResponse(GenericMessage, null);
+        var response = new ForgotPasswordResponse(ApiText.Get(GenericMessage), null);
         var now = DateTime.UtcNow;
         if (!_throttle.TryAcquire(trimmed, now))
         {
@@ -94,7 +95,7 @@ public class PasswordResetRepository : IPasswordResetService
         _db.PasswordResetRequests.Add(entry);
         await _db.SaveChangesAsync();
         return isDevelopment
-            ? new ForgotPasswordResponse(GenericMessage, link)
+            ? new ForgotPasswordResponse(ApiText.Get(GenericMessage), link)
             : response;
     }
 

@@ -1,25 +1,25 @@
 @page "/dictionary"
 @inject IDictionaryService DictionaryService
 
-<PageTitle>Словарь</PageTitle>
+<PageTitle>@I18n.T("Словарь")</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1>Словарь</h1>
-    <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/dictionarydetail")'>Новая запись</button>
+    <h1>@I18n.T("Словарь")</h1>
+    <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("/dictionarydetail")'>@I18n.T("Новая запись")</button>
 </div>
 
 <div class="row mb-3">
     <div class="col-md-3">
-        <LanguageSelect @bind-Value="SourceLanguage" EmptyLabel="Все языки" />
+        <LanguageSelect @bind-Value="SourceLanguage" EmptyLabel="@I18n.T("Все языки")" />
     </div>
     <div class="col-md-3">
-        <LanguageSelect @bind-Value="TargetLanguage" EmptyLabel="Все языки" />
+        <LanguageSelect @bind-Value="TargetLanguage" EmptyLabel="@I18n.T("Все языки")" />
     </div>
     <div class="col-md-3">
-        <input class="form-control" @bind="Query" placeholder="Поиск" />
+        <input class="form-control" @bind="Query" placeholder="@I18n.T("Поиск")" />
     </div>
     <div class="col-md-3">
-        <button class="btn btn-primary w-100" @onclick="LoadDictionary">Загрузить</button>
+        <button class="btn btn-primary w-100" @onclick="LoadDictionary">@I18n.T("Загрузить")</button>
     </div>
 </div>
 
@@ -29,11 +29,11 @@
 }
 else if (Entries == null)
 {
-    <div class="text-center py-4">Загрузка...</div>
+    <div class="text-center py-4">@I18n.T("Загрузка...")</div>
 }
 else if (!Entries.Any())
 {
-    <div class="text-center py-4 text-muted">Записей нет</div>
+    <div class="text-center py-4 text-muted">@I18n.T("Записей нет")</div>
 }
 else
 {
@@ -45,11 +45,11 @@ else
                     <div class="card-body">
                         <h2 class="card-title">@entry.Word</h2>
                         <p class="card-text">
-                            <strong>Перевод:</strong> @entry.Translation<br />
-                            <strong>Языки:</strong> @entry.SourceLanguage → @entry.TargetLanguage<br />
-                            <strong>Статус:</strong> @(entry.IsArchived ? "В архиве" : "Активно")
+                            <strong>@I18n.T("Перевод:")</strong> @entry.Translation<br />
+                            <strong>@I18n.T("Языки:")</strong> @entry.SourceLanguage → @entry.TargetLanguage<br />
+                            <strong>@I18n.T("Статус:")</strong> @(entry.IsArchived ? I18n.T("В архиве") : I18n.T("Активно"))
                         </p>
-                        <NavLink class="btn btn-outline-primary w-100" href=$"/dictionarydetail?id={entry.Id}">Открыть</NavLink>
+                        <NavLink class="btn btn-outline-primary w-100" href=$"/dictionarydetail?id={entry.Id}">@I18n.T("Открыть")</NavLink>
                     </div>
                 </div>
             </div>
@@ -82,7 +82,7 @@ else
             if (result.IsSuccess)
                 Entries = result.Value?.ToList() ?? new();
             else
-                ErrorMessage = result.Detail ?? "Ошибка загрузки";
+                ErrorMessage = result.Detail ?? I18n.T("Ошибка загрузки");
         }
         catch (Exception ex)
         {

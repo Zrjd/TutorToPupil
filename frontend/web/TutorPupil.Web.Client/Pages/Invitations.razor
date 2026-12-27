@@ -3,13 +3,13 @@
 @inject CurrentUserState CurrentUser
 @inject IJSRuntime JS
 
-<PageTitle>Приглашения · TutorPupil</PageTitle>
+<PageTitle>@I18n.T("Приглашения · TutorPupil")</PageTitle>
 
-<h1 class="mb-3">Приглашения</h1>
+<h1 class="mb-3">@I18n.T("Приглашения")</h1>
 
 @if (Denied)
 {
-    <div class="alert alert-danger" role="alert">Нет доступа: страница только для репетитора.</div>
+    <div class="alert alert-danger" role="alert">@I18n.T("Нет доступа: страница только для репетитора.")</div>
 }
 else
 {
@@ -24,12 +24,12 @@ else
 
     <div class="card mb-4">
         <div class="card-body">
-            <h2 class="h5">Создать приглашение</h2>
+            <h2 class="h5">@I18n.T("Создать приглашение")</h2>
             <div class="d-flex gap-2 flex-wrap">
-                <button class="btn btn-primary" disabled="@IsBusy" @onclick="CreateShared">Общее</button>
-                <button class="btn btn-outline-primary" disabled="@IsBusy" @onclick="CreatePersonal">Персональное</button>
+                <button class="btn btn-primary" disabled="@IsBusy" @onclick="CreateShared">@I18n.T("Общее")</button>
+                <button class="btn btn-outline-primary" disabled="@IsBusy" @onclick="CreatePersonal">@I18n.T("Персональное")</button>
             </div>
-            <p class="text-muted mt-2 mb-0">Общее можно использовать много раз до отзыва. Персональное — один раз.</p>
+            <p class="text-muted mt-2 mb-0">@I18n.T("Общее можно использовать много раз до отзыва. Персональное — один раз.")</p>
         </div>
     </div>
 
@@ -39,7 +39,7 @@ else
     }
     else if (Invites.Count == 0)
     {
-        <p class="text-muted">Приглашений пока нет.</p>
+        <p class="text-muted">@I18n.T("Приглашений пока нет.")</p>
     }
     else
     {
@@ -47,10 +47,10 @@ else
             <table class="table align-middle">
                 <thead>
                     <tr>
-                        <th>Тип</th>
-                        <th>Ссылка</th>
-                        <th>Код</th>
-                        <th>Статус</th>
+                        <th>@I18n.T("Тип")</th>
+                        <th>@I18n.T("Ссылка")</th>
+                        <th>@I18n.T("Код")</th>
+                        <th>@I18n.T("Статус")</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -59,11 +59,11 @@ else
                     {
                         var link = BuildLink(invite.Token);
                         <tr>
-                            <td>@(invite.Type == "Shared" ? "Общее" : "Персональное")</td>
+                            <td>@(invite.Type == "Shared" ? I18n.T("Общее") : I18n.T("Персональное"))</td>
                             <td>
                                 <div class="input-group input-group-sm">
-                                    <input class="form-control" readonly value="@link" aria-label="Ссылка приглашения" />
-                                    <button class="btn btn-outline-secondary" @onclick="() => Copy(link)">Копировать</button>
+                                    <input class="form-control" readonly value="@link" aria-label="@I18n.T("Ссылка приглашения")" />
+                                    <button class="btn btn-outline-secondary" @onclick="() => Copy(link)">@I18n.T("Копировать")</button>
                                 </div>
                             </td>
                             <td>
@@ -72,21 +72,21 @@ else
                             <td>
                                 @if (invite.IsRevoked)
                                 {
-                                    <span>Отозвано</span>
+                                    <span>@I18n.T("Отозвано")</span>
                                 }
                                 else if (invite.Type == "Personal" && invite.UsedAt is not null)
                                 {
-                                    <span>Использовано</span>
+                                    <span>@I18n.T("Использовано")</span>
                                 }
                                 else
                                 {
-                                    <span>Активно</span>
+                                    <span>@I18n.T("Активно")</span>
                                 }
                             </td>
                             <td>
                                 @if (!invite.IsRevoked)
                                 {
-                                    <button class="btn btn-sm btn-outline-danger" disabled="@IsBusy" @onclick="() => RevokeAsync(invite.Id)">Отозвать</button>
+                                    <button class="btn btn-sm btn-outline-danger" disabled="@IsBusy" @onclick="() => RevokeAsync(invite.Id)">@I18n.T("Отозвать")</button>
                                 }
                             </td>
                         </tr>
@@ -127,7 +127,7 @@ else
         }
         else
         {
-            ErrorMessage = result.Detail ?? "Не удалось загрузить приглашения.";
+            ErrorMessage = result.Detail ?? I18n.T("Не удалось загрузить приглашения.");
         }
         Loading = false;
     }
@@ -146,12 +146,12 @@ else
             var result = await InviteService.CreateAsync(new CreateTutorInviteRequest { Type = type });
             if (result.IsSuccess)
             {
-                SuccessMessage = "Приглашение создано.";
+                SuccessMessage = I18n.T("Приглашение создано.");
                 await LoadAsync();
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Не удалось создать приглашение.";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось создать приглашение.");
             }
         }
         finally
@@ -170,12 +170,12 @@ else
             var result = await InviteService.RevokeAsync(id);
             if (result.IsSuccess)
             {
-                SuccessMessage = "Приглашение отозвано.";
+                SuccessMessage = I18n.T("Приглашение отозвано.");
                 await LoadAsync();
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Не удалось отозвать приглашение.";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось отозвать приглашение.");
             }
         }
         finally
@@ -193,11 +193,11 @@ else
         try
         {
             await JS.InvokeVoidAsync("navigator.clipboard.writeText", text);
-            SuccessMessage = "Скопировано в буфер обмена.";
+            SuccessMessage = I18n.T("Скопировано в буфер обмена.");
         }
         catch (JSException)
         {
-            ErrorMessage = "Не удалось скопировать. Выделите текст вручную.";
+            ErrorMessage = I18n.T("Не удалось скопировать. Выделите текст вручную.");
         }
     }
 

@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using TutorPupil.Client.Contracts.DTO;
 using TutorPupil.Client.Contracts.Requests;
 using TutorPupil.Client.Services;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -46,7 +47,7 @@ public partial class AssignmentDetailViewModel : BaseViewModel
     {
         _exerciseService = exerciseService;
         _mediaFileService = mediaFileService;
-        Title = "Задание";
+        Title = I18n.T("Задание");
     }
 
     public void SetAssignmentId(int id) => _assignmentId = id;
@@ -55,7 +56,7 @@ public partial class AssignmentDetailViewModel : BaseViewModel
     {
         if (_assignmentId <= 0)
         {
-            ErrorMessage = "Не удалось определить задание";
+            ErrorMessage = I18n.T("Не удалось определить задание");
             return;
         }
 
@@ -67,7 +68,7 @@ public partial class AssignmentDetailViewModel : BaseViewModel
             if (result.IsSuccess && result.Value is not null)
             {
                 Detail = result.Value;
-                Title = ExerciseTitle ?? "Задание";
+                Title = ExerciseTitle ?? I18n.T("Задание");
                 OnPropertyChanged(nameof(Exercise));
                 OnPropertyChanged(nameof(ExerciseType));
                 OnPropertyChanged(nameof(ExerciseTitle));
@@ -75,7 +76,7 @@ public partial class AssignmentDetailViewModel : BaseViewModel
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Не удалось загрузить задание";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось загрузить задание");
             }
         }
         catch (Exception ex)
@@ -134,7 +135,7 @@ public partial class AssignmentDetailViewModel : BaseViewModel
     {
         if (Exercise is null)
         {
-            ErrorMessage = "Сначала загрузите задание";
+            ErrorMessage = I18n.T("Сначала загрузите задание");
             return;
         }
 
@@ -153,7 +154,7 @@ public partial class AssignmentDetailViewModel : BaseViewModel
                         .ToList();
                     var result = await _exerciseService.SubmitVocabularyAsync(_assignmentId, new SubmitVocabularyRequest(answers));
                     if (result.IsSuccess) submission = result.Value;
-                    else ErrorMessage = result.Detail ?? "Ошибка отправки";
+                    else ErrorMessage = result.Detail ?? I18n.T("Ошибка отправки");
                     break;
                 }
 
@@ -165,7 +166,7 @@ public partial class AssignmentDetailViewModel : BaseViewModel
                         .ToList();
                     var result = await _exerciseService.SubmitGapFillAsync(_assignmentId, new SubmitGapFillRequest(answers));
                     if (result.IsSuccess) submission = result.Value;
-                    else ErrorMessage = result.Detail ?? "Ошибка отправки";
+                    else ErrorMessage = result.Detail ?? I18n.T("Ошибка отправки");
                     break;
                 }
 
@@ -176,7 +177,7 @@ public partial class AssignmentDetailViewModel : BaseViewModel
                         .ToList();
                     var result = await _exerciseService.SubmitSentenceBuildAsync(_assignmentId, new SubmitSentenceBuildRequest(answers));
                     if (result.IsSuccess) submission = result.Value;
-                    else ErrorMessage = result.Detail ?? "Ошибка отправки";
+                    else ErrorMessage = result.Detail ?? I18n.T("Ошибка отправки");
                     break;
                 }
             }
@@ -185,9 +186,9 @@ public partial class AssignmentDetailViewModel : BaseViewModel
             {
                 ShowResult(submission);
                 await Shell.Current.DisplayAlert(
-                    "Результат",
+                    I18n.T("Результат"),
                     ResultSummary ?? string.Empty,
-                    "ОК");
+                    I18n.T("ОК"));
             }
         }
         catch (Exception ex)
@@ -205,7 +206,7 @@ public partial class AssignmentDetailViewModel : BaseViewModel
         ResultAnswers.Clear();
         foreach (var answer in submission.Answers)
             ResultAnswers.Add(new AnswerBreakdownItem(answer));
-        ResultSummary = $"Оценка: {submission.Submission.Score}/{submission.Submission.MaxScore} · попытка №{submission.Submission.AttemptNumber}";
+        ResultSummary = I18n.Format("Оценка: {0}/{1} · попытка №{2}", submission.Submission.Score, submission.Submission.MaxScore, submission.Submission.AttemptNumber);
     }
 
     private Task OpenSubmissionsAsync() =>

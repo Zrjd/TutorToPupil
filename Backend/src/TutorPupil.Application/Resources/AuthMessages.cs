@@ -35,10 +35,11 @@ public static class AuthMessages
     /// <summary>Текст по ключу. Подставляет <paramref name="args"/> через <see cref="string.Format(string, object?[])"/>.</summary>
     public static string Get(string key, params object?[] args)
     {
-        var template = Resources.GetString(key, CultureInfo.GetCultureInfo("ru"))
-            ?? Resources.GetString(key)
+        var culture = CultureInfo.CurrentUICulture;
+        var template = Resources.GetString(key, culture)
+            ?? Resources.GetString(key, CultureInfo.GetCultureInfo("ru"))
             ?? key;
 
-        return args.Length == 0 ? template : string.Format(CultureInfo.GetCultureInfo("ru"), template, args);
+        return args.Length == 0 ? template : string.Format(culture, template, args);
     }
 }

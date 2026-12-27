@@ -212,6 +212,29 @@ Relevant files:
 - `Backend/src/TutorPupil.Infrastructure/Data/ExerciseRepository.cs`
 - `Backend/src/TutorPupil.Application/Validators/Create*ExerciseRequestValidator.cs`
 
+## Tutor exercise test flow
+
+```
+ExercisesController (role Tutor)
+  -> POST /api/exercises/{id}/test/vocabulary|gap-fill|sentence-build
+  -> IExerciseService.TestVocabularyAsync|TestGapFillAsync|TestSentenceBuildAsync
+  -> ExerciseRepository -> ExerciseAnswerGrader
+```
+
+A tutor may test their own exercises and active public exercises of other
+tutors. A foreign private exercise returns 404; a mismatched type, duplicate
+answer or foreign item id returns 409. The test returns `Score`, `MaxScore` and
+`Answers`, and never writes `Assignments` or `Submissions` or locks anything.
+Pupil submissions use the same `ExerciseAnswerGrader`.
+
+Relevant files:
+
+- `Backend/src/TutorPupil.Application/Services/ExerciseAnswerGrader.cs`
+- `Backend/src/TutorPupil.Application/DTO/ExerciseTestResultDto.cs`
+- `Backend/src/TutorPupil.Infrastructure/Data/ExerciseRepository.Testing.cs`
+- `frontend/web/TutorPupil.Web.Client/Pages/TestExercise.razor`
+- `frontend/mobile/TutorPupil.Maui/ViewModels/TestExerciseViewModel.cs`
+
 ## Teacher group flow
 
 ```
@@ -275,6 +298,45 @@ Rules:
 - Pages keep Bootstrap grid classes (`row`, `col-md-*`, `d-flex`). Visual
   classes (`card`, `btn`, `badge`, `alert`, `table`) are restyled in `app.css`.
 - Every page has exactly one `<h1>`; section and card headings start at `<h2>`.
+
+## Localization
+
+Supported UI languages are Russian (`ru`) and English (`en`); English is the
+fallback. A new language requires a `Strings/<code>.json` catalog and an entry
+in `I18n.SupportedLanguages` (shared client), `UiLanguages.Supported` (API),
+and a matching backend message catalog entry.
+
+- Shared client: `frontend/shared/TutorPupil.Client.Localization` holds `I18n`,
+  embedded `Strings/ru.json` and `Strings/en.json`, and language/culture
+  helpers. Web and MAUI use Russian source text or semantic keys such as
+  `kitten.unfinished.one` as keys. Web and MAUI date values use
+  `I18n.CurrentCulture`.
+- Backend API: request culture comes from `Accept-Language` (`ru`/`en`, fallback
+  `en`). `ApiText` translates user-facing messages and validator templates from
+  Russian source keys using `Resources/ApiText.en.json`; `AuthMessages` uses
+  resource files. `LocalizationResultFilter` localizes `ProblemDetails`,
+  validation errors, and string results. `ExceptionHandlingMiddleware` parses
+  `Accept-Language` itself for unhandled errors.
+- Profile language: `UserEntity.PreferredUiLanguage` stores `ru` or `en`.
+  Registration and login infer a missing value from request culture;
+  `PUT /api/auth/me/language` updates it. `CurrentUserDto` exposes it to clients.
+- Web: `WebLocale` initializes from local storage or browser language before
+  first render. Authenticated profile language syncs and updates on login.
+  `LanguageSwitcher` is available in the main and auth layouts. The shared
+  `ApiClient` sends `Accept-Language` from `I18n.CurrentLanguage`.
+- MAUI: `LanguageManager` initializes from `Preferences` or device culture.
+  Profile language syncs on session restore/login, and changing language
+  persists and reloads the Shell. `LanguageManager` uses the `ui.language`
+  preference key.
+
+Relevant files:
+
+- `frontend/shared/TutorPupil.Client.Localization/I18n.cs`
+- `Backend/src/TutorPupil.Application/Resources/ApiText.cs`
+- `Backend/src/TutorPupil.Api/MiddleWare/LocalizationResultFilter.cs`
+- `Backend/src/TutorPupil.Api/Controllers/AuthController.cs`
+- `frontend/web/TutorPupil.Web.Client/Services/WebLocale.cs`
+- `frontend/mobile/TutorPupil.Maui/Services/LanguageManager.cs`
 
 ## Unimplemented endpoints
 

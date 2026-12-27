@@ -15,6 +15,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("submissions", typeof(SubmissionsPage));
         Routing.RegisterRoute("groupdetail", typeof(GroupDetailPage));
         Routing.RegisterRoute("exercisedetail", typeof(ExerciseDetailPage));
+        Routing.RegisterRoute("testexercise", typeof(TestExercisePage));
         Routing.RegisterRoute("createexercise", typeof(CreateExercisePage));
         Routing.RegisterRoute("dictionarydetail", typeof(DictionaryDetailPage));
         Routing.RegisterRoute("conversation", typeof(ChatPage));
@@ -43,7 +44,7 @@ public partial class AppShell : Shell
         SetVisible(MyTeachersItem, isPupil);
         SetVisible(ChooseTutorItem, isPupil);
         SetVisible(AssignmentsItem, isPupil);
-        SetVisible(PublicExercisesItem, isPupil);
+        SetVisible(PublicExercisesItem, isTutor || isPupil);
 
         SetVisible(AdminResetsItem, isAdmin);
 

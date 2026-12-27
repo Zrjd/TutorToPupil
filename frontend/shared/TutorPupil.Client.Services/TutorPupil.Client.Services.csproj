@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../TutorPupil.Client.Contracts/TutorPupil.Client.Contracts.csproj" />
+    <ProjectReference Include="../TutorPupil.Client.Localization/TutorPupil.Client.Localization.csproj" />
   </ItemGroup>
 
 </Project>

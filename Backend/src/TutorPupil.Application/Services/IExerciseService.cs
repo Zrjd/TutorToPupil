@@ -65,5 +65,18 @@ namespace TutorPupil.Application.Services
 
         /// <summary>Детали общедоступного неархивного упражнения; null, если не найдено.</summary>
         Task<ExerciseDetailDto?> GetPublicDetailAsync(int exerciseId);
+
+        /// <summary>
+        /// Проверяет ответы словарного упражнения без сохранения попытки.
+        /// 403 — нет привязки к преподавателю, 404 — упражнения нет или оно чужое приватное,
+        /// 409 — тип не совпадает, дубли или чужие идентификаторы.
+        /// </summary>
+        Task<ServiceResult<ExerciseTestResultDto>> TestVocabularyAsync(int userId, int exerciseId, SubmitVocabularyRequest request);
+
+        /// <summary>Проверяет ответы упражнения с пропусками; статусы как у <see cref="TestVocabularyAsync"/>.</summary>
+        Task<ServiceResult<ExerciseTestResultDto>> TestGapFillAsync(int userId, int exerciseId, SubmitGapFillRequest request);
+
+        /// <summary>Проверяет ответы упражнения на сборку; статусы как у <see cref="TestVocabularyAsync"/>.</summary>
+        Task<ServiceResult<ExerciseTestResultDto>> TestSentenceBuildAsync(int userId, int exerciseId, SubmitSentenceBuildRequest request);
     }
 }

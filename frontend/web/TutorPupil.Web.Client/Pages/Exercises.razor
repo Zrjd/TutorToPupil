@@ -1,21 +1,21 @@
 @page "/exercises"
 @inject IExerciseService ExerciseService
 
-<PageTitle>Мои упражнения</PageTitle>
+<PageTitle>@I18n.T("Мои упражнения")</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1>Мои упражнения</h1>
+    <h1>@I18n.T("Мои упражнения")</h1>
     <div>
-        <NavLink class="btn btn-outline-primary me-2" href="createexercise?type=Vocabulary">Словарное</NavLink>
-        <NavLink class="btn btn-outline-primary me-2" href="createexercise?type=GapFill">С пропусками</NavLink>
-        <NavLink class="btn btn-outline-primary" href="createexercise?type=SentenceBuild">Сборка предложения</NavLink>
+        <NavLink class="btn btn-outline-primary me-2" href="createexercise?type=Vocabulary">@I18n.T("Словарное")</NavLink>
+        <NavLink class="btn btn-outline-primary me-2" href="createexercise?type=GapFill">@I18n.T("С пропусками")</NavLink>
+        <NavLink class="btn btn-outline-primary" href="createexercise?type=SentenceBuild">@I18n.T("Сборка предложения")</NavLink>
     </div>
 </div>
 
 <div class="row mb-3">
     <div class="col-md-3">
         <select class="form-select" @bind="ExerciseTypeFilter">
-            <option value="">Все типы</option>
+            <option value="">@I18n.T("Все типы")</option>
                             <option value="Vocabulary">@ExerciseTypeLabels.Get("Vocabulary")</option>
                             <option value="GapFill">@ExerciseTypeLabels.Get("GapFill")</option>
                             <option value="SentenceBuild">@ExerciseTypeLabels.Get("SentenceBuild")</option>
@@ -23,10 +23,10 @@
     </div>
     <div class="col-md-2">
         <input type="checkbox" class="form-check-input mt-2" @bind="IncludeArchived" />
-        <label class="form-check-label mt-2">В архиве</label>
+        <label class="form-check-label mt-2">@I18n.T("В архиве")</label>
     </div>
     <div class="col-md-3">
-        <button class="btn btn-primary w-100" @onclick="LoadExercises">Загрузить</button>
+        <button class="btn btn-primary w-100" @onclick="LoadExercises">@I18n.T("Загрузить")</button>
     </div>
 </div>
 
@@ -36,11 +36,11 @@
 }
 else if (exerciseList == null)
 {
-    <div class="text-center py-4">Загрузка...</div>
+    <div class="text-center py-4">@I18n.T("Загрузка...")</div>
 }
 else if (!exerciseList.Any())
 {
-    <div class="text-center py-4 text-muted">Упражнений нет</div>
+    <div class="text-center py-4 text-muted">@I18n.T("Упражнений нет")</div>
 }
 else
 {
@@ -52,14 +52,14 @@ else
                     <div class="card-body">
                         <h2 class="card-title">@ex.Title</h2>
                         <p class="card-text">
-                            <strong>Тип:</strong> @ExerciseTypeLabels.Get(ex.Type)<br />
-                            <strong>Статус:</strong> @(ex.IsArchived ? "В архиве" : "Активно")
+                            <strong>@I18n.T("Тип:")</strong> @ExerciseTypeLabels.Get(ex.Type)<br />
+                            <strong>@I18n.T("Статус:")</strong> @(ex.IsArchived ? I18n.T("В архиве") : I18n.T("Активно"))
                             @if (ex.IsPublic && !ex.IsArchived)
                             {
-                                <span class="badge bg-success ms-1">Общедоступно</span>
+                                <span class="badge bg-success ms-1">@I18n.T("Общедоступно")</span>
                             }
                         </p>
-                        <NavLink class="btn btn-outline-primary w-100 mb-2" href="@($"/exercisedetail?id={ex.Id}")">Открыть</NavLink>
+                        <NavLink class="btn btn-outline-primary w-100 mb-2" href="@($"/exercisedetail?id={ex.Id}")">@I18n.T("Открыть")</NavLink>
                     </div>
                 </div>
             </div>
@@ -89,7 +89,7 @@ else
             if (result.IsSuccess)
                 exerciseList = result.Value?.ToList() ?? new();
             else
-                ErrorMessage = result.Detail ?? "Ошибка загрузки";
+                ErrorMessage = result.Detail ?? I18n.T("Ошибка загрузки");
         }
         catch (Exception ex)
         {

@@ -5,6 +5,7 @@ using TutorPupil.Client.Contracts.DTO;
 using TutorPupil.Client.Contracts.Requests;
 using TutorPupil.Client.Services;
 using TutorPupil.Maui.Services;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -55,7 +56,7 @@ public partial class InviteViewModel : BaseViewModel
     }
 
     public bool HasTutor => Tutor is not null;
-    public string TutorLevelsText => Tutor is null ? string.Empty : $"Уровни: {string.Join(", ", Tutor.Levels)}";
+    public string TutorLevelsText => Tutor is null ? string.Empty : I18n.Format("Уровни: {0}", string.Join(", ", Tutor.Levels));
 
     public bool Denied
     {
@@ -77,7 +78,7 @@ public partial class InviteViewModel : BaseViewModel
     {
         _inviteService = inviteService;
         _requestService = requestService;
-        Title = "Приглашение";
+        Title = I18n.T("Приглашение");
     }
 
     public async Task LoadAsync()
@@ -91,7 +92,7 @@ public partial class InviteViewModel : BaseViewModel
         SuccessMessage = null;
         if (string.IsNullOrWhiteSpace(InviteTokenInput))
         {
-            ErrorMessage = "Введите токен или ссылку приглашения.";
+            ErrorMessage = I18n.T("Введите токен или ссылку приглашения.");
             return;
         }
 
@@ -108,12 +109,12 @@ public partial class InviteViewModel : BaseViewModel
                 foreach (var level in result.Value.Levels)
                     Levels.Add(level);
                 SelectedLevel = null;
-                SuccessMessage = "Приглашение найдено. Заполните запрос.";
+                SuccessMessage = I18n.T("Приглашение найдено. Заполните запрос.");
             }
             else
             {
                 Tutor = null;
-                ErrorMessage = ResultFormatting.Format(result, "Приглашение недействительно.");
+                ErrorMessage = ResultFormatting.Format(result, I18n.T("Приглашение недействительно."));
             }
         }
         catch (Exception ex)
@@ -130,7 +131,7 @@ public partial class InviteViewModel : BaseViewModel
     {
         if (Tutor is null || string.IsNullOrWhiteSpace(_resolvedToken))
         {
-            ErrorMessage = "Сначала найдите репетитора по приглашению.";
+            ErrorMessage = I18n.T("Сначала найдите репетитора по приглашению.");
             return;
         }
 
@@ -152,7 +153,7 @@ public partial class InviteViewModel : BaseViewModel
             }
             else
             {
-                ErrorMessage = ResultFormatting.Format(result, "Не удалось отправить запрос.");
+                ErrorMessage = ResultFormatting.Format(result, I18n.T("Не удалось отправить запрос."));
             }
         }
         catch (Exception ex)

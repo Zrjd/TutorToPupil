@@ -61,4 +61,13 @@ public class ExerciseService : ApiClient, IExerciseService
 
     public Task<ServiceResult<ExerciseDetailDto>> GetPublicDetailAsync(int id, CancellationToken ct = default) =>
         GetAsync<ExerciseDetailDto>($"api/public/exercises/{id}", ct);
+
+    public Task<ServiceResult<ExerciseTestResultDto>> TestVocabularyAsync(int id, SubmitVocabularyRequest request, CancellationToken ct = default) =>
+        PostAsync<ExerciseTestResultDto>($"api/exercises/{id}/test/vocabulary", request, ct);
+
+    public Task<ServiceResult<ExerciseTestResultDto>> TestGapFillAsync(int id, SubmitGapFillRequest request, CancellationToken ct = default) =>
+        PostAsync<ExerciseTestResultDto>($"api/exercises/{id}/test/gap-fill", request, ct);
+
+    public Task<ServiceResult<ExerciseTestResultDto>> TestSentenceBuildAsync(int id, SubmitSentenceBuildRequest request, CancellationToken ct = default) =>
+        PostAsync<ExerciseTestResultDto>($"api/exercises/{id}/test/sentence-build", request, ct);
 }

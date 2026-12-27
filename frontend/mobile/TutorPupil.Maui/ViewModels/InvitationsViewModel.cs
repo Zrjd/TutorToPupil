@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using TutorPupil.Client.Contracts.Requests;
 using TutorPupil.Client.Services;
 using TutorPupil.Maui.Services;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -38,7 +39,7 @@ public partial class InvitationsViewModel : BaseViewModel
     public InvitationsViewModel(ITutorInviteService inviteService)
     {
         _inviteService = inviteService;
-        Title = "Приглашения";
+        Title = I18n.T("Приглашения");
     }
 
     public async Task LoadAsync()
@@ -59,12 +60,12 @@ public partial class InvitationsViewModel : BaseViewModel
                 Items.Clear();
                 foreach (var invite in result.Value)
                 {
-                    var typeLabel = invite.Type == "Shared" ? "Общее" : "Персональное";
+                    var typeLabel = invite.Type == "Shared" ? I18n.T("Общее") : I18n.T("Персональное");
                     var statusLabel = invite.IsRevoked
-                        ? "Отозвано"
+                        ? I18n.T("Отозвано")
                         : invite.Type == "Personal" && invite.UsedAt is not null
-                            ? "Использовано"
-                            : "Активно";
+                            ? I18n.T("Использовано")
+                            : I18n.T("Активно");
                     Items.Add(new InviteItem(
                         invite.Id,
                         typeLabel,
@@ -78,7 +79,7 @@ public partial class InvitationsViewModel : BaseViewModel
             }
             else
             {
-                ErrorMessage = ResultFormatting.Format(result, "Не удалось загрузить приглашения.");
+                ErrorMessage = ResultFormatting.Format(result, I18n.T("Не удалось загрузить приглашения."));
             }
         }
         catch (Exception ex)
@@ -101,12 +102,12 @@ public partial class InvitationsViewModel : BaseViewModel
             var result = await _inviteService.CreateAsync(new CreateTutorInviteRequest { Type = type });
             if (result.IsSuccess)
             {
-                SuccessMessage = "Приглашение создано.";
+                SuccessMessage = I18n.T("Приглашение создано.");
                 await LoadAsync();
             }
             else
             {
-                ErrorMessage = ResultFormatting.Format(result, "Не удалось создать приглашение.");
+                ErrorMessage = ResultFormatting.Format(result, I18n.T("Не удалось создать приглашение."));
             }
         }
         catch (Exception ex)
@@ -130,12 +131,12 @@ public partial class InvitationsViewModel : BaseViewModel
             var result = await _inviteService.RevokeAsync(invite.Id);
             if (result.IsSuccess)
             {
-                SuccessMessage = "Приглашение отозвано.";
+                SuccessMessage = I18n.T("Приглашение отозвано.");
                 await LoadAsync();
             }
             else
             {
-                ErrorMessage = ResultFormatting.Format(result, "Не удалось отозвать приглашение.");
+                ErrorMessage = ResultFormatting.Format(result, I18n.T("Не удалось отозвать приглашение."));
             }
         }
         catch (Exception ex)
@@ -154,7 +155,7 @@ public partial class InvitationsViewModel : BaseViewModel
         try
         {
             await Clipboard.Default.SetTextAsync(text);
-            SuccessMessage = "Скопировано в буфер обмена.";
+            SuccessMessage = I18n.T("Скопировано в буфер обмена.");
         }
         catch (Exception ex)
         {

@@ -5,17 +5,18 @@
              xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
              x:Class="TutorPupil.Maui.Views.GroupsPage"
              BackgroundColor="{DynamicResource PageBackgroundColor}"
-             Title="Мои группы">
+             Title="{loc:Translate 'Мои группы'}"
+             xmlns:loc="clr-namespace:TutorPupil.Maui.Localization">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Обновить" Command="{Binding LoadGroupsCommand}" />
+        <ToolbarItem Text="{loc:Translate 'Обновить'}" Command="{Binding LoadGroupsCommand}" />
     </ContentPage.ToolbarItems>
 
     <Grid RowDefinitions="*,Auto,Auto">
 
         <CollectionView Grid.Row="0" ItemsSource="{Binding Items}" Margin="0,8,0,0">
             <CollectionView.EmptyView>
-                <Label Text="Групп пока нет. Создайте первую ниже."
+                <Label Text="{loc:Translate 'Групп пока нет. Создайте первую ниже.'}"
                        Style="{StaticResource EmptyLabel}" />
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
@@ -25,12 +26,12 @@
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                 <Label Grid.Column="0" Text="{Binding Name}"
                                        Style="{StaticResource CardTitle}" />
-                                <Label Grid.Column="1" Text="В архиве"
+                                <Label Grid.Column="1" Text="{loc:Translate 'В архиве'}"
                                        Style="{StaticResource BadgeLabel}"
                                        IsVisible="{Binding IsArchived}"
                                        VerticalOptions="Center" />
                             </Grid>
-                            <Button Text="Открыть"
+                            <Button Text="{loc:Translate 'Открыть'}"
                                     Style="{StaticResource LinkButton}"
                                     HorizontalOptions="Start"
                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GroupsViewModel}}, Path=OpenGroupCommand}"
@@ -43,10 +44,10 @@
 
         <Frame Grid.Row="1" Margin="16,8,16,12">
             <VerticalStackLayout Spacing="6">
-                <Label Text="Новая группа" Style="{StaticResource SectionTitle}" />
+                <Label Text="{loc:Translate 'Новая группа'}" Style="{StaticResource SectionTitle}" />
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                    <Entry Grid.Column="0" Text="{Binding NewGroupName}" Placeholder="Название группы" VerticalOptions="Center" />
-                    <Button Grid.Column="1" Text="Создать" Command="{Binding CreateGroupCommand}" />
+                    <Entry Grid.Column="0" Text="{Binding NewGroupName}" Placeholder="{loc:Translate 'Название группы'}" VerticalOptions="Center" />
+                    <Button Grid.Column="1" Text="{loc:Translate 'Создать'}" Command="{Binding CreateGroupCommand}" />
                 </Grid>
             </VerticalStackLayout>
         </Frame>

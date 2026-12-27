@@ -4,13 +4,13 @@
 @inject ITutorAssignmentService AssignmentService
 @inject CurrentUserState CurrentUser
 
-<PageTitle>Мои ученики · TutorPupil</PageTitle>
+<PageTitle>@I18n.T("Мои ученики · TutorPupil")</PageTitle>
 
-<h1 class="mb-3">Мои ученики</h1>
+<h1 class="mb-3">@I18n.T("Мои ученики")</h1>
 
 @if (Denied)
 {
-    <div class="alert alert-danger" role="alert">Нет доступа: страница только для репетитора.</div>
+    <div class="alert alert-danger" role="alert">@I18n.T("Нет доступа: страница только для репетитора.")</div>
 }
 else if (Loading)
 {
@@ -29,7 +29,7 @@ else
 
     @if (Students.Count == 0)
     {
-        <p class="text-muted">Активных учеников пока нет.</p>
+        <p class="text-muted">@I18n.T("Активных учеников пока нет.")</p>
     }
     else
     {
@@ -37,8 +37,8 @@ else
             <table class="table">
                 <thead>
                     <tr>
-                        <th>Ученик</th>
-                        <th>Начало обучения</th>
+                        <th>@I18n.T("Ученик")</th>
+                        <th>@I18n.T("Начало обучения")</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -51,7 +51,7 @@ else
                             <td>
                                 @if (student.ConversationId > 0)
                                 {
-                                    <a href="@($"/conversationdetail?id={student.ConversationId}")">Чат</a>
+                                    <a href="@($"/conversationdetail?id={student.ConversationId}")">@I18n.T("Чат")</a>
                                 }
                             </td>
                         </tr>
@@ -64,12 +64,12 @@ else
         {
             <div class="card">
                 <div class="card-body">
-                    <h2 class="h5">Индивидуальное задание</h2>
+                    <h2 class="h5">@I18n.T("Индивидуальное задание")</h2>
                     <div class="row g-2 align-items-end">
                         <div class="col-md-4">
-                            <label class="form-label" for="assign-pupil">Ученик</label>
+                            <label class="form-label" for="assign-pupil">@I18n.T("Ученик")</label>
                             <select id="assign-pupil" class="form-select" @bind="AssignPupilId">
-                                <option value="0">Выберите ученика</option>
+                                <option value="0">@I18n.T("Выберите ученика")</option>
                                 @foreach (var student in Students)
                                 {
                                     <option value="@student.PupilId">@student.Name</option>
@@ -77,12 +77,12 @@ else
                             </select>
                         </div>
                         <div class="col-md-5">
-                            <label class="form-label" for="assign-exercise">Упражнение</label>
+                            <label class="form-label" for="assign-exercise">@I18n.T("Упражнение")</label>
                             <select id="assign-exercise" class="form-select" @bind="AssignExerciseId">
-                                <option value="0">Выберите упражнение</option>
+                                <option value="0">@I18n.T("Выберите упражнение")</option>
                                 @if (Exercises.Count > 0)
                                 {
-                                    <optgroup label="Мои упражнения">
+                                    <optgroup label="@I18n.T("Мои упражнения")">
                                         @foreach (var exercise in Exercises)
                                         {
                                             <option value="@exercise.Id">@exercise.Title</option>
@@ -91,7 +91,7 @@ else
                                 }
                                 @if (PublicExercises.Count > 0)
                                 {
-                                    <optgroup label="Общедоступные">
+                                    <optgroup label="@I18n.T("Общедоступные")">
                                         @foreach (var exercise in PublicExercises)
                                         {
                                             <option value="@exercise.Id">@exercise.Title</option>
@@ -101,7 +101,7 @@ else
                             </select>
                         </div>
                         <div class="col-md-3">
-                            <button class="btn btn-primary w-100" disabled="@IsBusy" @onclick="AssignAsync">Выдать задание</button>
+                            <button class="btn btn-primary w-100" disabled="@IsBusy" @onclick="AssignAsync">@I18n.T("Выдать задание")</button>
                         </div>
                     </div>
                 </div>
@@ -138,7 +138,7 @@ else
         }
         else
         {
-            ErrorMessage = students.Detail ?? "Не удалось загрузить учеников.";
+            ErrorMessage = students.Detail ?? I18n.T("Не удалось загрузить учеников.");
         }
 
         var exercises = await ExerciseService.GetMineAsync();
@@ -162,7 +162,7 @@ else
         SuccessMessage = null;
         if (AssignPupilId <= 0 || AssignExerciseId <= 0)
         {
-            ErrorMessage = "Выберите ученика и упражнение.";
+            ErrorMessage = I18n.T("Выберите ученика и упражнение.");
             return;
         }
 
@@ -176,12 +176,12 @@ else
             });
             if (result.IsSuccess)
             {
-                SuccessMessage = "Задание выдано.";
+                SuccessMessage = I18n.T("Задание выдано.");
                 AssignExerciseId = 0;
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Не удалось выдать задание.";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось выдать задание.");
             }
         }
         finally

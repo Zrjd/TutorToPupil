@@ -5,13 +5,13 @@
 @inject CurrentUserState CurrentUser
 @inject NavigationManager Nav
 
-<PageTitle>Приглашение · TutorPupil</PageTitle>
+<PageTitle>@I18n.T("Приглашение · TutorPupil")</PageTitle>
 
-<h1 class="mb-3">Приглашение репетитора</h1>
+<h1 class="mb-3">@I18n.T("Приглашение репетитора")</h1>
 
 @if (Denied)
 {
-    <div class="alert alert-danger" role="alert">Нет доступа: страница только для ученика.</div>
+    <div class="alert alert-danger" role="alert">@I18n.T("Нет доступа: страница только для ученика.")</div>
 }
 else if (Loading)
 {
@@ -19,7 +19,7 @@ else if (Loading)
 }
 else if (Tutor is null)
 {
-    <div class="alert alert-danger" role="alert">@(ErrorMessage ?? "Приглашение недействительно.")</div>
+    <div class="alert alert-danger" role="alert">@(ErrorMessage ?? I18n.T("Приглашение недействительно."))</div>
 }
 else
 {
@@ -35,24 +35,24 @@ else
             {
                 <p>@Tutor.Bio</p>
             }
-            <p class="mb-0">Уровни: @string.Join(", ", Tutor.Levels)</p>
+            <p class="mb-0">@I18n.T("Уровни:") @string.Join(", ", Tutor.Levels)</p>
         </div>
     </div>
 
     <div class="card">
         <div class="card-body">
-            <h3>Запрос на обучение</h3>
+            <h3>@I18n.T("Запрос на обучение")</h3>
             <EditForm Model="Model" OnValidSubmit="Submit">
                 <DataAnnotationsValidator />
                 <div class="mb-3">
-                    <label class="form-label" for="invite-goal">Цель обучения</label>
+                    <label class="form-label" for="invite-goal">@I18n.T("Цель обучения")</label>
                     <InputTextArea id="invite-goal" class="form-control" @bind-Value="Model.Goal" />
                     <ValidationMessage For="() => Model.Goal" class="field-error" />
                 </div>
                 <div class="mb-3">
-                    <label class="form-label" for="invite-level">Уровень</label>
+                    <label class="form-label" for="invite-level">@I18n.T("Уровень")</label>
                     <InputSelect id="invite-level" class="form-select" @bind-Value="Model.LevelCode">
-                        <option value="">Выберите уровень</option>
+                        <option value="">@I18n.T("Выберите уровень")</option>
                         @foreach (var level in Tutor.Levels)
                         {
                             <option value="@level">@level</option>
@@ -61,7 +61,7 @@ else
                     <ValidationMessage For="() => Model.LevelCode" class="field-error" />
                 </div>
                 <button type="submit" class="btn btn-primary" disabled="@IsBusy">
-                    @(IsBusy ? "Отправляем…" : "Отправить запрос")
+                    @(IsBusy ? I18n.T("Отправляем…") : I18n.T("Отправить запрос"))
                 </button>
             </EditForm>
         </div>
@@ -103,7 +103,7 @@ else
         }
         else
         {
-            ErrorMessage = result.Detail ?? "Приглашение недействительно.";
+            ErrorMessage = result.Detail ?? I18n.T("Приглашение недействительно.");
         }
 
         Loading = false;
@@ -122,7 +122,7 @@ else
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Не удалось отправить запрос.";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось отправить запрос.");
             }
         }
         catch (Exception ex)

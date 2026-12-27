@@ -13,6 +13,7 @@ public interface IUserProfileService
 {
     Task<ServiceResult> CreateProfileForUserAsync(int userId, string role, string fullName, string email);
     Task<ServiceResult<CurrentUserDto>> GetCurrentAsync(int userId);
+    Task<ServiceResult<CurrentUserDto>> UpdateLanguageAsync(int userId, string language);
 }
 
 public interface ITutorProfileService

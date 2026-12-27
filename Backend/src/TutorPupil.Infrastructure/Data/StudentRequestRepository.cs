@@ -311,7 +311,7 @@ public class StudentRequestRepository : IStudentRequestService
             {
                 Conversation = conversation,
                 SenderUserId = userId,
-                Body = $"Обучение прекращено. Причина: {reason.Trim()}",
+                Body = TutorPupil.Application.Resources.ApiText.Get($"Обучение прекращено. Причина: {reason.Trim()}"),
                 SentAt = now
             });
 

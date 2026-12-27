@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using TutorPupil.Client.Contracts;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Client.Services;
 
@@ -47,7 +48,8 @@ public abstract class ApiClient
 
     protected async Task<ServiceResult<T>> GetAsync<T>(string path, CancellationToken ct = default)
     {
-        using var response = await _httpClient.GetAsync(path, ct);
+        using var request = NewRequest(HttpMethod.Get, path);
+        using var response = await _httpClient.SendAsync(request, ct);
         return await HandleResponse<T>(response);
     }
 
@@ -57,9 +59,8 @@ public abstract class ApiClient
             JsonSerializer.Serialize(body, _jsonOptions),
             System.Text.Encoding.UTF8,
             "application/json");
-        using var response = content is null
-            ? await _httpClient.PostAsync(path, null, ct)
-            : await _httpClient.PostAsync(path, content, ct);
+        using var request = NewRequest(HttpMethod.Post, path, content);
+        using var response = await _httpClient.SendAsync(request, ct);
         return await HandleResponse<T>(response);
     }
 
@@ -69,15 +70,15 @@ public abstract class ApiClient
             JsonSerializer.Serialize(body, _jsonOptions),
             System.Text.Encoding.UTF8,
             "application/json");
-        using var response = content is null
-            ? await _httpClient.PutAsync(path, null, ct)
-            : await _httpClient.PutAsync(path, content, ct);
+        using var request = NewRequest(HttpMethod.Put, path, content);
+        using var response = await _httpClient.SendAsync(request, ct);
         return await HandleResponse<T>(response);
     }
 
     protected async Task<ServiceResult> DeleteAsync(string path, CancellationToken ct = default)
     {
-        using var response = await _httpClient.DeleteAsync(path, ct);
+        using var request = NewRequest(HttpMethod.Delete, path);
+        using var response = await _httpClient.SendAsync(request, ct);
         return await HandleResponse(response);
     }
 
@@ -86,13 +87,15 @@ public abstract class ApiClient
         MultipartFormDataContent content,
         CancellationToken ct = default)
     {
-        using var response = await _httpClient.PostAsync(path, content, ct);
+        using var request = NewRequest(HttpMethod.Post, path, content);
+        using var response = await _httpClient.SendAsync(request, ct);
         return await HandleResponse<T>(response);
     }
 
     protected async Task<ServiceResult> PostNoContentAsync(string path, CancellationToken ct = default)
     {
-        using var response = await _httpClient.PostAsync(path, null, ct);
+        using var request = NewRequest(HttpMethod.Post, path);
+        using var response = await _httpClient.SendAsync(request, ct);
         return await HandleResponse(response);
     }
 
@@ -102,10 +105,17 @@ public abstract class ApiClient
             JsonSerializer.Serialize(body, _jsonOptions),
             System.Text.Encoding.UTF8,
             "application/json");
-        using var response = content is null
-            ? await _httpClient.PostAsync(path, null, ct)
-            : await _httpClient.PostAsync(path, content, ct);
+        using var request = NewRequest(HttpMethod.Post, path, content);
+        using var response = await _httpClient.SendAsync(request, ct);
         return await HandleResponse(response);
+    }
+
+    private static HttpRequestMessage NewRequest(HttpMethod method, string path, HttpContent? content = null)
+    {
+        var request = new HttpRequestMessage(method, path) { Content = content };
+        request.Headers.AcceptLanguage.Clear();
+        request.Headers.AcceptLanguage.ParseAdd(I18n.CurrentLanguage);
+        return request;
     }
 
     private async Task<ServiceResult<T>> HandleResponse<T>(HttpResponseMessage response)
@@ -113,7 +123,7 @@ public abstract class ApiClient
         if (response.StatusCode == HttpStatusCode.Unauthorized)
         {
             Unauthorized?.Invoke(this, new UnauthorizedEventArgs());
-            return ServiceResult<T>.Fail(ServiceErrorKind.Forbidden, "Требуется авторизация");
+            return ServiceResult<T>.Fail(ServiceErrorKind.Forbidden, I18n.T("Требуется авторизация"));
         }
 
         if (response.IsSuccessStatusCode)
@@ -133,7 +143,7 @@ public abstract class ApiClient
         if (response.StatusCode == HttpStatusCode.Unauthorized)
         {
             Unauthorized?.Invoke(this, new UnauthorizedEventArgs());
-            return ServiceResult.Fail(ServiceErrorKind.Forbidden, "Требуется авторизация");
+            return ServiceResult.Fail(ServiceErrorKind.Forbidden, I18n.T("Требуется авторизация"));
         }
 
         if (response.IsSuccessStatusCode)

@@ -5,6 +5,7 @@ using TutorPupil.Client.Contracts;
 using TutorPupil.Client.Contracts.DTO;
 using TutorPupil.Client.Contracts.Requests;
 using TutorPupil.Client.Services;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -68,7 +69,7 @@ public partial class CreateExerciseViewModel : BaseViewModel
     {
         _exerciseService = exerciseService;
         _mediaFileService = mediaFileService;
-        Title = "Создание упражнения";
+        Title = I18n.T("Создание упражнения");
     }
 
     public void SetExerciseType(string type) => ExerciseType = type;
@@ -79,7 +80,7 @@ public partial class CreateExerciseViewModel : BaseViewModel
     {
         if (!_editExerciseId.HasValue)
         {
-            Title = "Создание упражнения";
+            Title = I18n.T("Создание упражнения");
             return;
         }
 
@@ -90,11 +91,11 @@ public partial class CreateExerciseViewModel : BaseViewModel
             var result = await _exerciseService.GetByIdAsync(_editExerciseId.Value);
             if (!result.IsSuccess || result.Value is null)
             {
-                ErrorMessage = result.Detail ?? "Не удалось загрузить упражнение";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось загрузить упражнение");
                 return;
             }
 
-            Title = "Редактирование упражнения";
+            Title = I18n.T("Редактирование упражнения");
             var detail = result.Value;
             ExerciseTitle = detail.Exercise.Title;
             ExerciseType = detail.Exercise.Type;
@@ -247,13 +248,13 @@ public partial class CreateExerciseViewModel : BaseViewModel
         {
             if (string.IsNullOrWhiteSpace(ExerciseTitle))
             {
-                ErrorMessage = "Укажите название упражнения";
+                ErrorMessage = I18n.T("Укажите название упражнения");
                 return;
             }
 
             if (VocabularyItems.Any(i => i.IsUploadingImage))
             {
-                ErrorMessage = "Дождитесь окончания загрузки изображения.";
+                ErrorMessage = I18n.T("Дождитесь окончания загрузки изображения.");
                 return;
             }
 
@@ -264,7 +265,7 @@ public partial class CreateExerciseViewModel : BaseViewModel
             if (result.IsSuccess)
                 await Shell.Current.GoToAsync("..");
             else
-                ErrorMessage = FormatResultError(result, "Не удалось сохранить упражнение");
+                ErrorMessage = FormatResultError(result, I18n.T("Не удалось сохранить упражнение"));
         }
         catch (Exception ex)
         {
@@ -311,7 +312,7 @@ public partial class CreateExerciseViewModel : BaseViewModel
         {
             var file = await FilePicker.Default.PickAsync(new PickOptions
             {
-                PickerTitle = "Выберите картинку JPEG, PNG или WebP до 100 КБ",
+                PickerTitle = I18n.T("Выберите картинку JPEG, PNG или WebP до 100 КБ"),
                 FileTypes = ImageFileTypes
             });
             if (file is null)
@@ -323,7 +324,7 @@ public partial class CreateExerciseViewModel : BaseViewModel
             await using var stream = await file.OpenReadAsync();
             if (stream.CanSeek && stream.Length > 100 * 1024)
             {
-                editor.ImageError = "Размер файла не должен превышать 100 КБ.";
+                editor.ImageError = I18n.T("Размер файла не должен превышать 100 КБ.");
                 return;
             }
 
@@ -337,7 +338,7 @@ public partial class CreateExerciseViewModel : BaseViewModel
             }
             else
             {
-                editor.ImageError = FormatResultError(result, "Не удалось загрузить картинку.");
+                editor.ImageError = FormatResultError(result, I18n.T("Не удалось загрузить картинку."));
             }
         }
         catch (Exception ex)

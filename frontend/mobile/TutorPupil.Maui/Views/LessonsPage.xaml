@@ -4,10 +4,11 @@
              xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
              x:Class="TutorPupil.Maui.Views.LessonsPage"
              BackgroundColor="{DynamicResource PageBackgroundColor}"
-             Title="Мои уроки">
+             Title="{loc:Translate 'Мои уроки'}"
+             xmlns:loc="clr-namespace:TutorPupil.Maui.Localization">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Обновить" Command="{Binding LoadLessonsCommand}" />
+        <ToolbarItem Text="{loc:Translate 'Обновить'}" Command="{Binding LoadLessonsCommand}" />
     </ContentPage.ToolbarItems>
 
     <Grid RowDefinitions="*,Auto">
@@ -15,17 +16,17 @@
         <RefreshView Grid.Row="0" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadLessonsCommand}">
             <CollectionView ItemsSource="{Binding Items}" Margin="0,8,0,0">
                 <CollectionView.EmptyView>
-                    <Label Text="Уроков пока нет."
+                    <Label Text="{loc:Translate 'Уроков пока нет.'}"
                            Style="{StaticResource EmptyLabel}" />
                 </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="dto:LessonDto">
                         <Frame Margin="16,0,16,10">
                             <VerticalStackLayout Spacing="4">
-                                <Label Text="{Binding ScheduledAt, StringFormat='{0:dd.MM.yyyy HH:mm}'}"
+                                <Label Text="{Binding ScheduledAt, StringFormat='{0:g}'}"
                                        Style="{StaticResource CardTitle}" />
                                 <Label Text="{Binding Status}" Style="{StaticResource MutedLabel}" />
-                                <Label Text="{Binding DurationMinutes, StringFormat='{0} мин'}"
+                                <Label Text="{loc:LocBinding DurationMinutes, Format='{0} мин'}"
                                        Style="{StaticResource MutedLabel}" />
                             </VerticalStackLayout>
                         </Frame>

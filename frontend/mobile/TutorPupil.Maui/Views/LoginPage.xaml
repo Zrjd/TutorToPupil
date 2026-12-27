@@ -4,10 +4,11 @@
              xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
              xmlns:behaviors="clr-namespace:TutorPupil.Maui.Behaviors"
              x:Class="TutorPupil.Maui.Views.LoginPage"
-             Title="Вход"
+             Title="{loc:Translate 'Вход'}"
              Shell.FlyoutBehavior="Disabled"
              Shell.NavBarIsVisible="False"
-             x:DataType="vm:LoginViewModel">
+             x:DataType="vm:LoginViewModel"
+             xmlns:loc="clr-namespace:TutorPupil.Maui.Localization">
 
     <Grid BackgroundColor="{DynamicResource PageBackgroundColor}">
 
@@ -44,7 +45,7 @@
                        FontSize="30" FontAttributes="Bold"
                        TextColor="{DynamicResource TextPrimaryColor}" />
 
-                <Label Text="Учимся вместе"
+                <Label Text="{loc:Translate 'Учимся вместе'}"
                        FontSize="15"
                        TextColor="{DynamicResource TextSecondaryColor}"
                        Margin="0,-8,0,14" />
@@ -66,7 +67,7 @@
                     <Entry Style="{StaticResource AuthEntry}"
                            StyleId="AuthEntry"
                            Text="{Binding Password}"
-                           Placeholder="Пароль"
+                           Placeholder="{loc:Translate 'Пароль'}"
                            IsPassword="True"
                            ReturnType="Go"
                            ReturnCommand="{Binding LoginCommand}">
@@ -88,13 +89,24 @@
                         Style="{StaticResource AuthPrimaryButton}"
                         Margin="0,6,0,0" />
 
-                <Button Text="Забыли пароль?"
+                <Button Text="{loc:Translate 'Забыли пароль?'}"
                         Command="{Binding ForgotPasswordCommand}"
                         Style="{StaticResource AuthLinkButton}" />
 
-                <Button Text="Нет аккаунта? Зарегистрироваться"
+                <Button Text="{loc:Translate 'Нет аккаунта? Зарегистрироваться'}"
                         Command="{Binding NavigateToRegisterCommand}"
                         Style="{StaticResource AuthLinkButton}" />
+
+                <HorizontalStackLayout HorizontalOptions="Center" Spacing="4">
+                    <Button Text="RU"
+                            Command="{Binding SwitchLanguageCommand}"
+                            CommandParameter="ru"
+                            Style="{StaticResource AuthLinkButton}" />
+                    <Button Text="EN"
+                            Command="{Binding SwitchLanguageCommand}"
+                            CommandParameter="en"
+                            Style="{StaticResource AuthLinkButton}" />
+                </HorizontalStackLayout>
 
             </VerticalStackLayout>
         </ScrollView>

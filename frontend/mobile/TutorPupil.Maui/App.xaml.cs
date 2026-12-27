@@ -9,6 +9,8 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 {
     public App()
     {
+        // Load the interface language before any page resolves localized markup.
+        LanguageManager.Initialize();
         InitializeComponent();
 
         // Android defaults to Pan, which slides the window instead of shrinking
@@ -60,6 +62,21 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 
             auth.SetStoredToken(token);
 
+            // Pull the profile language so a choice made on another device wins.
+            var languageChanged = false;
+            try
+            {
+                var me = await auth.GetMeAsync();
+                if (me.IsSuccess && me.Value is not null)
+                {
+                    languageChanged = LanguageManager.ApplyFromProfile(me.Value.PreferredUiLanguage);
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Profile language sync failed: {ex}");
+            }
+
             // The shell always starts on the login page; send a returning user
             // straight to the section that matches the stored role.
             var role = Services.JwtClaims.ReadRole(token);
@@ -76,14 +93,20 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 
             if (home is not null)
             {
-                await MainThread.InvokeOnMainThreadAsync(() =>
+                await MainThread.InvokeOnMainThreadAsync(async () =>
                 {
+                    if (languageChanged)
+                    {
+                        await ThemeManager.ReloadShellAsync(home);
+                        return;
+                    }
+
                     if (Shell.Current is AppShell shell)
                     {
                         shell.ApplyRole(role);
                     }
 
-                    return Shell.Current.GoToAsync(home);
+                    await Shell.Current.GoToAsync(home);
                 });
             }
         }

@@ -27,7 +27,7 @@ public class ExceptionHandlingMiddlewareTests
         var body = await new StreamReader(context.Response.Body, Encoding.UTF8).ReadToEndAsync();
         using var json = JsonDocument.Parse(body);
         var title = json.RootElement.GetProperty("title").GetString();
-        Assert.Contains("внутренняя ошибка", title);
+        Assert.Contains("internal server error", title);
         Assert.Equal(500, json.RootElement.GetProperty("status").GetInt32());
         Assert.DoesNotContain("boom", body);
     }

@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using TutorPupil.Client.Contracts.DTO;
 using TutorPupil.Client.Services;
 using TutorPupil.Maui.Services;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -57,7 +58,7 @@ public partial class AdminPasswordResetsViewModel : BaseViewModel
     public AdminPasswordResetsViewModel(IPasswordResetAdminService adminService)
     {
         _adminService = adminService;
-        Title = "Журнал сбросов";
+        Title = I18n.T("Журнал сбросов");
     }
 
     public async Task LoadAsync()
@@ -77,7 +78,7 @@ public partial class AdminPasswordResetsViewModel : BaseViewModel
             }
             else
             {
-                ErrorMessage = ResultFormatting.Format(result, "Не удалось загрузить журнал.");
+                ErrorMessage = ResultFormatting.Format(result, I18n.T("Не удалось загрузить журнал."));
             }
         }
         catch (Exception ex)

@@ -6,10 +6,11 @@
              xmlns:behaviors="clr-namespace:TutorPupil.Maui.Behaviors"
              x:Class="TutorPupil.Maui.Views.GroupDetailPage"
              BackgroundColor="{DynamicResource PageBackgroundColor}"
-             Title="Группа">
+             Title="{loc:Translate 'Группа'}"
+             xmlns:loc="clr-namespace:TutorPupil.Maui.Localization">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Загрузить" Command="{Binding LoadCommand}" />
+        <ToolbarItem Text="{loc:Translate 'Загрузить'}" Command="{Binding LoadCommand}" />
     </ContentPage.ToolbarItems>
 
     <ScrollView>
@@ -17,7 +18,7 @@
 
             <VerticalStackLayout Spacing="4">
                 <Label Text="{Binding Group.Name}" Style="{StaticResource PageTitle}" />
-                <Label Text="В архиве"
+                <Label Text="{loc:Translate 'В архиве'}"
                        Style="{StaticResource BadgeLabel}"
                        IsVisible="{Binding IsArchived}"
                        HorizontalOptions="Start" />
@@ -31,29 +32,29 @@
 
             <Frame>
                 <VerticalStackLayout Spacing="6">
-                    <Label Text="Название группы" Style="{StaticResource SectionTitle}" />
+                    <Label Text="{loc:Translate 'Название группы'}" Style="{StaticResource SectionTitle}" />
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                        <Entry Grid.Column="0" Text="{Binding GroupName}" Placeholder="Название группы" MaxLength="200" VerticalOptions="Center">
+                        <Entry Grid.Column="0" Text="{Binding GroupName}" Placeholder="{loc:Translate 'Название группы'}" MaxLength="200" VerticalOptions="Center">
                             <Entry.Behaviors>
                                 <behaviors:ScrollToFocusedBehavior />
                             </Entry.Behaviors>
                         </Entry>
-                        <Button Grid.Column="1" Text="Сохранить" Command="{Binding SaveNameCommand}" />
+                        <Button Grid.Column="1" Text="{loc:Translate 'Сохранить'}" Command="{Binding SaveNameCommand}" />
                     </Grid>
                 </VerticalStackLayout>
             </Frame>
 
             <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                <Button Grid.Column="0" Text="В архив" Command="{Binding ArchiveCommand}"
+                <Button Grid.Column="0" Text="{loc:Translate 'В архив'}" Command="{Binding ArchiveCommand}"
                         IsVisible="{Binding IsArchived, Converter={StaticResource InverseBoolConverter}}"
                         BackgroundColor="{DynamicResource WarningColor}" />
-                <Button Grid.Column="1" Text="Из архива" Command="{Binding UnarchiveCommand}"
+                <Button Grid.Column="1" Text="{loc:Translate 'Из архива'}" Command="{Binding UnarchiveCommand}"
                         IsVisible="{Binding IsArchived}"
                         BackgroundColor="{DynamicResource SuccessColor}" />
             </Grid>
 
-            <Label Text="Участники" Style="{StaticResource SectionTitle}" />
-            <Label Text="В группе пока нет участников." Style="{StaticResource MutedLabel}"
+            <Label Text="{loc:Translate 'Участники'}" Style="{StaticResource SectionTitle}" />
+            <Label Text="{loc:Translate 'В группе пока нет участников.'}" Style="{StaticResource MutedLabel}"
                    IsVisible="{Binding HasMembers, Converter={StaticResource InverseBoolConverter}}" />
 
             <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Members}">
@@ -63,10 +64,10 @@
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                 <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
                                     <Label Text="{Binding PupilName}" Style="{StaticResource CardTitle}" />
-                                    <Label Text="{Binding JoinedAt, Converter={StaticResource LocalDateTimeConverter}, StringFormat='Добавлен: {0}'}"
+                                    <Label Text="{loc:LocBinding JoinedAt, Converter={StaticResource LocalDateTimeConverter}, Format='Добавлен: {0}'}"
                                            Style="{StaticResource MutedLabel}" />
                                 </VerticalStackLayout>
-                                <Button Grid.Column="1" Text="Удалить"
+                                <Button Grid.Column="1" Text="{loc:Translate 'Удалить'}"
                                         Style="{StaticResource LinkButton}"
                                         TextColor="{DynamicResource DangerColor}"
                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GroupDetailViewModel}}, Path=RemoveMemberCommand}"
@@ -79,15 +80,15 @@
 
             <Frame IsVisible="{Binding HasAvailableStudents}">
                 <VerticalStackLayout Spacing="6">
-                    <Label Text="Добавить участника" Style="{StaticResource SectionTitle}" />
-                    <Picker Title="Выберите ученика"
+                    <Label Text="{loc:Translate 'Добавить участника'}" Style="{StaticResource SectionTitle}" />
+                    <Picker Title="{loc:Translate 'Выберите ученика'}"
                             ItemsSource="{Binding AvailableStudents}"
                             ItemDisplayBinding="{Binding Name}"
                             SelectedItem="{Binding SelectedPupil}" />
-                    <Button Text="Добавить" Command="{Binding AddMemberCommand}" />
+                    <Button Text="{loc:Translate 'Добавить'}" Command="{Binding AddMemberCommand}" />
                 </VerticalStackLayout>
             </Frame>
-            <Label Text="Нет доступных активных учеников для добавления."
+            <Label Text="{loc:Translate 'Нет доступных активных учеников для добавления.'}"
                    Style="{StaticResource MutedLabel}"
                    IsVisible="{Binding HasAvailableStudents, Converter={StaticResource InverseBoolConverter}}" />
 

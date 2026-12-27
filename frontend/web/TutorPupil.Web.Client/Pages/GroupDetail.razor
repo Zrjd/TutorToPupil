@@ -3,23 +3,23 @@
 @inject IStudentRequestService StudentService
 @inject NavigationManager Nav
 
-<PageTitle>@(Group?.Name ?? "Группа") · TutorPupil</PageTitle>
+<PageTitle>@(Group?.Name ?? I18n.T("Группа")) · TutorPupil</PageTitle>
 
 <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
     <div>
-        <a class="eyebrow d-inline-block mb-1" href="/groups">← Мои группы</a>
+        <a class="eyebrow d-inline-block mb-1" href="/groups">@I18n.T("← Мои группы")</a>
         <h1 class="mb-0">
-            @(Group?.Name ?? "Группа")
+            @(Group?.Name ?? I18n.T("Группа"))
             @if (Group?.IsArchived == true)
             {
-                <span class="badge bg-warning align-middle ms-2">В архиве</span>
+                <span class="badge bg-warning align-middle ms-2">@I18n.T("В архиве")</span>
             }
         </h1>
     </div>
     @if (Group is not null)
     {
         <button class="btn btn-outline-secondary" disabled="@IsBusy" @onclick="ToggleArchive">
-            @(Group.IsArchived ? "Из архива" : "В архив")
+            @(Group.IsArchived ? I18n.T("Из архива") : I18n.T("В архив"))
         </button>
     }
 </div>
@@ -48,30 +48,30 @@ else
 
     <div class="card mb-3">
         <div class="card-body">
-            <h2 class="h5">Название группы</h2>
+            <h2 class="h5">@I18n.T("Название группы")</h2>
             <form class="d-flex gap-2" @onsubmit="SaveName" @onsubmit:preventDefault="true">
-                <label class="visually-hidden" for="group-name">Название группы</label>
+                <label class="visually-hidden" for="group-name">@I18n.T("Название группы")</label>
                 <input id="group-name"
                        class="form-control"
                        maxlength="200"
                        autocomplete="off"
                        @bind="_name" />
                 <button type="submit" class="btn btn-primary" disabled="@(IsBusy || string.IsNullOrWhiteSpace(_name))">
-                    Сохранить
+                    @I18n.T("Сохранить")
                 </button>
             </form>
             <p class="text-muted small mt-2 mb-0">
-                Создана: @Group.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                @I18n.T("Создана:") @Group.CreatedAt.ToLocalTime().ToString("g", I18n.CurrentCulture)
             </p>
         </div>
     </div>
 
     <div class="card">
         <div class="card-body">
-            <h2 class="h5">Участники</h2>
+            <h2 class="h5">@I18n.T("Участники")</h2>
             @if (Members.Count == 0)
             {
-                <p class="text-muted">В группе пока нет участников.</p>
+                <p class="text-muted">@I18n.T("В группе пока нет участников.")</p>
             }
             else
             {
@@ -79,8 +79,8 @@ else
                     <table class="table">
                         <thead>
                             <tr>
-                                <th>Ученик</th>
-                                <th>Добавлен</th>
+                                <th>@I18n.T("Ученик")</th>
+                                <th>@I18n.T("Добавлен")</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -89,12 +89,12 @@ else
                             {
                                 <tr>
                                     <td>@member.PupilName</td>
-                                    <td>@member.JoinedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>@member.JoinedAt.ToLocalTime().ToString("g", I18n.CurrentCulture)</td>
                                     <td class="text-end">
                                         <button class="btn btn-sm btn-outline-danger"
                                                 disabled="@IsBusy"
                                                 @onclick="() => RemoveMember(member)">
-                                            Удалить
+                                            @I18n.T("Удалить")
                                         </button>
                                     </td>
                                 </tr>
@@ -106,18 +106,18 @@ else
 
             <hr />
 
-            <h3 class="h6">Добавить участника</h3>
+            <h3 class="h6">@I18n.T("Добавить участника")</h3>
             @if (!AvailableStudents.Any())
             {
-                <p class="text-muted mb-0">Нет доступных активных учеников для добавления.</p>
+                <p class="text-muted mb-0">@I18n.T("Нет доступных активных учеников для добавления.")</p>
             }
             else
             {
                 <div class="row g-2 align-items-end">
                     <div class="col-md-8">
-                        <label class="form-label" for="group-member">Ученик</label>
+                        <label class="form-label" for="group-member">@I18n.T("Ученик")</label>
                         <select id="group-member" class="form-select" @bind="_selectedPupilId">
-                            <option value="0">Выберите ученика</option>
+                            <option value="0">@I18n.T("Выберите ученика")</option>
                             @foreach (var student in AvailableStudents)
                             {
                                 <option value="@student.PupilId">@student.Name</option>
@@ -128,7 +128,7 @@ else
                         <button class="btn btn-primary w-100"
                                 disabled="@(IsBusy || _selectedPupilId <= 0)"
                                 @onclick="AddMember">
-                            Добавить
+                            @I18n.T("Добавить")
                         </button>
                     </div>
                 </div>
@@ -167,7 +167,7 @@ else
         {
             if (GroupId <= 0)
             {
-                ErrorMessage = "Группа не найдена.";
+                ErrorMessage = I18n.T("Группа не найдена.");
                 return;
             }
 
@@ -183,7 +183,7 @@ else
             }
             else
             {
-                ErrorMessage = result.Detail ?? "Не удалось загрузить группу.";
+                ErrorMessage = result.Detail ?? I18n.T("Не удалось загрузить группу.");
             }
         }
         catch (Exception ex)
@@ -234,7 +234,7 @@ else
         var name = _name.Trim();
         if (name.Length == 0)
         {
-            ErrorMessage = "Название группы не может быть пустым.";
+            ErrorMessage = I18n.T("Название группы не может быть пустым.");
             return;
         }
 
@@ -243,11 +243,11 @@ else
         {
             Group = result.Value;
             _name = Group.Name;
-            SuccessMessage = "Название сохранено.";
+            SuccessMessage = I18n.T("Название сохранено.");
         }
         else
         {
-            ErrorMessage = result.Detail ?? "Не удалось сохранить название.";
+            ErrorMessage = result.Detail ?? I18n.T("Не удалось сохранить название.");
         }
     });
 
@@ -263,12 +263,12 @@ else
         {
             Group = Group with { IsArchived = !Group.IsArchived };
             SuccessMessage = Group.IsArchived
-                ? "Группа перенесена в архив."
-                : "Группа возвращена из архива.";
+                ? I18n.T("Группа перенесена в архив.")
+                : I18n.T("Группа возвращена из архива.");
         }
         else
         {
-            ErrorMessage = result.Detail ?? "Не удалось изменить статус группы.";
+            ErrorMessage = result.Detail ?? I18n.T("Не удалось изменить статус группы.");
         }
     });
 
@@ -276,7 +276,7 @@ else
     {
         if (_selectedPupilId <= 0)
         {
-            ErrorMessage = "Выберите ученика.";
+            ErrorMessage = I18n.T("Выберите ученика.");
             return;
         }
 
@@ -288,11 +288,11 @@ else
                 .ThenBy(m => m.Id)
                 .ToList();
             _selectedPupilId = 0;
-            SuccessMessage = "Ученик добавлен в группу.";
+            SuccessMessage = I18n.T("Ученик добавлен в группу.");
         }
         else
         {
-            ErrorMessage = result.Detail ?? "Не удалось добавить участника.";
+            ErrorMessage = result.Detail ?? I18n.T("Не удалось добавить участника.");
         }
     });
 
@@ -302,11 +302,11 @@ else
         if (result.IsSuccess)
         {
             Members.RemoveAll(m => m.PupilId == member.PupilId);
-            SuccessMessage = "Ученик удалён из группы.";
+            SuccessMessage = I18n.T("Ученик удалён из группы.");
         }
         else
         {
-            ErrorMessage = result.Detail ?? "Не удалось удалить участника.";
+            ErrorMessage = result.Detail ?? I18n.T("Не удалось удалить участника.");
         }
     });
 }

@@ -6,7 +6,8 @@ public record CurrentUserDto(
     string FullName,
     string Role,
     int? TutorId,
-    int? PupilId);
+    int? PupilId,
+    string? PreferredUiLanguage);
 
 public record TutorProfileDto(
     int Id,

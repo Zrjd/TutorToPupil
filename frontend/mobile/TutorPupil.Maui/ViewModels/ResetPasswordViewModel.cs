@@ -2,6 +2,7 @@ using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 using TutorPupil.Client.Contracts.Requests;
 using TutorPupil.Client.Services;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -58,7 +59,7 @@ public partial class ResetPasswordViewModel : BaseViewModel
     public ResetPasswordViewModel(AuthService authService)
     {
         _authService = authService;
-        Title = "Новый пароль";
+        Title = I18n.T("Новый пароль");
     }
 
     public void SetLink(string? email, string? token)
@@ -72,7 +73,7 @@ public partial class ResetPasswordViewModel : BaseViewModel
         ErrorMessage = null;
         if (!string.Equals(NewPassword, ConfirmPassword, StringComparison.Ordinal))
         {
-            ErrorMessage = "Пароли не совпадают.";
+            ErrorMessage = I18n.T("Пароли не совпадают.");
             return;
         }
 
@@ -91,7 +92,7 @@ public partial class ResetPasswordViewModel : BaseViewModel
             }
             else
             {
-                ErrorMessage = ResultFormatting.Format(result, "Не удалось изменить пароль.");
+                ErrorMessage = ResultFormatting.Format(result, I18n.T("Не удалось изменить пароль."));
             }
         }
         catch (Exception ex)

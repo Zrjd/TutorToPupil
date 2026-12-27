@@ -1,4 +1,5 @@
 @inject AuthService Auth
+@inject IJSRuntime JS
 
 @if (_ready)
 {
@@ -7,13 +8,13 @@
             <RouteView RouteData="routeData" DefaultLayout="@typeof(MainLayout)" />
         </Found>
         <NotFound>
-            <PageTitle>Страница не найдена · TutorPupil</PageTitle>
+            <PageTitle>@I18n.T("Страница не найдена · TutorPupil")</PageTitle>
             <LayoutView Layout="@typeof(MainLayout)">
                 <div class="not-found">
-                    <p class="eyebrow">Ошибка 404</p>
-                    <h1>Такой страницы нет</h1>
-                    <p>Возможно, ссылка устарела или в адресе опечатка.</p>
-                    <a class="btn btn-primary" href="/login">Перейти ко входу</a>
+                    <p class="eyebrow">@I18n.T("Ошибка 404")</p>
+                    <h1>@I18n.T("Такой страницы нет")</h1>
+                    <p>@I18n.T("Возможно, ссылка устарела или в адресе опечатка.")</p>
+                    <a class="btn btn-primary" href="/login">@I18n.T("Перейти ко входу")</a>
                 </div>
             </LayoutView>
         </NotFound>
@@ -23,7 +24,7 @@ else
 {
     <div class="boot">
         <span class="boot-mark" aria-hidden="true">TP</span>
-        <span>Открываем тетрадь…</span>
+        <span>@I18n.T("Открываем тетрадь…")</span>
     </div>
 }
 
@@ -38,6 +39,24 @@ else
     {
         if (Auth is BlazorAuthService blazorAuth)
             await blazorAuth.InitializeAsync();
+
+        if (Auth.HasToken)
+        {
+            try
+            {
+                var me = await Auth.GetMeAsync();
+                var preferred = me.IsSuccess ? me.Value?.PreferredUiLanguage : null;
+                if (!string.IsNullOrWhiteSpace(preferred) &&
+                    I18n.Normalize(preferred) != I18n.CurrentLanguage)
+                {
+                    await WebLocale.SetLanguageAsync(JS, preferred);
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Profile language sync failed: {ex.Message}");
+            }
+        }
 
         _ready = true;
     }

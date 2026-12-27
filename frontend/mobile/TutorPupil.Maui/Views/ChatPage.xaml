@@ -5,19 +5,20 @@
              xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
              x:Class="TutorPupil.Maui.Views.ChatPage"
              BackgroundColor="{DynamicResource PageBackgroundColor}"
-             Title="Чат">
+             Title="{loc:Translate 'Чат'}"
+             xmlns:loc="clr-namespace:TutorPupil.Maui.Localization">
 
     <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
 
         <Frame Grid.Row="0" Margin="16,12,16,8" Padding="12">
             <VerticalStackLayout Spacing="4">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                    <Picker Grid.Column="0" Title="Выберите беседу"
+                    <Picker Grid.Column="0" Title="{loc:Translate 'Выберите беседу'}"
                             ItemsSource="{Binding Conversations}"
                             ItemDisplayBinding="{Binding Display}"
                             SelectedItem="{Binding SelectedConversation}"
                             VerticalOptions="Center" />
-                    <Button Grid.Column="1" Text="Обновить" Command="{Binding LoadCommand}" />
+                    <Button Grid.Column="1" Text="{loc:Translate 'Обновить'}" Command="{Binding LoadCommand}" />
                 </Grid>
                 <Label Text="{Binding SelectedConversationPreview}" Style="{StaticResource MutedLabel}"
                        LineBreakMode="TailTruncation" />
@@ -30,10 +31,10 @@
                 <Label Text="{Binding RequestStatusText}" Style="{StaticResource CardTitle}" />
                 <Label Text="{Binding RequestGoalText}" />
                 <HorizontalStackLayout Spacing="10" IsVisible="{Binding CanManageRequest}">
-                    <Button Text="Принять"
+                    <Button Text="{loc:Translate 'Принять'}"
                             BackgroundColor="{DynamicResource SuccessColor}"
                             Command="{Binding AcceptRequestCommand}" />
-                    <Button Text="Отклонить"
+                    <Button Text="{loc:Translate 'Отклонить'}"
                             BackgroundColor="Transparent"
                             TextColor="{DynamicResource DangerColor}"
                             IsVisible="{Binding CanDeclineRequest}"
@@ -44,7 +45,7 @@
 
         <CollectionView Grid.Row="2" ItemsSource="{Binding Items}">
             <CollectionView.EmptyView>
-                <Label Text="Сообщений пока нет."
+                <Label Text="{loc:Translate 'Сообщений пока нет.'}"
                        Style="{StaticResource EmptyLabel}" />
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
@@ -53,7 +54,7 @@
                            BackgroundColor="{DynamicResource PrimaryColor}">
                         <VerticalStackLayout Spacing="2">
                             <Label Text="{Binding Body}" TextColor="{DynamicResource OnPrimaryColor}" />
-                            <Label Text="{Binding SentAt, StringFormat='{0:dd.MM HH:mm}'}"
+                            <Label Text="{Binding SentAt, StringFormat='{0:g}'}"
                                    TextColor="{DynamicResource OnPrimaryMutedColor}"
                                    FontSize="12" />
                         </VerticalStackLayout>
@@ -64,8 +65,8 @@
 
         <Frame Grid.Row="3" Margin="16,8,16,12" Padding="12">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                <Entry Grid.Column="0" Text="{Binding NewMessage}" Placeholder="Сообщение..." VerticalOptions="Center" />
-                <Button Grid.Column="1" Text="Отправить" Command="{Binding SendMessageCommand}" />
+                <Entry Grid.Column="0" Text="{Binding NewMessage}" Placeholder="{loc:Translate 'Сообщение...'}" VerticalOptions="Center" />
+                <Button Grid.Column="1" Text="{loc:Translate 'Отправить'}" Command="{Binding SendMessageCommand}" />
             </Grid>
         </Frame>
 

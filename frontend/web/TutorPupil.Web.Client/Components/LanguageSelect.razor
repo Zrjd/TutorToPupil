@@ -17,7 +17,7 @@
     [Parameter] public string? Value { get; set; }
     [Parameter] public EventCallback<string?> ValueChanged { get; set; }
     [Parameter] public bool AllowEmpty { get; set; } = true;
-    [Parameter] public string EmptyLabel { get; set; } = "Не выбран";
+    [Parameter] public string EmptyLabel { get; set; } = I18n.T("Не выбран");
 
     private Task HandleChange(ChangeEventArgs e)
     {

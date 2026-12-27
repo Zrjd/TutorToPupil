@@ -65,6 +65,7 @@ public static class MauiProgram
         builder.Services.AddTransient<DictionaryDetailViewModel>();
         builder.Services.AddTransient<DictionaryViewModel>();
         builder.Services.AddTransient<ExerciseDetailViewModel>();
+        builder.Services.AddTransient<TestExerciseViewModel>();
         builder.Services.AddTransient<ExercisesViewModel>();
         builder.Services.AddTransient<GroupDetailViewModel>();
         builder.Services.AddTransient<GroupsViewModel>();

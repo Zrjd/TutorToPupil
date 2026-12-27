@@ -473,6 +473,222 @@ public class ExercisesControllerTests : IClassFixture<ApiFactory>
         Assert.Equal(pupilId, created.GetProperty("pupilId").GetInt32());
     }
 
+    [Fact]
+    public async Task Test_vocabulary_returns_checked_result_and_saves_nothing()
+    {
+        Authorize("Tutor");
+        var id = await CreateVocabularyExerciseAsync("Test " + Guid.NewGuid().ToString("N"));
+        var detail = await _client.GetFromJsonAsync<JsonElement>($"/api/exercises/{id}");
+        var itemId = detail.GetProperty("vocabularyItems")[0].GetProperty("id").GetInt32();
+
+        int assignmentsBefore;
+        int submissionsBefore;
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            assignmentsBefore = await db.Assignments.CountAsync();
+            submissionsBefore = await db.Submissions.CountAsync();
+        }
+
+        var response = await _client.PostAsJsonAsync($"/api/exercises/{id}/test/vocabulary", new
+        {
+            answers = new[] { new { itemId, givenText = "кошка" } }
+        });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var result = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(1, result.GetProperty("score").GetInt32());
+        Assert.Equal(1, result.GetProperty("maxScore").GetInt32());
+        var answer = result.GetProperty("answers")[0];
+        Assert.Equal(itemId, answer.GetProperty("targetId").GetInt32());
+        Assert.True(answer.GetProperty("isCorrect").GetBoolean());
+
+        using var checkScope = _factory.Services.CreateScope();
+        var checkDb = checkScope.ServiceProvider.GetRequiredService<AppDbContext>();
+        Assert.Equal(assignmentsBefore, await checkDb.Assignments.CountAsync());
+        Assert.Equal(submissionsBefore, await checkDb.Submissions.CountAsync());
+    }
+
+    [Fact]
+    public async Task Test_vocabulary_rejects_wrong_type_and_foreign_item_with_409()
+    {
+        Authorize("Tutor");
+        var id = await CreateVocabularyExerciseAsync("Type " + Guid.NewGuid().ToString("N"));
+
+        var wrongType = await _client.PostAsJsonAsync($"/api/exercises/{id}/test/gap-fill", new
+        {
+            answers = new[] { new { blankId = 1, givenText = "x" } }
+        });
+        var foreignItem = await _client.PostAsJsonAsync($"/api/exercises/{id}/test/vocabulary", new
+        {
+            answers = new[] { new { itemId = 999999, givenText = "x" } }
+        });
+
+        Assert.Equal(HttpStatusCode.Conflict, wrongType.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, foreignItem.StatusCode);
+    }
+
+    [Fact]
+    public async Task Test_vocabulary_with_empty_answers_returns_400()
+    {
+        Authorize("Tutor");
+        var id = await CreateVocabularyExerciseAsync("Empty " + Guid.NewGuid().ToString("N"));
+
+        var response = await _client.PostAsJsonAsync($"/api/exercises/{id}/test/vocabulary", new
+        {
+            answers = Array.Empty<object>()
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Test_allows_foreign_public_active_exercise_and_hides_private()
+    {
+        Authorize("Tutor");
+        int publicId;
+        int privateId;
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var owner = new TutorEntity { Name = "Test Owner", Subject = "English", UserId = 880 };
+            db.Tutors.Add(owner);
+            await db.SaveChangesAsync();
+
+            var publicExercise = new ExerciseEntity
+            {
+                TutorId = owner.Id,
+                Type = ExerciseTypes.Vocabulary,
+                SchemaVersion = 1,
+                Title = "Public test",
+                IsPublic = true,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            };
+            var privateExercise = new ExerciseEntity
+            {
+                TutorId = owner.Id,
+                Type = ExerciseTypes.Vocabulary,
+                SchemaVersion = 1,
+                Title = "Private test",
+                IsPublic = false,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            };
+            db.Exercises.AddRange(publicExercise, privateExercise);
+            await db.SaveChangesAsync();
+
+            db.VocabularyItems.AddRange(
+                new VocabularyItemEntity
+                {
+                    ExerciseId = publicExercise.Id, Order = 1, Word = "cat", Translation = "кошка"
+                },
+                new VocabularyItemEntity
+                {
+                    ExerciseId = privateExercise.Id, Order = 1, Word = "dog", Translation = "собака"
+                });
+            await db.SaveChangesAsync();
+            publicId = publicExercise.Id;
+            privateId = privateExercise.Id;
+        }
+
+        var publicItemId = await GetFirstVocabularyItemIdAsync(publicId);
+        var privateItemId = await GetFirstVocabularyItemIdAsync(privateId);
+
+        var publicResponse = await _client.PostAsJsonAsync($"/api/exercises/{publicId}/test/vocabulary", new
+        {
+            answers = new[] { new { itemId = publicItemId, givenText = "кошка" } }
+        });
+        var privateResponse = await _client.PostAsJsonAsync($"/api/exercises/{privateId}/test/vocabulary", new
+        {
+            answers = new[] { new { itemId = privateItemId, givenText = "собака" } }
+        });
+
+        Assert.Equal(HttpStatusCode.OK, publicResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, privateResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task Test_gap_fill_and_sentence_build_return_scores()
+    {
+        Authorize("Tutor");
+
+        var gapResponse = await _client.PostAsJsonAsync("/api/exercises/gap-fill", new
+        {
+            title = "Gap test " + Guid.NewGuid().ToString("N"),
+            items = new[]
+            {
+                new
+                {
+                    text = "I ___ here.",
+                    blanks = new[] { new { acceptedAnswers = new[] { "live" } } }
+                }
+            }
+        });
+        Assert.Equal(HttpStatusCode.Created, gapResponse.StatusCode);
+        var gapId = (await gapResponse.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
+        var gapDetail = await _client.GetFromJsonAsync<JsonElement>($"/api/exercises/{gapId}");
+        var blankId = gapDetail.GetProperty("gapFillBlanks")[0].GetProperty("id").GetInt32();
+        var gapTest = await _client.PostAsJsonAsync($"/api/exercises/{gapId}/test/gap-fill", new
+        {
+            answers = new[] { new { blankId, givenText = "LIVE" } }
+        });
+        Assert.Equal(HttpStatusCode.OK, gapTest.StatusCode);
+        var gapResult = await gapTest.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(1, gapResult.GetProperty("score").GetInt32());
+        Assert.Equal(1, gapResult.GetProperty("maxScore").GetInt32());
+
+        var buildResponse = await _client.PostAsJsonAsync("/api/exercises/sentence-build", new
+        {
+            title = "Build test " + Guid.NewGuid().ToString("N"),
+            items = new[]
+            {
+                new
+                {
+                    translation = "Я хочу пить",
+                    words = new[]
+                    {
+                        new { word = "I", answerPosition = (int?)1 },
+                        new { word = "want", answerPosition = (int?)2 },
+                        new { word = "cold", answerPosition = (int?)null }
+                    }
+                }
+            }
+        });
+        Assert.Equal(HttpStatusCode.Created, buildResponse.StatusCode);
+        var buildId = (await buildResponse.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
+        var buildDetail = await _client.GetFromJsonAsync<JsonElement>($"/api/exercises/{buildId}");
+        var itemId = buildDetail.GetProperty("sentenceBuildItems")[0].GetProperty("id").GetInt32();
+        var words = buildDetail.GetProperty("sentenceBuildWords").EnumerateArray()
+            .Select(w => new
+            {
+                Id = w.GetProperty("id").GetInt32(),
+                AnswerPosition = w.GetProperty("answerPosition")
+            })
+            .Where(w => w.AnswerPosition.ValueKind != JsonValueKind.Null)
+            .OrderBy(w => w.AnswerPosition.GetInt32())
+            .Select(w => w.Id)
+            .ToArray();
+        var buildTest = await _client.PostAsJsonAsync($"/api/exercises/{buildId}/test/sentence-build", new
+        {
+            answers = new[] { new { itemId, selectedWordIds = words } }
+        });
+        Assert.Equal(HttpStatusCode.OK, buildTest.StatusCode);
+        var buildResult = await buildTest.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(1, buildResult.GetProperty("score").GetInt32());
+        Assert.Equal(1, buildResult.GetProperty("maxScore").GetInt32());
+    }
+
+    private async Task<int> GetFirstVocabularyItemIdAsync(int exerciseId)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        return await db.VocabularyItems
+            .Where(i => i.ExerciseId == exerciseId)
+            .Select(i => i.Id)
+            .FirstAsync();
+    }
+
     private async Task<int> CreateVocabularyExerciseAsync(string title)
     {
         Authorize("Tutor");

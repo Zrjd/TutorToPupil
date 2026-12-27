@@ -2,6 +2,7 @@ using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 using TutorPupil.Client.Contracts.Requests;
 using TutorPupil.Client.Services;
+using TutorPupil.Client.Localization;
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -45,7 +46,7 @@ public partial class ForgotPasswordViewModel : BaseViewModel
     public ForgotPasswordViewModel(AuthService authService)
     {
         _authService = authService;
-        Title = "Восстановление пароля";
+        Title = I18n.T("Восстановление пароля");
     }
 
     private async Task SubmitAsync()
@@ -64,7 +65,7 @@ public partial class ForgotPasswordViewModel : BaseViewModel
             }
             else
             {
-                ErrorMessage = ResultFormatting.Format(result, "Не удалось отправить запрос.");
+                ErrorMessage = ResultFormatting.Format(result, I18n.T("Не удалось отправить запрос."));
             }
         }
         catch (Exception ex)

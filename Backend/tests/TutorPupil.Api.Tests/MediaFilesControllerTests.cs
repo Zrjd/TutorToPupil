@@ -134,7 +134,7 @@ public class MediaFilesControllerTests : IClassFixture<ApiFactory>
         var body = await response.Content.ReadAsStringAsync();
         using var doc = JsonDocument.Parse(body);
         Assert.True(doc.RootElement.TryGetProperty("errors", out var errors));
-        Assert.Contains("100 КБ", body);
+        Assert.Contains("100 KB", body);
     }
 
     [Fact]
