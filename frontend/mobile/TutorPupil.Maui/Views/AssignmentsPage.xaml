@@ -35,20 +35,36 @@
                                 <Label Text="{Binding ExerciseType, Converter={StaticResource ExerciseTypeLabelConverter}}"
                                        Style="{StaticResource MutedLabel}" />
 
-                                <HorizontalStackLayout Spacing="4">
-                                    <Label Text="Лучший результат:" Style="{StaticResource MutedLabel}" />
-                                    <Label Text="{Binding BestScore, StringFormat='{0}'}"
-                                           Style="{StaticResource MutedLabel}" FontAttributes="Bold" />
-                                    <Label Text="/" Style="{StaticResource MutedLabel}" />
-                                    <Label Text="{Binding MaxScore, StringFormat='{0}'}"
-                                           Style="{StaticResource MutedLabel}" FontAttributes="Bold" />
-                                </HorizontalStackLayout>
+                                <Label Text="{Binding DueAt, Converter={StaticResource LocalDateTimeConverter}, StringFormat='Срок: {0}'}"
+                                       Style="{StaticResource MutedLabel}"
+                                       IsVisible="{Binding DueAt, Converter={StaticResource NotNullToBoolConverter}}" />
 
-                                <Button Text="Открыть"
-                                        Style="{StaticResource LinkButton}"
-                                        HorizontalOptions="Start"
-                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AssignmentsViewModel}}, Path=OpenAssignmentCommand}"
-                                        CommandParameter="{Binding .}" />
+                                <Label Style="{StaticResource MutedLabel}">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="Попыток: " />
+                                            <Span Text="{Binding AttemptCount}" />
+                                            <Span Text="  ·  Лучший балл: " />
+                                            <Span Text="{Binding BestScore, Converter={StaticResource NullableScoreConverter}}" />
+                                            <Span Text="/" />
+                                            <Span Text="{Binding MaxScore}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+
+                                <Label Text="{Binding LastSubmittedAt, Converter={StaticResource LocalDateTimeConverter}, StringFormat='Сдано: {0}'}"
+                                       Style="{StaticResource MutedLabel}"
+                                       IsVisible="{Binding LastSubmittedAt, Converter={StaticResource NotNullToBoolConverter}}" />
+
+                                <HorizontalStackLayout Spacing="10">
+                                    <Button Text="Выполнить"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AssignmentsViewModel}}, Path=OpenAssignmentCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    <Button Text="История"
+                                            Style="{StaticResource LinkButton}"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AssignmentsViewModel}}, Path=OpenHistoryCommand}"
+                                            CommandParameter="{Binding .}" />
+                                </HorizontalStackLayout>
                             </VerticalStackLayout>
                         </Frame>
                     </DataTemplate>

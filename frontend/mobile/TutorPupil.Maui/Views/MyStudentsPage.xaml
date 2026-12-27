@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
+             xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
+             x:Class="TutorPupil.Maui.Views.MyStudentsPage"
+             BackgroundColor="{DynamicResource PageBackgroundColor}"
+             Title="Мои ученики">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Обновить" Command="{Binding LoadCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid>
+        <ScrollView IsVisible="{Binding Denied, Converter={StaticResource InverseBoolConverter}}">
+            <VerticalStackLayout Spacing="14" Padding="20,20" MaximumWidthRequest="720" HorizontalOptions="Fill">
+                <Label Text="Мои ученики" Style="{StaticResource PageTitle}" />
+
+                <Label Text="{Binding SuccessMessage}" TextColor="{DynamicResource SuccessColor}"
+                       IsVisible="{Binding SuccessMessage, Converter={StaticResource StringToBoolConverter}}" />
+                <Label Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}"
+                       IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+
+                <Label Text="Активных учеников пока нет." Style="{StaticResource MutedLabel}"
+                       IsVisible="{Binding IsEmpty}" />
+
+                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Items}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="dto:ActiveStudentDto">
+                            <Frame>
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="{Binding Name}" Style="{StaticResource CardTitle}" />
+                                    <Label Text="{Binding StartedAt, StringFormat='Начало обучения: {0:dd.MM.yyyy HH:mm}'}"
+                                           Style="{StaticResource MutedLabel}" />
+                                    <Button Text="Чат"
+                                            Style="{StaticResource LinkButton}"
+                                            HorizontalOptions="Start"
+                                            IsVisible="{Binding ConversationId, Converter={StaticResource NotNullToBoolConverter}}"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MyStudentsViewModel}}, Path=OpenChatCommand}"
+                                            CommandParameter="{Binding ConversationId}" />
+                                </VerticalStackLayout>
+                            </Frame>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Frame IsVisible="{Binding HasExercises}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Индивидуальное задание" Style="{StaticResource SectionTitle}" />
+                        <Label Text="Ученик" Style="{StaticResource MutedLabel}" />
+                        <Picker Title="Выберите ученика"
+                                ItemsSource="{Binding StudentOptions}"
+                                ItemDisplayBinding="{Binding Name}"
+                                SelectedItem="{Binding SelectedPupil}" />
+                        <Label Text="Упражнение" Style="{StaticResource MutedLabel}" />
+                        <Picker Title="Выберите упражнение"
+                                ItemsSource="{Binding ExerciseOptions}"
+                                ItemDisplayBinding="{Binding Display}"
+                                SelectedItem="{Binding SelectedExercise}" />
+                        <Button Text="Выдать задание" Command="{Binding AssignCommand}" />
+                    </VerticalStackLayout>
+                </Frame>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Label Text="Нет доступа: страница только для репетитора."
+               TextColor="{DynamicResource ErrorTextColor}"
+               Margin="24"
+               IsVisible="{Binding Denied}" />
+
+        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                           VerticalOptions="Start" HorizontalOptions="Center" />
+    </Grid>
+</ContentPage>

@@ -13,15 +13,51 @@ public partial class PublicExercisesViewModel : BaseListViewModel<ExerciseDto>
     private readonly IPupilExerciseService _pupilExerciseService;
     private readonly AuthService _authService;
     private bool _isPupil;
+    private bool _isTutor;
+    private string? _typeFilter;
+    private string? _searchQuery;
 
     public ICommand LoadPublicExercisesCommand => new AsyncRelayCommand(LoadPublicExercisesAsync);
     public ICommand TakeExerciseCommand => new AsyncRelayCommand<ExerciseDto>(TakeExerciseAsync);
+    public ICommand OpenMyStudentsCommand => new Command(() => Shell.Current.GoToAsync("//my-students"));
+
+    public IReadOnlyList<string> TypeFilters { get; } = new[]
+    {
+        "Все типы", "Словарь", "Пропуски", "Сборка предложения"
+    };
+
+    private string _selectedTypeFilter = "Все типы";
+    public string SelectedTypeFilter
+    {
+        get => _selectedTypeFilter;
+        set
+        {
+            if (SetProperty(ref _selectedTypeFilter, value))
+                _typeFilter = MapTypeFilter(value);
+        }
+    }
+
+    public string? SearchQuery
+    {
+        get => _searchQuery;
+        set => SetProperty(ref _searchQuery, value);
+    }
 
     public bool IsPupil
     {
         get => _isPupil;
         private set => SetProperty(ref _isPupil, value);
     }
+
+    public bool IsTutor
+    {
+        get => _isTutor;
+        private set => SetProperty(ref _isTutor, value);
+    }
+
+    public string EmptyText => IsTutor
+        ? "Общедоступных упражнений нет"
+        : "Общедоступных упражнений пока нет.";
 
     public PublicExercisesViewModel(
         IExerciseService exerciseService,
@@ -40,12 +76,8 @@ public partial class PublicExercisesViewModel : BaseListViewModel<ExerciseDto>
         ErrorMessage = null;
         try
         {
-            IsPupil = string.Equals(
-                JwtClaims.ReadRole(_authService.GetStoredToken()),
-                "Pupil",
-                StringComparison.OrdinalIgnoreCase);
-
-            var result = await _exerciseService.GetPublicAsync();
+            await EnsureRoleAsync();
+            var result = await _exerciseService.GetPublicAsync(_typeFilter, SearchQuery);
             if (result.IsSuccess && result.Value is not null)
                 Items = new ObservableCollection<ExerciseDto>(result.Value);
             else
@@ -60,6 +92,30 @@ public partial class PublicExercisesViewModel : BaseListViewModel<ExerciseDto>
             IsBusy = false;
         }
     }
+
+    private async Task EnsureRoleAsync()
+    {
+        var role = AppSession.Role;
+        if (string.IsNullOrWhiteSpace(role))
+        {
+            var token = await _authService.GetStoredTokenAsync();
+            role = JwtClaims.ReadRole(token);
+            AppSession.Role = role;
+            AppSession.UserId = JwtClaims.ReadUserId(token);
+        }
+
+        IsPupil = string.Equals(role, "Pupil", StringComparison.OrdinalIgnoreCase);
+        IsTutor = string.Equals(role, "Tutor", StringComparison.OrdinalIgnoreCase);
+        OnPropertyChanged(nameof(EmptyText));
+    }
+
+    private static string? MapTypeFilter(string? label) => label switch
+    {
+        "Словарь" => "Vocabulary",
+        "Пропуски" => "GapFill",
+        "Сборка предложения" => "SentenceBuild",
+        _ => null
+    };
 
     private async Task TakeExerciseAsync(ExerciseDto? exercise)
     {

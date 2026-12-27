@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:behaviors="clr-namespace:TutorPupil.Maui.Behaviors"
+             x:Class="TutorPupil.Maui.Views.InvitePage"
+             BackgroundColor="{DynamicResource PageBackgroundColor}"
+             Title="Приглашение">
+
+    <Grid>
+        <ScrollView IsVisible="{Binding Denied, Converter={StaticResource InverseBoolConverter}}">
+            <VerticalStackLayout Spacing="14" Padding="20,20" MaximumWidthRequest="640" HorizontalOptions="Fill">
+                <Label Text="Приглашение репетитора" Style="{StaticResource PageTitle}" />
+
+                <Label Text="{Binding SuccessMessage}" TextColor="{DynamicResource SuccessColor}"
+                       IsVisible="{Binding SuccessMessage, Converter={StaticResource StringToBoolConverter}}" />
+                <Label Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}"
+                       IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+
+                <Frame>
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Токен или ссылка приглашения" Style="{StaticResource SectionTitle}" />
+                        <Entry Text="{Binding InviteTokenInput}" Placeholder="Токен или ссылка .../invite/...">
+                            <Entry.Behaviors>
+                                <behaviors:ScrollToFocusedBehavior />
+                            </Entry.Behaviors>
+                        </Entry>
+                        <Button Text="Найти репетитора" Command="{Binding ResolveCommand}" />
+                        <Button Text="Есть код приглашения? Выбрать репетитора"
+                                Style="{StaticResource LinkButton}"
+                                Command="{Binding OpenChooseTutorCommand}" />
+                    </VerticalStackLayout>
+                </Frame>
+
+                <Frame IsVisible="{Binding HasTutor}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="{Binding Tutor.Name}" Style="{StaticResource CardTitle}" />
+                        <Label Text="{Binding Tutor.Bio}"
+                               IsVisible="{Binding Tutor.Bio, Converter={StaticResource StringToBoolConverter}}" />
+                        <Label Text="{Binding TutorLevelsText}" Style="{StaticResource MutedLabel}" />
+
+                        <Label Text="Цель обучения" Style="{StaticResource SectionTitle}" Margin="0,10,0,0" />
+                        <Editor Text="{Binding Goal}" Placeholder="Опишите цель обучения" HeightRequest="90" />
+                        <Label Text="Уровень" Style="{StaticResource SectionTitle}" />
+                        <Picker Title="Выберите уровень"
+                                ItemsSource="{Binding Levels}"
+                                SelectedItem="{Binding SelectedLevel}" />
+                        <Button Text="Отправить запрос" Command="{Binding SubmitCommand}" />
+                    </VerticalStackLayout>
+                </Frame>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Label Text="Нет доступа: страница только для ученика."
+               TextColor="{DynamicResource ErrorTextColor}"
+               Margin="24"
+               IsVisible="{Binding Denied}" />
+
+        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                           VerticalOptions="Start" HorizontalOptions="Center" />
+    </Grid>
+</ContentPage>

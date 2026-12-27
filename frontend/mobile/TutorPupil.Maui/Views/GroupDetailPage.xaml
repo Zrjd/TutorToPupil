@@ -19,59 +19,77 @@
                 <Label Text="{Binding Group.Name}" Style="{StaticResource PageTitle}" />
                 <Label Text="В архиве"
                        Style="{StaticResource BadgeLabel}"
-                       IsVisible="{Binding Group.IsArchived}"
+                       IsVisible="{Binding IsArchived}"
                        HorizontalOptions="Start" />
+                <Label Text="{Binding GroupCreatedText}" Style="{StaticResource MutedLabel}" />
             </VerticalStackLayout>
 
-            <Label Text="Участники" Style="{StaticResource SectionTitle}" />
-
-            <CollectionView ItemsSource="{Binding Members}">
-                <CollectionView.EmptyView>
-                    <Label Text="В группе пока нет участников."
-                           Style="{StaticResource EmptyLabel}" />
-                </CollectionView.EmptyView>
-                <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="dto:GroupMemberDto">
-                        <Frame Margin="0,0,0,10">
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                <Label Grid.Column="0" Text="{Binding PupilName}"
-                                       VerticalOptions="Center" />
-                                <Button Grid.Column="1" Text="Удалить"
-                                        Style="{StaticResource LinkButton}"
-                                        TextColor="{DynamicResource DangerColor}"
-                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GroupDetailViewModel}}, Path=RemoveMemberCommand}"
-                                        CommandParameter="{Binding Id}" />
-                            </Grid>
-                        </Frame>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
+            <Label Text="{Binding SuccessMessage}" TextColor="{DynamicResource SuccessColor}"
+                   IsVisible="{Binding SuccessMessage, Converter={StaticResource StringToBoolConverter}}" />
+            <Label Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}"
+                   IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
 
             <Frame>
                 <VerticalStackLayout Spacing="6">
-                    <Label Text="Добавить участника" Style="{StaticResource SectionTitle}" />
+                    <Label Text="Название группы" Style="{StaticResource SectionTitle}" />
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                        <Entry Grid.Column="0" Text="{Binding NewMemberId}" Placeholder="ID ученика" Keyboard="Numeric" VerticalOptions="Center">
+                        <Entry Grid.Column="0" Text="{Binding GroupName}" Placeholder="Название группы" MaxLength="200" VerticalOptions="Center">
                             <Entry.Behaviors>
                                 <behaviors:ScrollToFocusedBehavior />
                             </Entry.Behaviors>
                         </Entry>
-                        <Button Grid.Column="1" Text="Добавить" Command="{Binding AddMemberCommand}" />
+                        <Button Grid.Column="1" Text="Сохранить" Command="{Binding SaveNameCommand}" />
                     </Grid>
                 </VerticalStackLayout>
             </Frame>
 
             <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                 <Button Grid.Column="0" Text="В архив" Command="{Binding ArchiveCommand}"
-                        IsVisible="{Binding Group.IsArchived, Converter={StaticResource InverseBoolConverter}}"
+                        IsVisible="{Binding IsArchived, Converter={StaticResource InverseBoolConverter}}"
                         BackgroundColor="{DynamicResource WarningColor}" />
                 <Button Grid.Column="1" Text="Из архива" Command="{Binding UnarchiveCommand}"
-                        IsVisible="{Binding Group.IsArchived}"
+                        IsVisible="{Binding IsArchived}"
                         BackgroundColor="{DynamicResource SuccessColor}" />
             </Grid>
 
-            <Label Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}"
-                   IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+            <Label Text="Участники" Style="{StaticResource SectionTitle}" />
+            <Label Text="В группе пока нет участников." Style="{StaticResource MutedLabel}"
+                   IsVisible="{Binding HasMembers, Converter={StaticResource InverseBoolConverter}}" />
+
+            <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Members}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="dto:GroupMemberDto">
+                        <Frame>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                                    <Label Text="{Binding PupilName}" Style="{StaticResource CardTitle}" />
+                                    <Label Text="{Binding JoinedAt, Converter={StaticResource LocalDateTimeConverter}, StringFormat='Добавлен: {0}'}"
+                                           Style="{StaticResource MutedLabel}" />
+                                </VerticalStackLayout>
+                                <Button Grid.Column="1" Text="Удалить"
+                                        Style="{StaticResource LinkButton}"
+                                        TextColor="{DynamicResource DangerColor}"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GroupDetailViewModel}}, Path=RemoveMemberCommand}"
+                                        CommandParameter="{Binding .}" />
+                            </Grid>
+                        </Frame>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Frame IsVisible="{Binding HasAvailableStudents}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Добавить участника" Style="{StaticResource SectionTitle}" />
+                    <Picker Title="Выберите ученика"
+                            ItemsSource="{Binding AvailableStudents}"
+                            ItemDisplayBinding="{Binding Name}"
+                            SelectedItem="{Binding SelectedPupil}" />
+                    <Button Text="Добавить" Command="{Binding AddMemberCommand}" />
+                </VerticalStackLayout>
+            </Frame>
+            <Label Text="Нет доступных активных учеников для добавления."
+                   Style="{StaticResource MutedLabel}"
+                   IsVisible="{Binding HasAvailableStudents, Converter={StaticResource InverseBoolConverter}}" />
 
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
 

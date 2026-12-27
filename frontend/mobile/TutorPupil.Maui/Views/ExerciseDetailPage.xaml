@@ -25,6 +25,14 @@
                        Style="{StaticResource BadgeLabel}"
                        IsVisible="{Binding Exercise.IsPublic}"
                        HorizontalOptions="Start" />
+                <Label Text="{Binding Exercise.SourceLanguage, StringFormat='Языки: {0}'}"
+                       Style="{StaticResource MutedLabel}" />
+                <Label Text="{Binding Exercise.TargetLanguage, StringFormat='→ {0}'}"
+                       Style="{StaticResource MutedLabel}" />
+                <Label Text="{Binding Exercise.CreatedAt, Converter={StaticResource LocalDateTimeConverter}, StringFormat='Создан: {0}'}"
+                       Style="{StaticResource MutedLabel}" />
+                <Label Text="{Binding Exercise.UpdatedAt, Converter={StaticResource LocalDateTimeConverter}, StringFormat='Изменён: {0}'}"
+                       Style="{StaticResource MutedLabel}" />
             </VerticalStackLayout>
 
             <StackLayout IsVisible="{Binding Exercise.Type, Converter={StaticResource EqualityConverter}, ConverterParameter='Vocabulary'}" Spacing="10">
@@ -62,7 +70,11 @@
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="dto:SentenceBuildItemDto">
                             <Frame>
-                                <Label Text="{Binding Translation}" />
+                                <VerticalStackLayout Spacing="2">
+                                    <Label Text="{Binding Original, StringFormat='Оригинал: {0}'}" />
+                                    <Label Text="{Binding Translation, StringFormat='Перевод: {0}'}"
+                                           Style="{StaticResource MutedLabel}" />
+                                </VerticalStackLayout>
                             </Frame>
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>

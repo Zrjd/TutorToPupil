@@ -63,12 +63,29 @@ public partial class App : global::Microsoft.Maui.Controls.Application
             // The shell always starts on the login page; send a returning user
             // straight to the section that matches the stored role.
             var role = Services.JwtClaims.ReadRole(token);
+            AppSession.Role = role;
+            AppSession.UserId = Services.JwtClaims.ReadUserId(token);
             ThemeManager.ApplyRoleDefault(role);
-            var home = string.Equals(role, "Tutor", StringComparison.OrdinalIgnoreCase)
-                ? "//exercises"
-                : "//assignments";
+            var home = role switch
+            {
+                "Tutor" => "//student-requests",
+                "Pupil" => "//my-teachers",
+                "Admin" => "//admin-resets",
+                _ => null
+            };
 
-            await MainThread.InvokeOnMainThreadAsync(() => Shell.Current.GoToAsync(home));
+            if (home is not null)
+            {
+                await MainThread.InvokeOnMainThreadAsync(() =>
+                {
+                    if (Shell.Current is AppShell shell)
+                    {
+                        shell.ApplyRole(role);
+                    }
+
+                    return Shell.Current.GoToAsync(home);
+                });
+            }
         }
         catch (Exception ex)
         {

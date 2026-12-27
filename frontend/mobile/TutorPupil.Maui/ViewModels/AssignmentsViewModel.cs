@@ -13,6 +13,8 @@ public partial class AssignmentsViewModel : BaseListViewModel<PupilAssignmentLis
     public ICommand LoadAssignmentsCommand => new AsyncRelayCommand(LoadAssignmentsAsync);
     public ICommand OpenAssignmentCommand =>
         new AsyncRelayCommand<PupilAssignmentListItemDto>(OpenAssignmentAsync);
+    public ICommand OpenHistoryCommand =>
+        new AsyncRelayCommand<PupilAssignmentListItemDto>(OpenHistoryAsync);
 
     public AssignmentsViewModel(IPupilExerciseService exerciseService)
     {
@@ -46,9 +48,15 @@ public partial class AssignmentsViewModel : BaseListViewModel<PupilAssignmentLis
         }
     }
 
-    private async Task OpenAssignmentAsync(PupilAssignmentListItemDto assignment)
+    private async Task OpenAssignmentAsync(PupilAssignmentListItemDto? assignment)
     {
         if (assignment is null) return;
         await Shell.Current.GoToAsync($"assignmentdetail?id={assignment.AssignmentId}");
+    }
+
+    private async Task OpenHistoryAsync(PupilAssignmentListItemDto? assignment)
+    {
+        if (assignment is null) return;
+        await Shell.Current.GoToAsync($"submissions?assignmentId={assignment.AssignmentId}");
     }
 }

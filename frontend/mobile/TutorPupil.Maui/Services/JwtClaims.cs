@@ -28,6 +28,12 @@ public static class JwtClaims
     public static string? ReadName(string? token) =>
         Read(token, "unique_name", "name", "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name");
 
+    public static int ReadUserId(string? token) =>
+        int.TryParse(Read(token, "uid", "nameid",
+            "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"), out var id)
+            ? id
+            : 0;
+
     private static JsonElement? ReadPayload(string? token)
     {
         if (string.IsNullOrWhiteSpace(token)) return null;

@@ -88,6 +88,10 @@
                         Style="{StaticResource AuthPrimaryButton}"
                         Margin="0,6,0,0" />
 
+                <Button Text="Забыли пароль?"
+                        Command="{Binding ForgotPasswordCommand}"
+                        Style="{StaticResource AuthLinkButton}" />
+
                 <Button Text="Нет аккаунта? Зарегистрироваться"
                         Command="{Binding NavigateToRegisterCommand}"
                         Style="{StaticResource AuthLinkButton}" />

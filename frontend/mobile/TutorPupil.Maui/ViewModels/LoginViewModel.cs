@@ -27,6 +27,7 @@ public partial class LoginViewModel : BaseViewModel
 
     public ICommand LoginCommand => new AsyncRelayCommand(LoginAsync);
     public ICommand NavigateToRegisterCommand => new Command(() => Shell.Current.GoToAsync("//register"));
+    public ICommand ForgotPasswordCommand => new Command(() => Shell.Current.GoToAsync("forgot-password"));
 
     public string LoginButtonText => IsBusy ? "Вход…" : "Войти";
 
@@ -58,11 +59,18 @@ public partial class LoginViewModel : BaseViewModel
 
             if (result.IsSuccess)
             {
-                var role = JwtClaims.ReadRole(result.Value?.Token);
+                var token = result.Value?.Token;
+                var role = JwtClaims.ReadRole(token);
+                AppSession.Role = role;
+                AppSession.UserId = JwtClaims.ReadUserId(token);
                 ThemeManager.ApplyRoleDefault(role);
-                var home = string.Equals(role, "Tutor", StringComparison.OrdinalIgnoreCase)
-                    ? "//exercises"
-                    : "//assignments";
+                var home = role switch
+                {
+                    "Tutor" => "//student-requests",
+                    "Pupil" => "//my-teachers",
+                    "Admin" => "//admin-resets",
+                    _ => "//assignments"
+                };
 
                 // Rebuild the shell so the restored page gets a normal navigation
                 // bar and the latest palette. Logging in from a page that hides the

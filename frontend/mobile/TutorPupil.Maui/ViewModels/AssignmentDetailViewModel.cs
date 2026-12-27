@@ -21,6 +21,20 @@ public partial class AssignmentDetailViewModel : BaseViewModel
     public ObservableCollection<VocabularyAnswerItem> VocabularyAnswers { get; } = new();
     public ObservableCollection<GapFillSentenceItem> GapFillSentences { get; } = new();
     public ObservableCollection<SentenceBuildAnswerItem> SentenceBuildAnswers { get; } = new();
+    public ObservableCollection<AnswerBreakdownItem> ResultAnswers { get; } = new();
+
+    private string? _resultSummary;
+    public string? ResultSummary
+    {
+        get => _resultSummary;
+        private set
+        {
+            if (SetProperty(ref _resultSummary, value))
+                OnPropertyChanged(nameof(HasResult));
+        }
+    }
+
+    public bool HasResult => !string.IsNullOrWhiteSpace(ResultSummary);
 
     public ICommand LoadCommand => new AsyncRelayCommand(LoadAsync);
     public ICommand SubmitCommand => new AsyncRelayCommand(SubmitAsync);
@@ -169,7 +183,11 @@ public partial class AssignmentDetailViewModel : BaseViewModel
 
             if (submission is not null)
             {
-                await ShowResultAsync(submission);
+                ShowResult(submission);
+                await Shell.Current.DisplayAlert(
+                    "Результат",
+                    ResultSummary ?? string.Empty,
+                    "ОК");
             }
         }
         catch (Exception ex)
@@ -182,11 +200,13 @@ public partial class AssignmentDetailViewModel : BaseViewModel
         }
     }
 
-    private static Task ShowResultAsync(SubmissionResultDto submission) =>
-        Shell.Current.DisplayAlert(
-            "Результат",
-            $"Оценка: {submission.Submission.Score}/{submission.Submission.MaxScore}",
-            "ОК");
+    private void ShowResult(SubmissionResultDto submission)
+    {
+        ResultAnswers.Clear();
+        foreach (var answer in submission.Answers)
+            ResultAnswers.Add(new AnswerBreakdownItem(answer));
+        ResultSummary = $"Оценка: {submission.Submission.Score}/{submission.Submission.MaxScore} · попытка №{submission.Submission.AttemptNumber}";
+    }
 
     private Task OpenSubmissionsAsync() =>
         Shell.Current.GoToAsync($"submissions?assignmentId={_assignmentId}");

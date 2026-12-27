@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
+             xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
+             x:Class="TutorPupil.Maui.Views.StudentRequestsPage"
+             BackgroundColor="{DynamicResource PageBackgroundColor}"
+             Title="Заявки учеников">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Обновить" Command="{Binding LoadCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid>
+        <ScrollView IsVisible="{Binding Denied, Converter={StaticResource InverseBoolConverter}}">
+            <VerticalStackLayout Spacing="14" Padding="20,20" MaximumWidthRequest="720" HorizontalOptions="Fill">
+                <Label Text="Заявки учеников" Style="{StaticResource PageTitle}" />
+
+                <Label Text="{Binding SuccessMessage}" TextColor="{DynamicResource SuccessColor}"
+                       IsVisible="{Binding SuccessMessage, Converter={StaticResource StringToBoolConverter}}" />
+                <Label Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}"
+                       IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+
+                <Label Text="Новых и отклонённых заявок нет." Style="{StaticResource MutedLabel}"
+                       IsVisible="{Binding IsEmpty}" />
+
+                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Items}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="dto:StudentRequestDto">
+                            <Frame>
+                                <VerticalStackLayout Spacing="6">
+                                    <Label Text="{Binding PupilName}" Style="{StaticResource CardTitle}" />
+                                    <Label Text="{Binding Goal, StringFormat='Цель: {0}'}" />
+                                    <Label Text="{Binding LevelCode, StringFormat='Уровень: {0}'}" />
+                                    <Label Text="{Binding Status, Converter={StaticResource RequestStatusLabelConverter}, StringFormat='Статус: {0}'}"
+                                           Style="{StaticResource MutedLabel}" />
+                                    <HorizontalStackLayout Spacing="12">
+                                        <Button Text="Принять"
+                                                BackgroundColor="{DynamicResource SuccessColor}"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:StudentRequestsViewModel}}, Path=AcceptCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        <Button Text="Отклонить"
+                                                BackgroundColor="Transparent"
+                                                TextColor="{DynamicResource DangerColor}"
+                                                IsVisible="{Binding Status, Converter={StaticResource EqualityConverter}, ConverterParameter='Pending'}"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:StudentRequestsViewModel}}, Path=DeclineCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        <Button Text="Написать"
+                                                Style="{StaticResource LinkButton}"
+                                                IsVisible="{Binding ConversationId, Converter={StaticResource NotNullToBoolConverter}}"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:StudentRequestsViewModel}}, Path=OpenChatCommand}"
+                                                CommandParameter="{Binding ConversationId}" />
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                            </Frame>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Label Text="Нет доступа: страница только для репетитора."
+               TextColor="{DynamicResource ErrorTextColor}"
+               Margin="24"
+               IsVisible="{Binding Denied}" />
+
+        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                           VerticalOptions="Start" HorizontalOptions="Center" />
+    </Grid>
+</ContentPage>

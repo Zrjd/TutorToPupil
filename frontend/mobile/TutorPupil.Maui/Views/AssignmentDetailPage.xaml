@@ -230,6 +230,21 @@
             <Button Text="История попыток" Command="{Binding OpenSubmissionsCommand}"
                     Style="{StaticResource LinkButton}" />
 
+            <Frame IsVisible="{Binding HasResult}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="{Binding ResultSummary}" Style="{StaticResource SectionTitle}" />
+                    <VerticalStackLayout Spacing="2" BindableLayout.ItemsSource="{Binding ResultAnswers}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:AnswerBreakdownItem">
+                                <Label Text="{Binding Display}"
+                                       TextColor="{Binding Color}"
+                                       FontSize="14" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Frame>
+
             <Label Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}"
                    IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
 

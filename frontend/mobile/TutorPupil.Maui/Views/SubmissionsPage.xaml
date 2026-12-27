@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
+             xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
              x:Class="TutorPupil.Maui.Views.SubmissionsPage"
              BackgroundColor="{DynamicResource PageBackgroundColor}"
              Title="История попыток">
@@ -15,27 +15,41 @@
                            Style="{StaticResource EmptyLabel}" />
                 </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="dto:SubmissionResultDto">
+                    <DataTemplate x:DataType="vm:SubmissionHistoryItem">
                         <Frame Margin="16,0,16,10">
-                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="4">
-                                <Label Grid.Row="0" Grid.Column="0"
-                                       Text="{Binding Submission.SubmittedAt, StringFormat='{0:dd.MM.yyyy HH:mm}'}"
-                                       Style="{StaticResource CardTitle}" />
-                                <HorizontalStackLayout Grid.Row="0" Grid.Column="1" Spacing="3">
-                                    <Label Text="{Binding Submission.Score}"
-                                           TextColor="{DynamicResource PrimaryColor}"
-                                           FontAttributes="Bold" FontSize="18" />
-                                    <Label Text="/"
-                                           TextColor="{DynamicResource PrimaryColor}"
-                                           FontSize="18" />
-                                    <Label Text="{Binding Submission.MaxScore}"
-                                           TextColor="{DynamicResource PrimaryColor}"
-                                           FontSize="18" />
-                                </HorizontalStackLayout>
-                                <Label Grid.Row="1" Grid.ColumnSpan="2"
-                                       Text="{Binding Submission.Status}"
-                                       Style="{StaticResource MutedLabel}" />
-                            </Grid>
+                            <VerticalStackLayout Spacing="4">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <Label Grid.Column="0" Text="{Binding AttemptLabel}"
+                                           Style="{StaticResource CardTitle}" />
+                                    <HorizontalStackLayout Grid.Column="1" Spacing="3">
+                                        <Label Text="{Binding Submission.Score}"
+                                               TextColor="{DynamicResource PrimaryColor}"
+                                               FontAttributes="Bold" FontSize="18" />
+                                        <Label Text="/"
+                                               TextColor="{DynamicResource PrimaryColor}"
+                                               FontSize="18" />
+                                        <Label Text="{Binding Submission.MaxScore}"
+                                               TextColor="{DynamicResource PrimaryColor}"
+                                               FontSize="18" />
+                                    </HorizontalStackLayout>
+                                </Grid>
+                                <Label Text="{Binding StatusLabel}" Style="{StaticResource MutedLabel}" />
+                                <Label Text="{Binding StartedText}" Style="{StaticResource MutedLabel}" />
+                                <Label Text="{Binding SubmittedText}" Style="{StaticResource MutedLabel}" />
+                                <Label Text="{Binding LateText}"
+                                       TextColor="{DynamicResource WarningColor}"
+                                       IsVisible="{Binding IsLate}" />
+                                <Label Text="Ответы" Style="{StaticResource SectionTitle}" Margin="0,8,0,0" />
+                                <VerticalStackLayout Spacing="2" BindableLayout.ItemsSource="{Binding Answers}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:AnswerBreakdownItem">
+                                            <Label Text="{Binding Display}"
+                                                   TextColor="{Binding Color}"
+                                                   FontSize="14" />
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
                         </Frame>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>

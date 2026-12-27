@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
+             xmlns:behaviors="clr-namespace:TutorPupil.Maui.Behaviors"
              x:Class="TutorPupil.Maui.Views.ProfilePage"
              BackgroundColor="{DynamicResource PageBackgroundColor}"
              Title="Профиль">
@@ -16,6 +17,42 @@
                     <Label Text="{Binding UserName, StringFormat='Имя: {0}'}" FontSize="18" />
                     <Label Text="{Binding Email, StringFormat='Email: {0}'}" FontSize="16" />
                     <Label Text="{Binding RoleDisplayName, StringFormat='Роль: {0}'}" FontSize="16" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <Frame Padding="15" BackgroundColor="{DynamicResource SurfaceColor}"
+                   IsVisible="{Binding HasTutorProfile}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Профиль репетитора" Style="{StaticResource SectionTitle}" />
+
+                    <Label Text="Имя" Style="{StaticResource MutedLabel}" />
+                    <Entry Text="{Binding TutorName}" Placeholder="Имя">
+                        <Entry.Behaviors>
+                            <behaviors:ScrollToFocusedBehavior />
+                        </Entry.Behaviors>
+                    </Entry>
+
+                    <Label Text="Краткое описание" Style="{StaticResource MutedLabel}" />
+                    <Editor Text="{Binding TutorBio}" Placeholder="О себе" HeightRequest="100" />
+
+                    <Label Text="Уровни CEFR" Style="{StaticResource MutedLabel}" Margin="0,6,0,0" />
+                    <VerticalStackLayout Spacing="2" BindableLayout.ItemsSource="{Binding Levels}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:LevelToggleItem">
+                                <HorizontalStackLayout Spacing="8">
+                                    <CheckBox IsChecked="{Binding IsChecked}" VerticalOptions="Center" />
+                                    <Label Text="{Binding Label}" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <Button Text="Сохранить профиль" Command="{Binding SaveProfileCommand}" />
+
+                    <Label Text="{Binding AvailabilityText}" Style="{StaticResource MutedLabel}" />
+                    <Button Text="{Binding AvailabilityButtonText}" Command="{Binding ToggleAvailabilityCommand}"
+                            BackgroundColor="Transparent"
+                            TextColor="{DynamicResource PrimaryColor}" />
                 </VerticalStackLayout>
             </Frame>
 
@@ -39,6 +76,8 @@
                 </VerticalStackLayout>
             </Frame>
 
+            <Label Text="{Binding SuccessMessage}" TextColor="{DynamicResource SuccessColor}"
+                   IsVisible="{Binding SuccessMessage, Converter={StaticResource StringToBoolConverter}}" />
             <Label Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}"
                    IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
 

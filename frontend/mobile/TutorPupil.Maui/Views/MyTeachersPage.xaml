@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
+             xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
+             x:Class="TutorPupil.Maui.Views.MyTeachersPage"
+             BackgroundColor="{DynamicResource PageBackgroundColor}"
+             Title="Мои учителя">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Обновить" Command="{Binding LoadCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid>
+        <ScrollView IsVisible="{Binding Denied, Converter={StaticResource InverseBoolConverter}}">
+            <VerticalStackLayout Spacing="14" Padding="20,20" MaximumWidthRequest="720" HorizontalOptions="Fill">
+                <Label Text="Мои учителя" Style="{StaticResource PageTitle}" />
+
+                <Label Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}"
+                       IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+
+                <HorizontalStackLayout Spacing="10">
+                    <Button Text="Выбрать репетитора" Command="{Binding ChooseTutorCommand}" />
+                    <Button Text="По приглашению" Style="{StaticResource LinkButton}" Command="{Binding OpenInviteCommand}" />
+                </HorizontalStackLayout>
+
+                <Label Text="Активные репетиторы" Style="{StaticResource SectionTitle}" />
+                <Label Text="Активных репетиторов пока нет. Открытые упражнения доступны в разделе «Задания»."
+                       Style="{StaticResource MutedLabel}"
+                       IsVisible="{Binding IsEmpty}" />
+
+                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Items}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="dto:ActiveTutorDto">
+                            <Frame>
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="{Binding Name}" Style="{StaticResource CardTitle}" />
+                                    <Label Text="{Binding Bio}"
+                                           IsVisible="{Binding Bio, Converter={StaticResource StringToBoolConverter}}" />
+                                    <Label Text="{Binding Levels}" Style="{StaticResource MutedLabel}" />
+                                    <HorizontalStackLayout Spacing="10">
+                                        <Button Text="Чат"
+                                                Style="{StaticResource LinkButton}"
+                                                IsVisible="{Binding ConversationId, Converter={StaticResource PositiveIntToBoolConverter}}"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MyTeachersViewModel}}, Path=OpenChatCommand}"
+                                                CommandParameter="{Binding ConversationId}" />
+                                        <Button Text="Прекратить обучение"
+                                                BackgroundColor="Transparent"
+                                                TextColor="{DynamicResource DangerColor}"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MyTeachersViewModel}}, Path=StartEndingCommand}"
+                                                CommandParameter="{Binding .}" />
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                            </Frame>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Frame IsVisible="{Binding HasEndingTutor}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="{Binding TutorName, StringFormat='Прекращение обучения: {0}'}"
+                               Style="{StaticResource SectionTitle}" />
+                        <Label Text="Причина прекращения" Style="{StaticResource MutedLabel}" />
+                        <Editor Text="{Binding EndReason}" Placeholder="Укажите причину" HeightRequest="90" />
+                        <HorizontalStackLayout Spacing="10">
+                            <Button Text="Подтвердить" BackgroundColor="{DynamicResource DangerColor}"
+                                    Command="{Binding ConfirmEndCommand}" />
+                            <Button Text="Отмена" BackgroundColor="Transparent"
+                                    TextColor="{DynamicResource PrimaryColor}"
+                                    Command="{Binding CancelEndingCommand}" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <Label Text="Мои запросы" Style="{StaticResource SectionTitle}" Margin="0,10,0,0" />
+                <Label Text="Запросов пока нет." Style="{StaticResource MutedLabel}"
+                       IsVisible="{Binding HasNoRequests}" />
+
+                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Requests}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="dto:StudentRequestDto">
+                            <Frame>
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="{Binding TutorName}" Style="{StaticResource CardTitle}" />
+                                    <Label Text="{Binding Goal, StringFormat='Цель: {0}'}" />
+                                    <Label Text="{Binding LevelCode, StringFormat='Уровень: {0}'}" />
+                                    <Label Text="{Binding Status, Converter={StaticResource RequestStatusLabelConverter}, StringFormat='Статус: {0}'}"
+                                           Style="{StaticResource MutedLabel}" />
+                                    <Button Text="Открыть чат"
+                                            Style="{StaticResource LinkButton}"
+                                            HorizontalOptions="Start"
+                                            IsVisible="{Binding ConversationId, Converter={StaticResource PositiveIntToBoolConverter}}"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MyTeachersViewModel}}, Path=OpenChatCommand}"
+                                            CommandParameter="{Binding ConversationId}" />
+                                </VerticalStackLayout>
+                            </Frame>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Label Text="Нет доступа: страница только для ученика."
+               TextColor="{DynamicResource ErrorTextColor}"
+               Margin="24"
+               IsVisible="{Binding Denied}" />
+
+        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                           VerticalOptions="Start" HorizontalOptions="Center" />
+    </Grid>
+</ContentPage>

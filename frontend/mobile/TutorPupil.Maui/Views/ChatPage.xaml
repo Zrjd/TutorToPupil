@@ -7,20 +7,42 @@
              BackgroundColor="{DynamicResource PageBackgroundColor}"
              Title="Чат">
 
-    <Grid RowDefinitions="Auto,*,Auto,Auto">
+    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
 
         <Frame Grid.Row="0" Margin="16,12,16,8" Padding="12">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                <Picker Grid.Column="0" Title="Выберите беседу"
-                        ItemsSource="{Binding Conversations}"
-                        ItemDisplayBinding="{Binding Display}"
-                        SelectedItem="{Binding SelectedConversation}"
-                        VerticalOptions="Center" />
-                <Button Grid.Column="1" Text="Обновить" Command="{Binding LoadCommand}" />
-            </Grid>
+            <VerticalStackLayout Spacing="4">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <Picker Grid.Column="0" Title="Выберите беседу"
+                            ItemsSource="{Binding Conversations}"
+                            ItemDisplayBinding="{Binding Display}"
+                            SelectedItem="{Binding SelectedConversation}"
+                            VerticalOptions="Center" />
+                    <Button Grid.Column="1" Text="Обновить" Command="{Binding LoadCommand}" />
+                </Grid>
+                <Label Text="{Binding SelectedConversationPreview}" Style="{StaticResource MutedLabel}"
+                       LineBreakMode="TailTruncation" />
+            </VerticalStackLayout>
         </Frame>
 
-        <CollectionView Grid.Row="1" ItemsSource="{Binding Items}">
+        <Frame Grid.Row="1" Margin="16,0,16,8" Padding="12"
+               IsVisible="{Binding HasRequest}">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{Binding RequestStatusText}" Style="{StaticResource CardTitle}" />
+                <Label Text="{Binding RequestGoalText}" />
+                <HorizontalStackLayout Spacing="10" IsVisible="{Binding CanManageRequest}">
+                    <Button Text="Принять"
+                            BackgroundColor="{DynamicResource SuccessColor}"
+                            Command="{Binding AcceptRequestCommand}" />
+                    <Button Text="Отклонить"
+                            BackgroundColor="Transparent"
+                            TextColor="{DynamicResource DangerColor}"
+                            IsVisible="{Binding CanDeclineRequest}"
+                            Command="{Binding DeclineRequestCommand}" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </Frame>
+
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Items}">
             <CollectionView.EmptyView>
                 <Label Text="Сообщений пока нет."
                        Style="{StaticResource EmptyLabel}" />
@@ -40,17 +62,17 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <Frame Grid.Row="2" Margin="16,8,16,12" Padding="12">
+        <Frame Grid.Row="3" Margin="16,8,16,12" Padding="12">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                 <Entry Grid.Column="0" Text="{Binding NewMessage}" Placeholder="Сообщение..." VerticalOptions="Center" />
                 <Button Grid.Column="1" Text="Отправить" Command="{Binding SendMessageCommand}" />
             </Grid>
         </Frame>
 
-        <Label Grid.Row="3" Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}" Margin="16,8"
+        <Label Grid.Row="4" Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}" Margin="16,8"
                IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
 
-        <ActivityIndicator Grid.RowSpan="4" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+        <ActivityIndicator Grid.RowSpan="5" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
                            HorizontalOptions="Center" VerticalOptions="Start" />
 
     </Grid>

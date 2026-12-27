@@ -13,45 +13,85 @@
        Shell.FlyoutBackgroundColor="{DynamicResource SurfaceColor}"
        Title="TutorPupil">
 
-    <ShellContent Title="Вход"
+    <ShellContent x:Name="LoginItem"
+                  Title="Вход"
                   FlyoutItemIsVisible="False"
                   ContentTemplate="{DataTemplate views:LoginPage}"
                   Route="login" />
 
-    <ShellContent Title="Регистрация"
+    <ShellContent x:Name="RegisterItem"
+                  Title="Регистрация"
                   FlyoutItemIsVisible="False"
                   ContentTemplate="{DataTemplate views:RegisterPage}"
                   Route="register" />
 
-    <ShellContent Title="Мои задания"
-                  ContentTemplate="{DataTemplate views:AssignmentsPage}"
-                  Route="assignments" />
+    <ShellContent x:Name="StudentRequestsItem"
+                  Title="Заявки"
+                  ContentTemplate="{DataTemplate views:StudentRequestsPage}"
+                  Route="student-requests" />
 
-    <ShellContent Title="Каталог упражнений"
-                  ContentTemplate="{DataTemplate views:PublicExercisesPage}"
-                  Route="public-exercises" />
+    <ShellContent x:Name="MyStudentsItem"
+                  Title="Мои ученики"
+                  ContentTemplate="{DataTemplate views:MyStudentsPage}"
+                  Route="my-students" />
 
-    <ShellContent Title="Мои группы"
+    <ShellContent x:Name="InvitationsItem"
+                  Title="Приглашения"
+                  ContentTemplate="{DataTemplate views:InvitationsPage}"
+                  Route="invitations" />
+
+    <ShellContent x:Name="GroupsItem"
+                  Title="Группы"
                   ContentTemplate="{DataTemplate views:GroupsPage}"
                   Route="groups" />
 
-    <ShellContent Title="Упражнения"
+    <ShellContent x:Name="ExercisesItem"
+                  Title="Упражнения"
                   ContentTemplate="{DataTemplate views:ExercisesPage}"
                   Route="exercises" />
 
-    <ShellContent Title="Словарь"
+    <ShellContent x:Name="DictionaryItem"
+                  Title="Словарь"
                   ContentTemplate="{DataTemplate views:DictionaryPage}"
                   Route="dictionary" />
 
-    <ShellContent Title="Мои уроки"
+    <ShellContent x:Name="LessonsItem"
+                  Title="Уроки"
                   ContentTemplate="{DataTemplate views:LessonsPage}"
                   Route="lessons" />
 
-    <ShellContent Title="Чат"
+    <ShellContent x:Name="MyTeachersItem"
+                  Title="Мои учителя"
+                  ContentTemplate="{DataTemplate views:MyTeachersPage}"
+                  Route="my-teachers" />
+
+    <ShellContent x:Name="ChooseTutorItem"
+                  Title="Выбрать репетитора"
+                  ContentTemplate="{DataTemplate views:ChooseTutorPage}"
+                  Route="choose-tutor" />
+
+    <ShellContent x:Name="AssignmentsItem"
+                  Title="Задания"
+                  ContentTemplate="{DataTemplate views:AssignmentsPage}"
+                  Route="assignments" />
+
+    <ShellContent x:Name="PublicExercisesItem"
+                  Title="Каталог упражнений"
+                  ContentTemplate="{DataTemplate views:PublicExercisesPage}"
+                  Route="public-exercises" />
+
+    <ShellContent x:Name="AdminResetsItem"
+                  Title="Журнал сбросов"
+                  ContentTemplate="{DataTemplate views:AdminPasswordResetsPage}"
+                  Route="admin-resets" />
+
+    <ShellContent x:Name="ChatItem"
+                  Title="Чат"
                   ContentTemplate="{DataTemplate views:ChatPage}"
                   Route="chat" />
 
-    <ShellContent Title="Профиль"
+    <ShellContent x:Name="ProfileItem"
+                  Title="Профиль"
                   ContentTemplate="{DataTemplate views:ProfilePage}"
                   Route="profile" />
 

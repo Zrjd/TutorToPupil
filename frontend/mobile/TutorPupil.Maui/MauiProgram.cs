@@ -72,6 +72,15 @@ public static class MauiProgram
         builder.Services.AddTransient<ProfileViewModel>();
         builder.Services.AddTransient<PublicExercisesViewModel>();
         builder.Services.AddTransient<SubmissionsViewModel>();
+        builder.Services.AddTransient<StudentRequestsViewModel>();
+        builder.Services.AddTransient<MyStudentsViewModel>();
+        builder.Services.AddTransient<InvitationsViewModel>();
+        builder.Services.AddTransient<InviteViewModel>();
+        builder.Services.AddTransient<ChooseTutorViewModel>();
+        builder.Services.AddTransient<MyTeachersViewModel>();
+        builder.Services.AddTransient<ForgotPasswordViewModel>();
+        builder.Services.AddTransient<ResetPasswordViewModel>();
+        builder.Services.AddTransient<AdminPasswordResetsViewModel>();
 
         var app = builder.Build();
         Services = app.Services;

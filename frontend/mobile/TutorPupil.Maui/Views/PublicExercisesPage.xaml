@@ -11,12 +11,31 @@
         <ToolbarItem Text="Обновить" Command="{Binding LoadPublicExercisesCommand}" />
     </ContentPage.ToolbarItems>
 
-    <Grid RowDefinitions="*,Auto">
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
 
-        <RefreshView Grid.Row="0" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadPublicExercisesCommand}">
+        <Frame Grid.Row="0" Margin="16,12,16,8">
+            <VerticalStackLayout Spacing="6">
+                <Picker ItemsSource="{Binding TypeFilters}" SelectedItem="{Binding SelectedTypeFilter}" />
+                <Entry Text="{Binding SearchQuery}" Placeholder="Поиск по названию" />
+                <Button Text="Найти" Command="{Binding LoadPublicExercisesCommand}" />
+            </VerticalStackLayout>
+        </Frame>
+
+        <Frame Grid.Row="1" Margin="16,0,16,8"
+               IsVisible="{Binding IsTutor}">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Чтобы выдать упражнение из каталога своему ученику, откройте раздел «Мои ученики» и выберите его из списка общедоступных."
+                       Style="{StaticResource MutedLabel}" />
+                <Button Text="Мои ученики" Style="{StaticResource LinkButton}"
+                        HorizontalOptions="Start"
+                        Command="{Binding OpenMyStudentsCommand}" />
+            </VerticalStackLayout>
+        </Frame>
+
+        <RefreshView Grid.Row="2" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadPublicExercisesCommand}">
             <CollectionView ItemsSource="{Binding Items}" Margin="0,8,0,0">
                 <CollectionView.EmptyView>
-                    <Label Text="Общедоступных упражнений пока нет."
+                    <Label Text="{Binding EmptyText}"
                            Style="{StaticResource EmptyLabel}" />
                 </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>
@@ -37,11 +56,11 @@
             </CollectionView>
         </RefreshView>
 
-        <Label Grid.Row="1" Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}" Margin="16,8"
+        <Label Grid.Row="3" Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}" Margin="16,8"
                IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
 
-        <ActivityIndicator Grid.RowSpan="2" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
-                           VerticalOptions="Start" HorizontalOptions="Center" />
+        <ActivityIndicator Grid.RowSpan="4" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                           HorizontalOptions="Center" VerticalOptions="Start" />
 
     </Grid>
 

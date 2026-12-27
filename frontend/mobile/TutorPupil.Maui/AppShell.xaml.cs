@@ -1,3 +1,4 @@
+using TutorPupil.Maui.Services;
 using TutorPupil.Maui.Views;
 
 namespace TutorPupil.Maui;
@@ -16,5 +17,40 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("exercisedetail", typeof(ExerciseDetailPage));
         Routing.RegisterRoute("createexercise", typeof(CreateExercisePage));
         Routing.RegisterRoute("dictionarydetail", typeof(DictionaryDetailPage));
+        Routing.RegisterRoute("conversation", typeof(ChatPage));
+        Routing.RegisterRoute("forgot-password", typeof(ForgotPasswordPage));
+        Routing.RegisterRoute("reset-password", typeof(ResetPasswordPage));
+        Routing.RegisterRoute("invite", typeof(InvitePage));
+
+        ApplyRole(AppSession.Role);
     }
+
+    /// <summary>Shows only the flyout sections available to the current role.</summary>
+    public void ApplyRole(string? role)
+    {
+        var isTutor = string.Equals(role, "Tutor", StringComparison.OrdinalIgnoreCase);
+        var isPupil = string.Equals(role, "Pupil", StringComparison.OrdinalIgnoreCase);
+        var isAdmin = string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase);
+
+        SetVisible(StudentRequestsItem, isTutor);
+        SetVisible(MyStudentsItem, isTutor);
+        SetVisible(InvitationsItem, isTutor);
+        SetVisible(GroupsItem, isTutor);
+        SetVisible(ExercisesItem, isTutor);
+        SetVisible(DictionaryItem, isTutor);
+        SetVisible(LessonsItem, isTutor);
+
+        SetVisible(MyTeachersItem, isPupil);
+        SetVisible(ChooseTutorItem, isPupil);
+        SetVisible(AssignmentsItem, isPupil);
+        SetVisible(PublicExercisesItem, isPupil);
+
+        SetVisible(AdminResetsItem, isAdmin);
+
+        SetVisible(ChatItem, isTutor || isPupil);
+        SetVisible(ProfileItem, isTutor || isPupil || isAdmin);
+    }
+
+    private static void SetVisible(ShellContent item, bool visible) =>
+        Shell.SetFlyoutItemIsVisible(item, visible);
 }
