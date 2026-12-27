@@ -11,6 +11,7 @@ namespace TutorPupil.Client.Contracts.DTO;
 /// <param name="IsArchived">Признак архивного упражнения.</param>
 /// <param name="SourceLanguage">Код языка оригинала.</param>
 /// <param name="TargetLanguage">Код языка перевода.</param>
+/// <param name="IsPublic">Признак общедоступного упражнения.</param>
 public record ExerciseDto(
     int Id,
     int TutorId,
@@ -21,4 +22,5 @@ public record ExerciseDto(
     DateTime UpdatedAt,
     bool IsArchived,
     string? SourceLanguage = null,
-    string? TargetLanguage = null);
+    string? TargetLanguage = null,
+    bool IsPublic = false);

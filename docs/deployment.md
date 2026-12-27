@@ -31,6 +31,24 @@ port `5123` through the host firewall. The same-origin proxy also works over LAN
 The compose file passes the connection string and JWT settings through
 environment variables. Do not add real production secrets to this file.
 
+## Media storage
+
+Uploaded vocabulary images are stored on disk under `MediaStorage__RootPath`
+(default `/app/media`) in a persistent volume.
+
+- Compose mounts the named volume `media_data` at `/app/media`.
+- Helm mounts a PersistentVolumeClaim (`api.mediaPersistence`) at `/app/media`
+  and switches the API deployment strategy to `Recreate` so the
+  `ReadWriteOnce` claim is never mounted by two pods at once.
+- Uploaded files are served anonymously by unpredictable `storageKey` at
+  `GET /api/mediafiles/{storageKey}` and cached for one year.
+- Limits: JPEG, PNG or WebP, maximum 100 KB per image.
+- Upload requires an authenticated `Tutor` account linked to a tutor profile;
+  another tutor's `imageMediaFileId` is rejected when saving a dictionary entry
+  or vocabulary exercise.
+
+Keep the volume backed up if uploaded images must survive cluster rebuilds.
+
 ## Environment for password recovery and admin
 
 Password recovery and the first administrator are configured by environment
@@ -90,7 +108,9 @@ helm upgrade --install tutorpupil Backend/tutorpupilV2 \
 The chart deploys:
 
 - `tutorpupil-db`: PostgreSQL with a persistent volume.
-- `tutorpupil-api`: the API image.
+- `tutorpupil-api`: the API image, with a persistent volume for uploaded
+  vocabulary images (`api.mediaPersistence`, enabled by default, 1Gi,
+  `ReadWriteOnce`).
 - Secrets for database credentials, JWT, SMTP password and admin bootstrap.
   Set `api.secrets.smtpPassword`, `api.secrets.adminEmail`,
   `api.secrets.adminPassword`, `api.secrets.adminFullName` through values or an

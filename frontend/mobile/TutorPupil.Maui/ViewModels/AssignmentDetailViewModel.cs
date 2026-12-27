@@ -10,6 +10,7 @@ namespace TutorPupil.Maui.ViewModels;
 public partial class AssignmentDetailViewModel : BaseViewModel
 {
     private readonly IPupilExerciseService _exerciseService;
+    private readonly IMediaFileService _mediaFileService;
     private int _assignmentId;
 
     public PupilAssignmentDetailDto? Detail { get; private set; }
@@ -25,9 +26,12 @@ public partial class AssignmentDetailViewModel : BaseViewModel
     public ICommand SubmitCommand => new AsyncRelayCommand(SubmitAsync);
     public ICommand OpenSubmissionsCommand => new AsyncRelayCommand(OpenSubmissionsAsync);
 
-    public AssignmentDetailViewModel(IPupilExerciseService exerciseService)
+    public AssignmentDetailViewModel(
+        IPupilExerciseService exerciseService,
+        IMediaFileService mediaFileService)
     {
         _exerciseService = exerciseService;
+        _mediaFileService = mediaFileService;
         Title = "Задание";
     }
 
@@ -83,7 +87,7 @@ public partial class AssignmentDetailViewModel : BaseViewModel
             case "Vocabulary":
                 if (Detail.Exercise.VocabularyItems is not null)
                     foreach (var item in Detail.Exercise.VocabularyItems.OrderBy(i => i.Order))
-                        VocabularyAnswers.Add(new VocabularyAnswerItem(item));
+                        VocabularyAnswers.Add(new VocabularyAnswerItem(item, _mediaFileService));
                 break;
 
             case "GapFill":
@@ -458,10 +462,22 @@ public sealed class VocabularyAnswerItem : BaseViewModel
 {
     private string _answer = string.Empty;
 
-    public VocabularyAnswerItem(VocabularyItemDto item) => Item = item;
+    public VocabularyAnswerItem(VocabularyItemDto item, IMediaFileService mediaFileService)
+    {
+        Item = item;
+        var imageUrl = mediaFileService.ResolveImageUrl(item.ImageUrl);
+        if (!string.IsNullOrWhiteSpace(imageUrl)
+            && Uri.TryCreate(imageUrl, UriKind.Absolute, out var uri)
+            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+        {
+            ImageSource = ImageSource.FromUri(uri);
+        }
+    }
 
     public VocabularyItemDto Item { get; }
     public string Word => Item.Word;
+    public ImageSource? ImageSource { get; }
+    public bool HasImage => ImageSource is not null;
 
     public string Answer
     {

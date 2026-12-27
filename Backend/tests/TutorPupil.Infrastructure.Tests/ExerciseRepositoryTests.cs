@@ -23,8 +23,20 @@ public class ExerciseRepositoryTests
     [Fact]
     public async Task CreateVocabularyAsync_persists_items_in_order()
     {
-        var (db, repository, _) = await CreateAsync();
+        var (db, repository, tutor) = await CreateAsync();
         await using var _db = db;
+
+        _db.MediaFiles.Add(new MediaFileEntity
+        {
+            Id = 3,
+            TutorId = tutor.Id,
+            StorageKey = "dog-key",
+            ContentType = "image/png",
+            SizeBytes = 10,
+            OriginalFileName = "dog.png",
+            CreatedAt = DateTime.UtcNow
+        });
+        await _db.SaveChangesAsync();
 
         var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
             "Animals",
@@ -333,6 +345,116 @@ public class ExerciseRepositoryTests
 
         Assert.Equal(ServiceErrorKind.NotFound, created.Error);
         Assert.Equal(0, await _db.Exercises.CountAsync());
+    }
+
+    [Fact]
+    public async Task CreateVocabularyAsync_accepts_own_uploaded_image_and_detail_exposes_public_url()
+    {
+        var (db, repository, tutor) = await CreateAsync();
+        await using var _db = db;
+
+        var media = new MediaFileEntity
+        {
+            TutorId = tutor.Id,
+            StorageKey = "cat-key",
+            ContentType = "image/png",
+            SizeBytes = 10,
+            OriginalFileName = "cat.png",
+            CreatedAt = DateTime.UtcNow
+        };
+        _db.MediaFiles.Add(media);
+        await _db.SaveChangesAsync();
+
+        var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
+            "Animals",
+            new List<CreateVocabularyItemRequest>
+            {
+                new("cat", "кошка", media.Id, null)
+            }));
+
+        Assert.True(created.IsSuccess);
+        var detail = await repository.GetDetailAsync(UserId, created.Value!.Id);
+        var item = Assert.Single(detail!.VocabularyItems!);
+        Assert.Equal(media.Id, item.ImageMediaFileId);
+        Assert.Null(item.ExternalImageUrl);
+        Assert.Equal(MediaFilePaths.PublicFile("cat-key"), item.ImageUrl);
+    }
+
+    [Fact]
+    public async Task CreateVocabularyAsync_rejects_foreign_uploaded_image()
+    {
+        var (db, repository, _) = await CreateAsync();
+        await using var _db = db;
+
+        var other = new TutorEntity { Name = "Bob", Subject = "German", UserId = 999 };
+        _db.Tutors.Add(other);
+        await _db.SaveChangesAsync();
+        var media = new MediaFileEntity
+        {
+            TutorId = other.Id,
+            StorageKey = "foreign-key",
+            ContentType = "image/png",
+            SizeBytes = 10,
+            OriginalFileName = "cat.png",
+            CreatedAt = DateTime.UtcNow
+        };
+        _db.MediaFiles.Add(media);
+        await _db.SaveChangesAsync();
+
+        var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
+            "Animals",
+            new List<CreateVocabularyItemRequest>
+            {
+                new("cat", "кошка", media.Id, null)
+            }));
+
+        Assert.Equal(ServiceErrorKind.NotFound, created.Error);
+        Assert.Equal(0, await _db.Exercises.CountAsync());
+    }
+
+    [Fact]
+    public async Task UpdateVocabularyAsync_can_clear_and_replace_uploaded_image()
+    {
+        var (db, repository, tutor) = await CreateAsync();
+        await using var _db = db;
+
+        var media = new MediaFileEntity
+        {
+            TutorId = tutor.Id,
+            StorageKey = "cat-key",
+            ContentType = "image/png",
+            SizeBytes = 10,
+            OriginalFileName = "cat.png",
+            CreatedAt = DateTime.UtcNow
+        };
+        _db.MediaFiles.Add(media);
+        await _db.SaveChangesAsync();
+
+        var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
+            "Animals",
+            new List<CreateVocabularyItemRequest> { new("cat", "кошка", media.Id, null) }));
+        Assert.True(created.IsSuccess);
+
+        var cleared = await repository.UpdateVocabularyAsync(UserId, created.Value!.Id,
+            new CreateVocabularyExerciseRequest(
+                "Animals",
+                new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+        Assert.True(cleared.IsSuccess);
+        var item = Assert.Single(await _db.VocabularyItems.ToListAsync());
+        Assert.Null(item.ImageMediaFileId);
+        Assert.Null(item.ExternalImageUrl);
+
+        var replaced = await repository.UpdateVocabularyAsync(UserId, created.Value.Id,
+            new CreateVocabularyExerciseRequest(
+                "Animals",
+                new List<CreateVocabularyItemRequest>
+                {
+                    new("cat", "кошка", null, "https://example.com/cat.png")
+                }));
+        Assert.True(replaced.IsSuccess);
+        item = Assert.Single(await _db.VocabularyItems.ToListAsync());
+        Assert.Null(item.ImageMediaFileId);
+        Assert.Equal("https://example.com/cat.png", item.ExternalImageUrl);
     }
 
     [Fact]
@@ -952,5 +1074,77 @@ public class ExerciseRepositoryTests
 
         Assert.True(archived.IsSuccess);
         Assert.True(entity.IsArchived);
+    }
+
+    [Fact]
+    public async Task PublishAsync_requires_owner_and_archive_blocks_publication()
+    {
+        var (db, repository, _) = await CreateAsync();
+        await using var _db = db;
+
+        var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
+            "Animals",
+            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+        var id = created.Value!.Id;
+        _db.Tutors.Add(new TutorEntity { Name = "Bob", Subject = "German", UserId = 999 });
+        await _db.SaveChangesAsync();
+
+        var foreign = await repository.PublishAsync(999, id);
+        var unlinked = await repository.PublishAsync(12345, id);
+        var missing = await repository.PublishAsync(UserId, 12345);
+        var published = await repository.PublishAsync(UserId, id);
+        var again = await repository.PublishAsync(UserId, id);
+        var entity = await _db.Exercises.SingleAsync(e => e.Id == id);
+
+        Assert.Equal(ServiceErrorKind.NotFound, foreign.Error);
+        Assert.Equal(ServiceErrorKind.Forbidden, unlinked.Error);
+        Assert.Equal(ServiceErrorKind.NotFound, missing.Error);
+        Assert.True(published.IsSuccess);
+        Assert.Equal(ServiceErrorKind.Conflict, again.Error);
+        Assert.True(entity.IsPublic);
+
+        var archived = await repository.ArchiveAsync(UserId, id);
+        entity = await _db.Exercises.SingleAsync(e => e.Id == id);
+        Assert.True(archived.IsSuccess);
+        Assert.False(entity.IsPublic);
+
+        var publishArchived = await repository.PublishAsync(UserId, id);
+        Assert.Equal(ServiceErrorKind.Conflict, publishArchived.Error);
+
+        var restored = await repository.UnarchiveAsync(UserId, id);
+        var unpublishInactive = await repository.UnpublishAsync(UserId, id);
+        Assert.True(restored.IsSuccess);
+        Assert.Equal(ServiceErrorKind.Conflict, unpublishInactive.Error);
+    }
+
+    [Fact]
+    public async Task Public_catalog_returns_only_active_public_exercises_and_detail_hides_private()
+    {
+        var (db, repository, _) = await CreateAsync();
+        await using var _db = db;
+
+        var pub = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
+            "Farm Animals",
+            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+        var priv = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
+            "Private Words",
+            new List<CreateVocabularyItemRequest> { new("dog", "собака", null, null) }));
+        var arch = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
+            "Old Farm",
+            new List<CreateVocabularyItemRequest> { new("cow", "корова", null, null) }));
+
+        Assert.True((await repository.PublishAsync(UserId, pub.Value!.Id)).IsSuccess);
+        Assert.True((await repository.PublishAsync(UserId, arch.Value!.Id)).IsSuccess);
+        Assert.True((await repository.ArchiveAsync(UserId, arch.Value.Id)).IsSuccess);
+
+        var all = await repository.GetPublicAsync(null, null);
+        var only = Assert.Single(all);
+        Assert.Equal(pub.Value.Id, only.Id);
+        Assert.True(only.IsPublic);
+        Assert.Empty(await repository.GetPublicAsync("GapFill", null));
+        Assert.Equal(pub.Value.Id, Assert.Single(await repository.GetPublicAsync(null, "farm")).Id);
+        Assert.NotNull(await repository.GetPublicDetailAsync(pub.Value.Id));
+        Assert.Null(await repository.GetPublicDetailAsync(priv.Value!.Id));
+        Assert.Null(await repository.GetPublicDetailAsync(arch.Value.Id));
     }
 }

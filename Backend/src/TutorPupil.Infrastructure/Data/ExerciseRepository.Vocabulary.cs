@@ -25,17 +25,16 @@ namespace TutorPupil.Infrastructure.Data
             var order = 0;
             foreach (var item in request.Items)
             {
-                var values = await ResolveVocabularyItemValuesAsync(item, tutorId.Value);
-                if (!values.Found)
+                var (error, values) = await ResolveVocabularyItemValuesAsync(item, tutorId.Value);
+                if (error is not null)
                 {
-                    return ServiceResult<ExerciseDto>.NotFound(
-                        $"Словарная запись с ID {item.DictionaryEntryId} не найдена или недоступна.");
+                    return error;
                 }
 
                 exercise.VocabularyItems.Add(new VocabularyItemEntity
                 {
                     Order = ++order,
-                    Word = values.Word,
+                    Word = values!.Word,
                     Translation = values.Translation,
                     ImageMediaFileId = values.ImageMediaFileId,
                     ExternalImageUrl = values.ExternalImageUrl
@@ -58,18 +57,16 @@ namespace TutorPupil.Infrastructure.Data
             }
 
             var current = exercise!;
-            var resolved = new (string Word, string Translation, int? ImageMediaFileId, string? ExternalImageUrl)[
-                request.Items.Count];
+            var resolved = new ResolvedVocabularyItem[request.Items.Count];
             for (var i = 0; i < request.Items.Count; i++)
             {
-                var values = await ResolveVocabularyItemValuesAsync(request.Items[i], tutorId!.Value);
-                if (!values.Found)
+                var (itemError, values) = await ResolveVocabularyItemValuesAsync(request.Items[i], tutorId!.Value);
+                if (itemError is not null)
                 {
-                    return ServiceResult<ExerciseDto>.NotFound(
-                        $"Словарная запись с ID {request.Items[i].DictionaryEntryId} не найдена или недоступна.");
+                    return itemError;
                 }
 
-                resolved[i] = (values.Word, values.Translation, values.ImageMediaFileId, values.ExternalImageUrl);
+                resolved[i] = values!;
             }
 
             current.Title = request.Title.Trim();
@@ -108,10 +105,21 @@ namespace TutorPupil.Infrastructure.Data
                 .Include(e => e.VocabularyItems)
                 .FirstOrDefaultAsync(e => e.Id == exerciseId && e.TutorId == tutorId);
 
-        private async Task<(bool Found, string Word, string Translation, int? ImageMediaFileId,
-            string? ExternalImageUrl)> ResolveVocabularyItemValuesAsync(
+        private sealed record ResolvedVocabularyItem(
+            string Word,
+            string Translation,
+            int? ImageMediaFileId,
+            string? ExternalImageUrl);
+
+        private async Task<(ServiceResult<ExerciseDto>? Error, ResolvedVocabularyItem? Values)>
+            ResolveVocabularyItemValuesAsync(
                 CreateVocabularyItemRequest item, int tutorId)
         {
+            string word;
+            string translation;
+            int? imageMediaFileId;
+            string? externalImageUrl;
+
             if (item.DictionaryEntryId is int entryId)
             {
                 var entry = await _db.DictionaryEntries
@@ -121,17 +129,40 @@ namespace TutorPupil.Infrastructure.Data
                         && !d.IsArchived)
                     .FirstOrDefaultAsync();
 
-                return entry is null
-                    ? (false, string.Empty, string.Empty, null, null)
-                    : (true, entry.Word, entry.Translation, entry.ImageMediaFileId, entry.ExternalImageUrl);
+                if (entry is null)
+                {
+                    return (ServiceResult<ExerciseDto>.NotFound(
+                        $"Словарная запись с ID {entryId} не найдена или недоступна."), null);
+                }
+
+                word = entry.Word;
+                translation = entry.Translation;
+                imageMediaFileId = entry.ImageMediaFileId;
+                externalImageUrl = entry.ExternalImageUrl;
+            }
+            else
+            {
+                word = item.Word!.Trim();
+                translation = item.Translation!.Trim();
+                imageMediaFileId = item.ImageMediaFileId;
+                externalImageUrl = string.IsNullOrWhiteSpace(item.ExternalImageUrl)
+                    ? null
+                    : item.ExternalImageUrl.Trim();
+
+                if (imageMediaFileId is int mediaFileId)
+                {
+                    var ownsImage = await _db.MediaFiles
+                        .AsNoTracking()
+                        .AnyAsync(m => m.Id == mediaFileId && m.TutorId == tutorId);
+                    if (!ownsImage)
+                    {
+                        return (ServiceResult<ExerciseDto>.NotFound(
+                            "Изображение не найдено или недоступно."), null);
+                    }
+                }
             }
 
-            return (
-                true,
-                item.Word!.Trim(),
-                item.Translation!.Trim(),
-                item.ImageMediaFileId,
-                string.IsNullOrWhiteSpace(item.ExternalImageUrl) ? null : item.ExternalImageUrl.Trim());
+            return (null, new ResolvedVocabularyItem(word, translation, imageMediaFileId, externalImageUrl));
         }
     }
 }

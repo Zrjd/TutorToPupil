@@ -7,6 +7,10 @@ metadata:
     app.kubernetes.io/component: api
 spec:
   replicas: {{ .Values.api.replicas }}
+  {{- if .Values.api.mediaPersistence.enabled }}
+  strategy:
+    type: Recreate
+  {{- end }}
   selector:
     matchLabels:
       {{- include "tutorpupil.api.selectorLabels" . | nindent 6 }}
@@ -44,6 +48,11 @@ spec:
           envFrom:
             - secretRef:
                 name: {{ .Release.Name }}-api-secret
+          {{- if .Values.api.mediaPersistence.enabled }}
+          volumeMounts:
+            - name: media-data
+              mountPath: /app/media
+          {{- end }}
           {{- if .Values.api.livenessProbe.enabled }}
           livenessProbe:
             httpGet:
@@ -68,3 +77,9 @@ spec:
           resources:
             {{- toYaml . | nindent 12 }}
           {{- end }}
+      {{- if .Values.api.mediaPersistence.enabled }}
+      volumes:
+        - name: media-data
+          persistentVolumeClaim:
+            claimName: {{ .Release.Name }}-api-media-pvc
+      {{- end }}

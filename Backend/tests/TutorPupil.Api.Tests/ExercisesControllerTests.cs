@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using TutorPupil.Application.Services;
 using TutorPupil.Infrastructure.Data;
 using TutorPupil.Infrastructure.Entities;
 
@@ -371,6 +372,105 @@ public class ExercisesControllerTests : IClassFixture<ApiFactory>
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var exercise = await db.Exercises.SingleAsync(e => e.Id == id);
         Assert.False(exercise.IsArchived);
+    }
+
+    [Fact]
+    public async Task Publish_unpublish_and_public_catalog_flow()
+    {
+        var id = await CreateVocabularyExerciseAsync("Public API " + Guid.NewGuid().ToString("N"));
+
+        var publish = await _client.PostAsync($"/api/exercises/{id}/publish", null);
+        Assert.Equal(HttpStatusCode.NoContent, publish.StatusCode);
+        var again = await _client.PostAsync($"/api/exercises/{id}/publish", null);
+        Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
+
+        var list = await _client.GetFromJsonAsync<JsonElement>("/api/public/exercises");
+        Assert.Contains(list.EnumerateArray(), e =>
+            e.GetProperty("id").GetInt32() == id && e.GetProperty("isPublic").GetBoolean());
+        var detail = await _client.GetAsync($"/api/public/exercises/{id}");
+        Assert.Equal(HttpStatusCode.OK, detail.StatusCode);
+
+        var unpublish = await _client.PostAsync($"/api/exercises/{id}/unpublish", null);
+        Assert.Equal(HttpStatusCode.NoContent, unpublish.StatusCode);
+        var hidden = await _client.GetAsync($"/api/public/exercises/{id}");
+        Assert.Equal(HttpStatusCode.NotFound, hidden.StatusCode);
+        var listAfter = await _client.GetFromJsonAsync<JsonElement>("/api/public/exercises");
+        Assert.DoesNotContain(listAfter.EnumerateArray(), e => e.GetProperty("id").GetInt32() == id);
+    }
+
+    [Fact]
+    public async Task Public_catalog_requires_authentication()
+    {
+        var anonymous = _factory.CreateClient();
+
+        var list = await anonymous.GetAsync("/api/public/exercises");
+        var detail = await anonymous.GetAsync("/api/public/exercises/1");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, list.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, detail.StatusCode);
+    }
+
+    [Fact]
+    public async Task Private_exercise_returns_404_from_public_catalog()
+    {
+        var id = await CreateVocabularyExerciseAsync("Private " + Guid.NewGuid().ToString("N"));
+
+        var response = await _client.GetAsync($"/api/public/exercises/{id}");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Tutor_can_assign_public_exercise_of_another_tutor()
+    {
+        Authorize("Tutor");
+        int pupilId;
+        int exerciseId;
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var tutor = await db.Tutors.FirstAsync(t => t.UserId == UserId);
+            var owner = new TutorEntity { Name = "Owner", Subject = "English", UserId = 777 };
+            db.Tutors.Add(owner);
+            await db.SaveChangesAsync();
+            var pupil = new PupilEntity
+            {
+                Name = "Linked Pupil", Grade = 5, ContactInfo = string.Empty, UserId = 778
+            };
+            db.Pupils.Add(pupil);
+            await db.SaveChangesAsync();
+            db.TutorStudentLinks.Add(new TutorStudentLinkEntity
+            {
+                TutorId = tutor.Id,
+                PupilId = pupil.Id,
+                IsActive = true,
+                StartedAt = DateTime.UtcNow
+            });
+            var exercise = new ExerciseEntity
+            {
+                TutorId = owner.Id,
+                Type = ExerciseTypes.Vocabulary,
+                SchemaVersion = 1,
+                Title = "Shared Public",
+                IsPublic = true,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            };
+            db.Exercises.Add(exercise);
+            await db.SaveChangesAsync();
+            pupilId = pupil.Id;
+            exerciseId = exercise.Id;
+        }
+
+        var response = await _client.PostAsJsonAsync("/api/tutor/assignments/individual", new
+        {
+            pupilId,
+            exerciseId
+        });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var created = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(pupilId, created.GetProperty("pupilId").GetInt32());
     }
 
     private async Task<int> CreateVocabularyExerciseAsync(string title)

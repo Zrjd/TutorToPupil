@@ -8,6 +8,7 @@ namespace TutorPupil.Application.DTO
     /// <param name="SizeBytes">Размер файла в байтах.</param>
     /// <param name="OriginalFileName">Исходное имя файла.</param>
     /// <param name="CreatedAt">Время загрузки в UTC.</param>
+    /// <param name="ImageUrl">Публичный путь для показа файла.</param>
     public record MediaFileDto(
         int Id,
         int TutorId,
@@ -15,6 +16,7 @@ namespace TutorPupil.Application.DTO
         string ContentType,
         long SizeBytes,
         string OriginalFileName,
-        DateTime CreatedAt
+        DateTime CreatedAt,
+        string? ImageUrl = null
     );
 }

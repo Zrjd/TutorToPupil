@@ -6,6 +6,7 @@ namespace TutorPupil.Client.Services;
 
 public interface IPupilExerciseService
 {
+    Task<ServiceResult<AssignmentDto>> TakePublicAsync(int exerciseId, CancellationToken ct = default);
     Task<ServiceResult<List<PupilAssignmentListItemDto>>> GetAssignmentsAsync(CancellationToken ct = default);
     Task<ServiceResult<PupilAssignmentDetailDto>> GetAssignmentAsync(int id, CancellationToken ct = default);
     Task<ServiceResult<SubmissionResultDto>> SubmitVocabularyAsync(int assignmentId, SubmitVocabularyRequest request, CancellationToken ct = default);

@@ -168,6 +168,43 @@ Relevant files:
 - `Backend/src/TutorPupil.Application/Services/IPupilExerciseService.cs`
 - `Backend/src/TutorPupil.Infrastructure/Data/PupilExerciseRepository.cs`
 
+## Public exercise flow
+
+```
+ExercisesController (role Tutor)
+  -> POST /api/exercises/{id}/publish|unpublish
+  -> IExerciseService.PublishAsync|UnpublishAsync
+  -> ExerciseRepository (owner only; archive clears IsPublic)
+
+PublicExercisesController (roles Tutor, Pupil)
+  -> GET /api/public/exercises[?type=&query=]
+  -> GET /api/public/exercises/{id}
+  -> IExerciseService.GetPublicAsync|GetPublicDetailAsync
+
+PupilAssignmentsController (role Pupil)
+  -> POST /api/pupil/assignments/public/{exerciseId}
+  -> IPupilExerciseService.TakePublicAsync
+  -> AssignmentEntity(IsSelfAssigned = true, TutorId = exercise owner)
+```
+
+Public exercises are visible only to authenticated `Tutor` and `Pupil`
+accounts. A foreign tutor may assign a public non-archived exercise to their
+active pupil; editing and archiving stay with the author. A pupil without a
+tutor takes a public exercise once: repeated calls return the same
+`IsSelfAssigned` assignment, which stays visible after unpublishing. Model is
+reference-based: author edits apply to every issued assignment. Private and
+archived exercises return 404 from the public catalog.
+
+Relevant files:
+
+- `Backend/src/TutorPupil.Api/Controllers/PublicExercisesController.cs`
+- `Backend/src/TutorPupil.Application/DTO/TakePublicAssignmentDto.cs`
+- `Backend/src/TutorPupil.Infrastructure/Entities/ExerciseEntity.cs`
+- `Backend/src/TutorPupil.Infrastructure/Data/ExerciseRepository.cs`
+- `Backend/src/TutorPupil.Infrastructure/Data/TutorAssignmentRepository.cs`
+- `frontend/web/TutorPupil.Web.Client/Pages/PublicExercises.razor`
+- `frontend/mobile/TutorPupil.Maui/ViewModels/PublicExercisesViewModel.cs`
+
 Relevant files:
 
 - `Backend/src/TutorPupil.Api/Controllers/ExercisesController.cs`

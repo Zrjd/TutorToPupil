@@ -11,6 +11,12 @@ namespace TutorPupil.Application.Services
         /// </summary>
         Task<ServiceResult<List<PupilAssignmentListItemDto>>> GetAssignmentsAsync(int userId);
 
+        /// <summary>
+        /// Создаёт самостоятельную выдачу общедоступного упражнения ученику или возвращает
+        /// уже созданную. 403 — нет привязки к ученику, 404 — упражнение не публичное или в архиве.
+        /// </summary>
+        Task<ServiceResult<TakePublicAssignmentDto>> TakePublicAsync(int userId, int exerciseId);
+
         /// <summary>Выдача с содержимым упражнения; 404 — чужое или нет, 403 — нет привязки.</summary>
         Task<ServiceResult<PupilAssignmentDetailDto>> GetAssignmentAsync(int userId, int assignmentId);
 

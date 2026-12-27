@@ -254,6 +254,7 @@ public class AppDbContext : IdentityDbContext<UserEntity, IdentityRole<int>, int
             e.Property(x => x.SourceLanguage).HasMaxLength(10);
             e.Property(x => x.TargetLanguage).HasMaxLength(10);
             e.HasIndex(x => new { x.TutorId, x.Type, x.IsArchived });
+            e.HasIndex(x => new { x.IsPublic, x.IsArchived, x.Type });
 
             e.HasOne(x => x.Tutor)
                 .WithMany()
@@ -367,6 +368,9 @@ public class AppDbContext : IdentityDbContext<UserEntity, IdentityRole<int>, int
             e.HasIndex(x => new { x.GroupId, x.AssignedAt });
             e.HasIndex(x => new { x.PupilId, x.AssignedAt });
             e.HasIndex(x => x.ExerciseId);
+            e.HasIndex(x => new { x.ExerciseId, x.PupilId })
+                .IsUnique()
+                .HasFilter("\"IsSelfAssigned\" = TRUE");
 
             e.ToTable(t => t.HasCheckConstraint(
                 "CK_Assignments_Target",

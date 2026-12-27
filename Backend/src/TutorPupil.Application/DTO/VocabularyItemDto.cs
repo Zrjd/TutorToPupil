@@ -8,6 +8,7 @@ namespace TutorPupil.Application.DTO
     /// <param name="Translation">Перевод слова.</param>
     /// <param name="ImageMediaFileId">Идентификатор загруженной картинки; задан не более чем один источник картинки.</param>
     /// <param name="ExternalImageUrl">Внешний URL картинки; задан не более чем один источник картинки.</param>
+    /// <param name="ImageUrl">URL для показа картинки: внешний адрес или публичный путь загруженного файла.</param>
     public record VocabularyItemDto(
         int Id,
         int ExerciseId,
@@ -15,6 +16,7 @@ namespace TutorPupil.Application.DTO
         string Word,
         string Translation,
         int? ImageMediaFileId,
-        string? ExternalImageUrl
+        string? ExternalImageUrl,
+        string? ImageUrl = null
     );
 }

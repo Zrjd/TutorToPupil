@@ -8,6 +8,9 @@ public class PupilExerciseService : ApiClient, IPupilExerciseService
 {
     public PupilExerciseService(HttpClient httpClient, string baseUrl) : base(httpClient, baseUrl) { }
 
+    public Task<ServiceResult<AssignmentDto>> TakePublicAsync(int exerciseId, CancellationToken ct = default) =>
+        PostAsync<AssignmentDto>($"api/pupil/assignments/public/{exerciseId}", null, ct);
+
     public Task<ServiceResult<List<PupilAssignmentListItemDto>>> GetAssignmentsAsync(CancellationToken ct = default) =>
         GetAsync<List<PupilAssignmentListItemDto>>("api/pupil/assignments", ct);
 

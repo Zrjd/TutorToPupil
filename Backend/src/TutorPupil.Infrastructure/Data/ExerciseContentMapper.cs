@@ -18,14 +18,28 @@ namespace TutorPupil.Infrastructure.Data
             switch (exercise.Type)
             {
                 case ExerciseTypes.Vocabulary:
-                    vocabularyItems = await db.VocabularyItems
+                    var vocabularyRows = await db.VocabularyItems
                         .AsNoTracking()
                         .Where(i => i.ExerciseId == exerciseId)
                         .OrderBy(i => i.Order)
+                        .Select(i => new
+                        {
+                            i.Id,
+                            i.ExerciseId,
+                            i.Order,
+                            i.Word,
+                            i.Translation,
+                            i.ImageMediaFileId,
+                            i.ExternalImageUrl,
+                            StorageKey = i.ImageMediaFile != null ? i.ImageMediaFile.StorageKey : null
+                        })
+                        .ToListAsync();
+                    vocabularyItems = vocabularyRows
                         .Select(i => new VocabularyItemDto(
                             i.Id, i.ExerciseId, i.Order, i.Word, i.Translation,
-                            i.ImageMediaFileId, i.ExternalImageUrl))
-                        .ToListAsync();
+                            i.ImageMediaFileId, i.ExternalImageUrl,
+                            ResolveImageUrl(i.ExternalImageUrl, i.StorageKey)))
+                        .ToList();
                     break;
 
                 case ExerciseTypes.GapFill:
@@ -85,6 +99,18 @@ namespace TutorPupil.Infrastructure.Data
                 gapFillBlanks,
                 sentenceBuildItems,
                 sentenceBuildWords);
+        }
+
+        internal static string? ResolveImageUrl(string? externalImageUrl, string? storageKey)
+        {
+            if (!string.IsNullOrWhiteSpace(externalImageUrl))
+            {
+                return externalImageUrl;
+            }
+
+            return string.IsNullOrWhiteSpace(storageKey)
+                ? null
+                : MediaFilePaths.PublicFile(storageKey);
         }
     }
 }

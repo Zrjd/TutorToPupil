@@ -33,6 +33,9 @@ services:
       - ASPNETCORE_ENVIRONMENT=Production
       - Jwt__Key=YourSuperSecretKeyThatShouldBeAtLeast32CharactersLong!
       - Jwt__Issuer=TutorPupilApi
+      - MediaStorage__RootPath=/app/media
+    volumes:
+      - media_data:/app/media # Загруженные картинки слов должны переживать перезапуск контейнера
     depends_on:
       db:
         condition: service_healthy # API подождёт, пока БД полностью не запустится
@@ -50,3 +53,4 @@ services:
 
 volumes:
   postgres_data:
+  media_data:

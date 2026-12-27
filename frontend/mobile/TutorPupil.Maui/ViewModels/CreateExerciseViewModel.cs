@@ -11,6 +11,7 @@ namespace TutorPupil.Maui.ViewModels;
 public partial class CreateExerciseViewModel : BaseViewModel
 {
     private readonly IExerciseService _exerciseService;
+    private readonly IMediaFileService _mediaFileService;
     private int? _editExerciseId;
     private string _exerciseType = "Vocabulary";
     private string _exerciseTitle = string.Empty;
@@ -63,9 +64,10 @@ public partial class CreateExerciseViewModel : BaseViewModel
     public ICommand AddGapFillItemCommand => new Command(AddGapFillItem);
     public ICommand AddSentenceBuildItemCommand => new Command(AddSentenceBuildItem);
 
-    public CreateExerciseViewModel(IExerciseService exerciseService)
+    public CreateExerciseViewModel(IExerciseService exerciseService, IMediaFileService mediaFileService)
     {
         _exerciseService = exerciseService;
+        _mediaFileService = mediaFileService;
         Title = "Создание упражнения";
     }
 
@@ -107,9 +109,11 @@ public partial class CreateExerciseViewModel : BaseViewModel
             {
                 foreach (var item in detail.VocabularyItems.OrderBy(i => i.Order))
                 {
-                    var editor = new VocabularyItemEditor(item.Id) { Word = item.Word, Translation = item.Translation };
-                    editor.RemoveCommand = new Command(() => VocabularyItems.Remove(editor));
-                    VocabularyItems.Add(editor);
+                    var imageUrl = string.IsNullOrWhiteSpace(item.ImageUrl) ? item.ExternalImageUrl : item.ImageUrl;
+                    var resolvedImageUrl = _mediaFileService.ResolveImageUrl(imageUrl);
+                    VocabularyItems.Add(CreateVocabularyEditor(
+                        item.Id, item.Word, item.Translation,
+                        item.ImageMediaFileId, item.ExternalImageUrl, resolvedImageUrl));
                 }
             }
 
@@ -192,11 +196,35 @@ public partial class CreateExerciseViewModel : BaseViewModel
         }
     }
 
+    private VocabularyItemEditor CreateVocabularyEditor(
+        int? id,
+        string word = "",
+        string translation = "",
+        int? imageMediaFileId = null,
+        string? externalImageUrl = null,
+        string? resolvedImageUrl = null)
+    {
+        var editor = new VocabularyItemEditor(id)
+        {
+            Word = word,
+            Translation = translation,
+            ImageMediaFileId = imageMediaFileId,
+            ExternalImageUrl = externalImageUrl
+        };
+        if (!string.IsNullOrWhiteSpace(resolvedImageUrl))
+        {
+            editor.ImageUrl = resolvedImageUrl;
+        }
+
+        editor.RemoveCommand = new Command(() => VocabularyItems.Remove(editor));
+        editor.PickImageCommand = new AsyncRelayCommand(() => PickImageAsync(editor));
+        editor.RemoveImageCommand = new Command(() => ClearImage(editor));
+        return editor;
+    }
+
     private void AddVocabularyItem()
     {
-        var editor = new VocabularyItemEditor(null);
-        editor.RemoveCommand = new Command(() => VocabularyItems.Remove(editor));
-        VocabularyItems.Add(editor);
+        VocabularyItems.Add(CreateVocabularyEditor(null));
     }
 
     private void AddGapFillItem()
@@ -223,6 +251,12 @@ public partial class CreateExerciseViewModel : BaseViewModel
                 return;
             }
 
+            if (VocabularyItems.Any(i => i.IsUploadingImage))
+            {
+                ErrorMessage = "Дождитесь окончания загрузки изображения.";
+                return;
+            }
+
             ServiceResult<ExerciseDto> result = _editExerciseId.HasValue
                 ? await UpdateAsync(_editExerciseId.Value)
                 : await CreateAsync();
@@ -230,7 +264,7 @@ public partial class CreateExerciseViewModel : BaseViewModel
             if (result.IsSuccess)
                 await Shell.Current.GoToAsync("..");
             else
-                ErrorMessage = result.Detail ?? "Не удалось сохранить упражнение";
+                ErrorMessage = FormatResultError(result, "Не удалось сохранить упражнение");
         }
         catch (Exception ex)
         {
@@ -258,13 +292,99 @@ public partial class CreateExerciseViewModel : BaseViewModel
         _ => throw new InvalidOperationException("Unknown exercise type")
     };
 
+    private static readonly FilePickerFileType ImageFileTypes = new(new Dictionary<DevicePlatform, IEnumerable<string>>
+    {
+        { DevicePlatform.Android, new[] { "image/jpeg", "image/png", "image/webp" } },
+        { DevicePlatform.iOS, new[] { "public.jpeg", "public.png", "org.webmproject.webp" } },
+        { DevicePlatform.WinUI, new[] { ".jpg", ".jpeg", ".png", ".webp" } }
+    });
+
+    private async Task PickImageAsync(VocabularyItemEditor editor)
+    {
+        if (editor.IsUploadingImage)
+        {
+            return;
+        }
+
+        editor.ImageError = null;
+        try
+        {
+            var file = await FilePicker.Default.PickAsync(new PickOptions
+            {
+                PickerTitle = "Выберите картинку JPEG, PNG или WebP до 100 КБ",
+                FileTypes = ImageFileTypes
+            });
+            if (file is null)
+            {
+                return;
+            }
+
+            editor.IsUploadingImage = true;
+            await using var stream = await file.OpenReadAsync();
+            if (stream.CanSeek && stream.Length > 100 * 1024)
+            {
+                editor.ImageError = "Размер файла не должен превышать 100 КБ.";
+                return;
+            }
+
+            var result = await _mediaFileService.UploadImageAsync(stream, file.FileName, file.ContentType);
+            if (result.IsSuccess && result.Value is not null)
+            {
+                editor.ImageMediaFileId = result.Value.Id;
+                editor.ExternalImageUrl = null;
+                editor.ImageUrl = result.Value.ImageUrl;
+                editor.ImageError = null;
+            }
+            else
+            {
+                editor.ImageError = FormatResultError(result, "Не удалось загрузить картинку.");
+            }
+        }
+        catch (Exception ex)
+        {
+            editor.ImageError = ex.Message;
+        }
+        finally
+        {
+            editor.IsUploadingImage = false;
+        }
+    }
+
+    private static void ClearImage(VocabularyItemEditor editor)
+    {
+        editor.ImageMediaFileId = null;
+        editor.ExternalImageUrl = null;
+        editor.ImageUrl = null;
+        editor.ImageError = null;
+    }
+
+    private static string FormatResultError<T>(ServiceResult<T> result, string fallback)
+    {
+        var validationErrors = result.Errors?
+            .SelectMany(e => e.Value)
+            .Where(m => !string.IsNullOrWhiteSpace(m))
+            .Distinct()
+            .ToList();
+        return validationErrors is { Count: > 0 }
+            ? string.Join(" ", validationErrors)
+            : result.Detail ?? fallback;
+    }
+
     private CreateVocabularyExerciseRequest BuildVocabularyRequest() => new()
     {
         Title = ExerciseTitle,
         SourceLanguage = SourceLanguage,
         TargetLanguage = TargetLanguage,
         Items = VocabularyItems
-            .Select(i => new CreateVocabularyItemRequest { Word = i.Word, Translation = i.Translation })
+            .Select(i => new CreateVocabularyItemRequest
+            {
+                Word = i.Word,
+                Translation = i.Translation,
+                ImageMediaFileId = i.ImageMediaFileId,
+                ExternalImageUrl = string.IsNullOrWhiteSpace(i.ExternalImageUrl)
+                    ? null
+                    : i.ExternalImageUrl.Trim()
+            })
             .ToList()
     };
 
@@ -300,13 +420,86 @@ public sealed class VocabularyItemEditor : BaseViewModel
 {
     private string _word = string.Empty;
     private string _translation = string.Empty;
+    private int? _imageMediaFileId;
+    private string? _externalImageUrl;
+    private string? _imageUrl;
+    private string? _imageError;
+    private bool _isUploadingImage;
 
     public VocabularyItemEditor(int? id) => Id = id;
 
     public int? Id { get; }
     public string Word { get => _word; set => SetProperty(ref _word, value); }
     public string Translation { get => _translation; set => SetProperty(ref _translation, value); }
+
+    public int? ImageMediaFileId
+    {
+        get => _imageMediaFileId;
+        set => SetProperty(ref _imageMediaFileId, value);
+    }
+
+    public string? ExternalImageUrl
+    {
+        get => _externalImageUrl;
+        set
+        {
+            var normalized = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+            if (!SetProperty(ref _externalImageUrl, normalized))
+            {
+                return;
+            }
+
+            if (normalized is not null)
+            {
+                ImageMediaFileId = null;
+                ImageUrl = IsHttpUrl(normalized) ? normalized : null;
+            }
+            else
+            {
+                ImageUrl = null;
+            }
+        }
+    }
+
+    public string? ImageUrl
+    {
+        get => _imageUrl;
+        set
+        {
+            if (SetProperty(ref _imageUrl, value))
+            {
+                OnPropertyChanged(nameof(ImageSource));
+                OnPropertyChanged(nameof(HasImage));
+            }
+        }
+    }
+
+    public ImageSource? ImageSource =>
+        !string.IsNullOrWhiteSpace(_imageUrl) && IsHttpUrl(_imageUrl)
+            ? ImageSource.FromUri(new Uri(_imageUrl))
+            : null;
+
+    public bool HasImage => ImageSource is not null;
+
+    public string? ImageError
+    {
+        get => _imageError;
+        set => SetProperty(ref _imageError, value);
+    }
+
+    public bool IsUploadingImage
+    {
+        get => _isUploadingImage;
+        set => SetProperty(ref _isUploadingImage, value);
+    }
+
     public ICommand? RemoveCommand { get; set; }
+    public ICommand? PickImageCommand { get; set; }
+    public ICommand? RemoveImageCommand { get; set; }
+
+    private static bool IsHttpUrl(string? url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri)
+        && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
 }
 
 public sealed class GapFillItemEditor : BaseViewModel

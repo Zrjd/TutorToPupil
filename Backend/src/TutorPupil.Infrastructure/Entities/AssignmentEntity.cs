@@ -19,6 +19,9 @@ public class AssignmentEntity
     /// <summary>Set by the application when the first attempt starts. Locks exercise edits.</summary>
     public bool IsLocked { get; set; }
 
+    /// <summary>Выдача создана учеником самостоятельно из каталога общедоступных упражнений.</summary>
+    public bool IsSelfAssigned { get; set; }
+
     public ExerciseEntity Exercise { get; set; } = null!;
     public TutorEntity Tutor { get; set; } = null!;
     public GroupEntity? Group { get; set; }

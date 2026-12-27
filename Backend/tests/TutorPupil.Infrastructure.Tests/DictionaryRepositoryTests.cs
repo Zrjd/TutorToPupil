@@ -141,6 +141,46 @@ public class DictionaryRepositoryTests
     }
 
     [Fact]
+    public async Task CreateAsync_rejects_foreign_uploaded_image_and_accepts_own()
+    {
+        var (db, repository, tutor) = await CreateAsync();
+        await using var _db = db;
+
+        var other = new TutorEntity { Name = "Bob", Subject = "German", UserId = OtherUserId };
+        _db.Tutors.Add(other);
+        await _db.SaveChangesAsync();
+        var ownMedia = new MediaFileEntity
+        {
+            TutorId = tutor.Id,
+            StorageKey = "own-key",
+            ContentType = "image/png",
+            SizeBytes = 10,
+            OriginalFileName = "cat.png",
+            CreatedAt = DateTime.UtcNow
+        };
+        var foreignMedia = new MediaFileEntity
+        {
+            TutorId = other.Id,
+            StorageKey = "foreign-key",
+            ContentType = "image/png",
+            SizeBytes = 10,
+            OriginalFileName = "dog.png",
+            CreatedAt = DateTime.UtcNow
+        };
+        _db.MediaFiles.AddRange(ownMedia, foreignMedia);
+        await _db.SaveChangesAsync();
+
+        var foreign = await repository.CreateAsync(UserId, new CreateDictionaryEntryRequest(
+            "en", "ru", "cat", "кошка", foreignMedia.Id, null));
+        var own = await repository.CreateAsync(UserId, new CreateDictionaryEntryRequest(
+            "en", "ru", "cat", "кошка", ownMedia.Id, null));
+
+        Assert.Equal(ServiceErrorKind.NotFound, foreign.Error);
+        Assert.True(own.IsSuccess);
+        Assert.Equal(ownMedia.Id, own.Value!.ImageMediaFileId);
+    }
+
+    [Fact]
     public async Task ArchiveAsync_twice_returns_conflict()
     {
         var (db, repository, _) = await CreateAsync();

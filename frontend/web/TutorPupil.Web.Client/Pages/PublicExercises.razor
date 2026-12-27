@@ -1,0 +1,148 @@
+@page "/public-exercises"
+@inject IExerciseService ExerciseService
+@inject IPupilExerciseService PupilExerciseService
+@inject CurrentUserState CurrentUser
+@inject NavigationManager Nav
+
+<PageTitle>Каталог упражнений</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Каталог упражнений</h1>
+    <button class="btn btn-outline-secondary" @onclick="Load">Обновить</button>
+</div>
+
+@if (IsBusy && Exercises == null)
+{
+    <div class="text-center py-4"><div class="spinner-border"></div></div>
+}
+else
+{
+    <div class="row mb-3">
+        <div class="col-md-3">
+            <select class="form-select" @bind="TypeFilter">
+                <option value="">Все типы</option>
+                <option value="Vocabulary">@ExerciseTypeLabels.Get("Vocabulary")</option>
+                <option value="GapFill">@ExerciseTypeLabels.Get("GapFill")</option>
+                <option value="SentenceBuild">@ExerciseTypeLabels.Get("SentenceBuild")</option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <input class="form-control" placeholder="Поиск по названию" @bind="SearchQuery" />
+        </div>
+        <div class="col-md-3">
+            <button class="btn btn-primary w-100" disabled="@IsBusy" @onclick="Load">Найти</button>
+        </div>
+    </div>
+
+    @if (IsTutor)
+    {
+        <div class="alert alert-info">
+            Чтобы выдать упражнение из каталога своему ученику, откройте раздел
+            <a href="/my-students">Мои ученики</a> и выберите его из группы «Общедоступные».
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(ErrorMessage))
+    {
+        <div class="alert alert-danger">@ErrorMessage</div>
+    }
+
+    @if (Exercises == null)
+    {
+        <div class="text-center py-4">Загрузка...</div>
+    }
+    else if (!Exercises.Any())
+    {
+        <div class="text-center py-4 text-muted">Общедоступных упражнений нет</div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var ex in Exercises)
+            {
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h2 class="card-title">@ex.Title</h2>
+                            <p class="card-text">
+                                <span class="badge bg-secondary">@ExerciseTypeLabels.Get(ex.Type)</span>
+                            </p>
+                            @if (IsPupil)
+                            {
+                                <button class="btn btn-success w-100"
+                                        disabled="@IsBusy"
+                                        @onclick="() => TakeAsync(ex.Id)">
+                                    Взять упражнение
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}
+
+@code {
+    private List<ExerciseDto>? Exercises;
+    private bool IsBusy;
+    private string? ErrorMessage;
+    private string? TypeFilter;
+    private string? SearchQuery;
+    private bool IsTutor => string.Equals(CurrentUser.User?.Role, "Tutor", StringComparison.OrdinalIgnoreCase);
+    private bool IsPupil => string.Equals(CurrentUser.User?.Role, "Pupil", StringComparison.OrdinalIgnoreCase);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CurrentUser.GetAsync();
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+        try
+        {
+            var result = await ExerciseService.GetPublicAsync(TypeFilter, SearchQuery);
+            if (result.IsSuccess)
+                Exercises = result.Value?.ToList() ?? new();
+            else
+                ErrorMessage = result.Detail ?? "Ошибка загрузки";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task TakeAsync(int exerciseId)
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+        try
+        {
+            var result = await PupilExerciseService.TakePublicAsync(exerciseId);
+            if (result.IsSuccess && result.Value is not null)
+            {
+                Nav.NavigateTo($"/assignmentdetail?id={result.Value.Id}");
+            }
+            else
+            {
+                ErrorMessage = result.Detail ?? "Не удалось взять упражнение";
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+}

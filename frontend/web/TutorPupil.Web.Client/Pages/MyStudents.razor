@@ -60,7 +60,7 @@ else
             </table>
         </div>
 
-        @if (Exercises.Count > 0)
+        @if (Exercises.Count > 0 || PublicExercises.Count > 0)
         {
             <div class="card">
                 <div class="card-body">
@@ -80,9 +80,23 @@ else
                             <label class="form-label" for="assign-exercise">Упражнение</label>
                             <select id="assign-exercise" class="form-select" @bind="AssignExerciseId">
                                 <option value="0">Выберите упражнение</option>
-                                @foreach (var exercise in Exercises)
+                                @if (Exercises.Count > 0)
                                 {
-                                    <option value="@exercise.Id">@exercise.Title</option>
+                                    <optgroup label="Мои упражнения">
+                                        @foreach (var exercise in Exercises)
+                                        {
+                                            <option value="@exercise.Id">@exercise.Title</option>
+                                        }
+                                    </optgroup>
+                                }
+                                @if (PublicExercises.Count > 0)
+                                {
+                                    <optgroup label="Общедоступные">
+                                        @foreach (var exercise in PublicExercises)
+                                        {
+                                            <option value="@exercise.Id">@exercise.Title</option>
+                                        }
+                                    </optgroup>
                                 }
                             </select>
                         </div>
@@ -99,6 +113,7 @@ else
 @code {
     private List<ActiveStudentDto> Students = new();
     private List<ExerciseDto> Exercises = new();
+    private List<ExerciseDto> PublicExercises = new();
     private bool Loading = true;
     private bool Denied;
     private bool IsBusy;
@@ -130,6 +145,12 @@ else
         if (exercises.IsSuccess)
         {
             Exercises = exercises.Value ?? new();
+        }
+
+        var publicExercises = await ExerciseService.GetPublicAsync();
+        if (publicExercises.IsSuccess)
+        {
+            PublicExercises = publicExercises.Value ?? new();
         }
 
         Loading = false;

@@ -47,5 +47,23 @@ namespace TutorPupil.Application.Services
         /// 404 — упражнения нет или оно чужое, 409 — не в архиве.
         /// </summary>
         Task<ServiceResult> UnarchiveAsync(int userId, int exerciseId);
+
+        /// <summary>
+        /// Делает упражнение общедоступным для каталога. 403 — нет привязки к преподавателю,
+        /// 404 — нет или чужое, 409 — уже общедоступно или упражнение в архиве.
+        /// </summary>
+        Task<ServiceResult> PublishAsync(int userId, int exerciseId);
+
+        /// <summary>
+        /// Снимает упражнение с публикации. 403 — нет привязки к преподавателю,
+        /// 404 — нет или чужое, 409 — уже не общедоступно.
+        /// </summary>
+        Task<ServiceResult> UnpublishAsync(int userId, int exerciseId);
+
+        /// <summary>Общедоступные неархивные упражнения, новые сверху.</summary>
+        Task<List<ExerciseDto>> GetPublicAsync(string? type, string? query);
+
+        /// <summary>Детали общедоступного неархивного упражнения; null, если не найдено.</summary>
+        Task<ExerciseDetailDto?> GetPublicDetailAsync(int exerciseId);
     }
 }

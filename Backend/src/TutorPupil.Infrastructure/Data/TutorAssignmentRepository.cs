@@ -33,9 +33,11 @@ public class TutorAssignmentRepository : ITutorAssignmentService
                 "Задание можно выдать только активному ученику.");
         }
 
-        var exerciseOwned = await _db.Exercises.AnyAsync(e =>
-            e.Id == request.ExerciseId && e.TutorId == tutorId.Value && !e.IsArchived);
-        if (!exerciseOwned)
+        var exerciseAvailable = await _db.Exercises.AnyAsync(e =>
+            e.Id == request.ExerciseId &&
+            !e.IsArchived &&
+            (e.TutorId == tutorId.Value || e.IsPublic));
+        if (!exerciseAvailable)
         {
             return ServiceResult<AssignmentDto>.NotFound("Упражнение не найдено.");
         }

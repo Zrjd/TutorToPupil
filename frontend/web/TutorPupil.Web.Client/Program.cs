@@ -21,6 +21,7 @@ builder.Services.AddScoped<ITutorService>(sp => new TutorService(sp.GetRequiredS
 builder.Services.AddScoped<IPupilService>(sp => new PupilService(sp.GetRequiredService<HttpClient>(), apiUrl));
 builder.Services.AddScoped<ILessonService>(sp => new LessonService(sp.GetRequiredService<HttpClient>(), apiUrl));
 builder.Services.AddScoped<IExerciseService>(sp => new ExerciseService(sp.GetRequiredService<HttpClient>(), apiUrl));
+builder.Services.AddScoped<IMediaFileService>(sp => new MediaFileService(sp.GetRequiredService<HttpClient>(), apiUrl));
 builder.Services.AddScoped<IGroupService>(sp => new GroupService(sp.GetRequiredService<HttpClient>(), apiUrl));
 builder.Services.AddScoped<IDictionaryService>(sp => new DictionaryService(sp.GetRequiredService<HttpClient>(), apiUrl));
 builder.Services.AddScoped<IConversationService>(sp => new ConversationService(sp.GetRequiredService<HttpClient>(), apiUrl));

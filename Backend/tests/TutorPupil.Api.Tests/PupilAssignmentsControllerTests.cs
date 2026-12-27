@@ -197,6 +197,55 @@ public class PupilAssignmentsControllerTests : IClassFixture<ApiFactory>
         Assert.True(result.GetProperty("answers")[0].GetProperty("isCorrect").GetBoolean());
     }
 
+    [Fact]
+    public async Task Take_public_exercise_creates_assignment_and_is_idempotent()
+    {
+        Authorize("Pupil");
+        int exerciseId;
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var tutor = new TutorEntity { Name = "Public Tutor", Subject = "English", UserId = 4242 };
+            db.Tutors.Add(tutor);
+            await db.SaveChangesAsync();
+            var exercise = new ExerciseEntity
+            {
+                TutorId = tutor.Id,
+                Type = ExerciseTypes.Vocabulary,
+                SchemaVersion = 1,
+                Title = "Public API " + Guid.NewGuid().ToString("N"),
+                IsPublic = true,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            };
+            db.Exercises.Add(exercise);
+            await db.SaveChangesAsync();
+            db.VocabularyItems.Add(new VocabularyItemEntity
+            {
+                ExerciseId = exercise.Id, Order = 1, Word = "cat", Translation = "кошка"
+            });
+            await db.SaveChangesAsync();
+            exerciseId = exercise.Id;
+        }
+
+        var first = await _client.PostAsync($"/api/pupil/assignments/public/{exerciseId}", null);
+        Assert.Equal(HttpStatusCode.Created, first.StatusCode);
+        var created = await first.Content.ReadFromJsonAsync<JsonElement>();
+        var assignmentId = created.GetProperty("id").GetInt32();
+
+        var second = await _client.PostAsync($"/api/pupil/assignments/public/{exerciseId}", null);
+        Assert.Equal(HttpStatusCode.OK, second.StatusCode);
+        Assert.Equal(assignmentId, (await second.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32());
+
+        var detail = await _client.GetAsync($"/api/pupil/assignments/{assignmentId}");
+        Assert.Equal(HttpStatusCode.OK, detail.StatusCode);
+        var list = await _client.GetFromJsonAsync<JsonElement>("/api/pupil/assignments");
+        Assert.Contains(list.EnumerateArray(), a => a.GetProperty("assignmentId").GetInt32() == assignmentId);
+
+        var missing = await _client.PostAsync("/api/pupil/assignments/public/999999", null);
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+    }
+
     private void Authorize(string role)
     {
         _client.DefaultRequestHeaders.Authorization =

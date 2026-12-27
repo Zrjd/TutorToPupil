@@ -150,6 +150,7 @@ builder.Services.AddSingleton<PasswordResetThrottle>();
 builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection(SmtpOptions.SectionName));
 builder.Services.Configure<PasswordResetOptions>(builder.Configuration.GetSection(PasswordResetOptions.SectionName));
 builder.Services.Configure<AdminSeedOptions>(builder.Configuration.GetSection(AdminSeedOptions.SectionName));
+builder.Services.Configure<MediaStorageOptions>(builder.Configuration.GetSection(MediaStorageOptions.SectionName));
 
 // Swagger/OpenAPI: JSON доступен всегда, UI — только в Development
 builder.Services.AddEndpointsApiExplorer();

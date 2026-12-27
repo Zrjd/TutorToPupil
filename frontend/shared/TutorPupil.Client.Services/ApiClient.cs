@@ -81,6 +81,15 @@ public abstract class ApiClient
         return await HandleResponse(response);
     }
 
+    protected async Task<ServiceResult<T>> PostMultipartAsync<T>(
+        string path,
+        MultipartFormDataContent content,
+        CancellationToken ct = default)
+    {
+        using var response = await _httpClient.PostAsync(path, content, ct);
+        return await HandleResponse<T>(response);
+    }
+
     protected async Task<ServiceResult> PostNoContentAsync(string path, CancellationToken ct = default)
     {
         using var response = await _httpClient.PostAsync(path, null, ct);
@@ -152,6 +161,7 @@ public abstract class ApiClient
     private static ServiceErrorKind MapStatusCode(HttpStatusCode status) => status switch
     {
         HttpStatusCode.BadRequest => ServiceErrorKind.BadRequest,
+        HttpStatusCode.RequestEntityTooLarge => ServiceErrorKind.BadRequest,
         HttpStatusCode.NotFound => ServiceErrorKind.NotFound,
         HttpStatusCode.Forbidden => ServiceErrorKind.Forbidden,
         HttpStatusCode.Conflict => ServiceErrorKind.Conflict,

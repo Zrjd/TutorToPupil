@@ -76,6 +76,12 @@ namespace TutorPupil.Infrastructure.Data
                     "Учётная запись не привязана к преподавателю.");
             }
 
+            if (!await OwnsMediaFileAsync(tutorId.Value, request.ImageMediaFileId))
+            {
+                return ServiceResult<DictionaryEntryDto>.NotFound(
+                    "Изображение не найдено или недоступно.");
+            }
+
             var now = DateTime.UtcNow;
             var entity = new DictionaryEntryEntity
             {
@@ -118,6 +124,12 @@ namespace TutorPupil.Infrastructure.Data
                     ? ServiceResult<DictionaryEntryDto>.Forbidden(
                         "Общая словарная запись доступна только для чтения.")
                     : ServiceResult<DictionaryEntryDto>.NotFound("Словарная запись не найдена.");
+            }
+
+            if (!await OwnsMediaFileAsync(tutorId.Value, request.ImageMediaFileId))
+            {
+                return ServiceResult<DictionaryEntryDto>.NotFound(
+                    "Изображение не найдено или недоступно.");
             }
 
             entity.SourceLanguage = NormalizeLanguage(request.SourceLanguage);
@@ -176,6 +188,13 @@ namespace TutorPupil.Infrastructure.Data
                 .Where(t => t.UserId == userId)
                 .Select(t => (int?)t.Id)
                 .FirstOrDefaultAsync();
+
+        private Task<bool> OwnsMediaFileAsync(int tutorId, int? mediaFileId) =>
+            mediaFileId is null
+                ? Task.FromResult(true)
+                : _db.MediaFiles
+                    .AsNoTracking()
+                    .AnyAsync(m => m.Id == mediaFileId.Value && m.TutorId == tutorId);
 
         private static string NormalizeLanguage(string code) => code.Trim().ToLowerInvariant();
 

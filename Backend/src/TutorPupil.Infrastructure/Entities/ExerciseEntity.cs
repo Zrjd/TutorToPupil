@@ -17,6 +17,9 @@ public class ExerciseEntity
     public DateTime UpdatedAt { get; set; }
     public bool IsArchived { get; set; }
 
+    /// <summary>Общедоступное упражнение: его можно смотреть в каталоге и выдавать чужим ученикам.</summary>
+    public bool IsPublic { get; set; }
+
     /// <summary>ISO 639-1 source language code; null for exercises without a direction.</summary>
     public string? SourceLanguage { get; set; }
 

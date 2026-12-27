@@ -33,7 +33,7 @@ namespace TutorPupil.Infrastructure.Data
                 .OrderByDescending(e => e.CreatedAt)
                 .Select(e => new ExerciseDto(
                         e.Id, e.TutorId, e.Type, e.SchemaVersion, e.Title, e.CreatedAt, e.UpdatedAt, e.IsArchived,
-                        e.SourceLanguage, e.TargetLanguage))
+                        e.SourceLanguage, e.TargetLanguage, e.IsPublic))
                 .ToListAsync();
         }
 
@@ -44,7 +44,50 @@ namespace TutorPupil.Infrastructure.Data
                 .Where(e => e.Id == exerciseId && e.Tutor.UserId == userId)
                 .Select(e => new ExerciseDto(
                         e.Id, e.TutorId, e.Type, e.SchemaVersion, e.Title, e.CreatedAt, e.UpdatedAt, e.IsArchived,
-                        e.SourceLanguage, e.TargetLanguage))
+                        e.SourceLanguage, e.TargetLanguage, e.IsPublic))
+                .FirstOrDefaultAsync();
+
+            if (exercise is null)
+            {
+                return null;
+            }
+
+            return await ExerciseContentMapper.MapDetailAsync(_db, exerciseId, exercise);
+        }
+
+        public async Task<List<ExerciseDto>> GetPublicAsync(string? type, string? query)
+        {
+            var exercises = _db.Exercises
+                .AsNoTracking()
+                .Where(e => e.IsPublic && !e.IsArchived);
+
+            if (!string.IsNullOrWhiteSpace(type))
+            {
+                exercises = exercises.Where(e => e.Type == type);
+            }
+
+            if (!string.IsNullOrWhiteSpace(query))
+            {
+                var term = query.Trim().ToLower();
+                exercises = exercises.Where(e => e.Title.ToLower().Contains(term));
+            }
+
+            return await exercises
+                .OrderByDescending(e => e.UpdatedAt)
+                .Select(e => new ExerciseDto(
+                        e.Id, e.TutorId, e.Type, e.SchemaVersion, e.Title, e.CreatedAt, e.UpdatedAt, e.IsArchived,
+                        e.SourceLanguage, e.TargetLanguage, e.IsPublic))
+                .ToListAsync();
+        }
+
+        public async Task<ExerciseDetailDto?> GetPublicDetailAsync(int exerciseId)
+        {
+            var exercise = await _db.Exercises
+                .AsNoTracking()
+                .Where(e => e.Id == exerciseId && e.IsPublic && !e.IsArchived)
+                .Select(e => new ExerciseDto(
+                        e.Id, e.TutorId, e.Type, e.SchemaVersion, e.Title, e.CreatedAt, e.UpdatedAt, e.IsArchived,
+                        e.SourceLanguage, e.TargetLanguage, e.IsPublic))
                 .FirstOrDefaultAsync();
 
             if (exercise is null)
@@ -87,6 +130,54 @@ namespace TutorPupil.Infrastructure.Data
             }
 
             exercise.IsArchived = archived;
+            if (archived)
+            {
+                exercise.IsPublic = false;
+            }
+
+            exercise.UpdatedAt = DateTime.UtcNow;
+            await _db.SaveChangesAsync();
+
+            return ServiceResult.Ok();
+        }
+
+        /// <inheritdoc />
+        public Task<ServiceResult> PublishAsync(int userId, int exerciseId) =>
+            SetPublicAsync(userId, exerciseId, true);
+
+        /// <inheritdoc />
+        public Task<ServiceResult> UnpublishAsync(int userId, int exerciseId) =>
+            SetPublicAsync(userId, exerciseId, false);
+
+        private async Task<ServiceResult> SetPublicAsync(
+            int userId, int exerciseId, bool isPublic)
+        {
+            var tutorId = await ResolveTutorIdAsync(userId);
+            if (tutorId is null)
+            {
+                return ServiceResult.Forbidden(
+                    "Учётная запись не привязана к преподавателю.");
+            }
+
+            var exercise = await _db.Exercises
+                .FirstOrDefaultAsync(e => e.Id == exerciseId && e.TutorId == tutorId.Value);
+            if (exercise is null)
+            {
+                return ServiceResult.NotFound("Упражнение не найдено.");
+            }
+
+            if (isPublic && exercise.IsArchived)
+            {
+                return ServiceResult.Conflict("Архивное упражнение нельзя сделать общедоступным.");
+            }
+
+            if (exercise.IsPublic == isPublic)
+            {
+                return ServiceResult.Conflict(
+                    isPublic ? "Упражнение уже общедоступно." : "Упражнение не является общедоступным.");
+            }
+
+            exercise.IsPublic = isPublic;
             exercise.UpdatedAt = DateTime.UtcNow;
             await _db.SaveChangesAsync();
 
@@ -185,6 +276,6 @@ namespace TutorPupil.Infrastructure.Data
 
         private static ExerciseDto MapHeader(ExerciseEntity e) =>
             new(e.Id, e.TutorId, e.Type, e.SchemaVersion, e.Title, e.CreatedAt, e.UpdatedAt, e.IsArchived,
-                e.SourceLanguage, e.TargetLanguage);
+                e.SourceLanguage, e.TargetLanguage, e.IsPublic);
     }
 }

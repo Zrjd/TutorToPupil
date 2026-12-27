@@ -12,6 +12,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 {
     private readonly string _databaseName = $"api-tests-{Guid.NewGuid()}";
 
+    public string MediaRootPath { get; } =
+        Path.Combine(Path.GetTempPath(), "tutorpupil-api-tests-media-" + Guid.NewGuid().ToString("N"));
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
@@ -20,7 +23,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             config.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["Jwt:Key"] = TestJwt.Key,
-                ["Jwt:Issuer"] = TestJwt.Issuer
+                ["Jwt:Issuer"] = TestJwt.Issuer,
+                ["MediaStorage:RootPath"] = MediaRootPath
             });
         });
         builder.ConfigureServices(services =>
@@ -30,5 +34,28 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
             services.AddDbContext<AppDbContext>(options => options.UseInMemoryDatabase(_databaseName));
         });
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        if (!disposing)
+        {
+            return;
+        }
+
+        try
+        {
+            if (Directory.Exists(MediaRootPath))
+            {
+                Directory.Delete(MediaRootPath, recursive: true);
+            }
+        }
+        catch (IOException)
+        {
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
     }
 }

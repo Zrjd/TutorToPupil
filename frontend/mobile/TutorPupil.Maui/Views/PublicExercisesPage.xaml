@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TutorPupil.Maui.ViewModels"
+             xmlns:dto="clr-namespace:TutorPupil.Client.Contracts.DTO;assembly=TutorPupil.Client.Contracts"
+             x:Class="TutorPupil.Maui.Views.PublicExercisesPage"
+             BackgroundColor="{DynamicResource PageBackgroundColor}"
+             Title="Каталог упражнений">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Обновить" Command="{Binding LoadPublicExercisesCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="*,Auto">
+
+        <RefreshView Grid.Row="0" IsRefreshing="{Binding IsBusy}" Command="{Binding LoadPublicExercisesCommand}">
+            <CollectionView ItemsSource="{Binding Items}" Margin="0,8,0,0">
+                <CollectionView.EmptyView>
+                    <Label Text="Общедоступных упражнений пока нет."
+                           Style="{StaticResource EmptyLabel}" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="dto:ExerciseDto">
+                        <Frame Margin="16,0,16,10">
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="{Binding Title}" Style="{StaticResource CardTitle}" />
+                                <Label Text="{Binding Type, Converter={StaticResource ExerciseTypeLabelConverter}}"
+                                       Style="{StaticResource MutedLabel}" />
+                                <Button Text="Взять упражнение"
+                                        IsVisible="{Binding Source={RelativeSource AncestorType={x:Type vm:PublicExercisesViewModel}}, Path=IsPupil}"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PublicExercisesViewModel}}, Path=TakeExerciseCommand}"
+                                        CommandParameter="{Binding .}" />
+                            </VerticalStackLayout>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+        <Label Grid.Row="1" Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}" Margin="16,8"
+               IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+
+        <ActivityIndicator Grid.RowSpan="2" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                           VerticalOptions="Start" HorizontalOptions="Center" />
+
+    </Grid>
+
+</ContentPage>

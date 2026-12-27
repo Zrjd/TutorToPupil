@@ -43,6 +43,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IPupilService>(sp => new PupilService(sp.GetRequiredService<HttpClient>(), baseUrl));
         builder.Services.AddSingleton<ILessonService>(sp => new LessonService(sp.GetRequiredService<HttpClient>(), baseUrl));
         builder.Services.AddSingleton<IExerciseService>(sp => new ExerciseService(sp.GetRequiredService<HttpClient>(), baseUrl));
+        builder.Services.AddSingleton<IMediaFileService>(sp => new MediaFileService(sp.GetRequiredService<HttpClient>(), baseUrl));
         builder.Services.AddSingleton<IGroupService>(sp => new GroupService(sp.GetRequiredService<HttpClient>(), baseUrl));
         builder.Services.AddSingleton<IDictionaryService>(sp => new DictionaryService(sp.GetRequiredService<HttpClient>(), baseUrl));
         builder.Services.AddSingleton<IConversationService>(sp => new ConversationService(sp.GetRequiredService<HttpClient>(), baseUrl));
@@ -69,6 +70,7 @@ public static class MauiProgram
         builder.Services.AddTransient<GroupsViewModel>();
         builder.Services.AddTransient<LessonsViewModel>();
         builder.Services.AddTransient<ProfileViewModel>();
+        builder.Services.AddTransient<PublicExercisesViewModel>();
         builder.Services.AddTransient<SubmissionsViewModel>();
 
         var app = builder.Build();

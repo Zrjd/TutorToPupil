@@ -1,5 +1,6 @@
 @page "/assignmentdetail"
 @inject IPupilExerciseService PupilExerciseService
+@inject IMediaFileService MediaFileService
 @inject NavigationManager Nav
 
 <PageTitle>Выполнение задания</PageTitle>
@@ -31,9 +32,18 @@ else
                 <h2>Словарное упражнение</h2>
                 @foreach (var item in ex.VocabularyItems ?? Enumerable.Empty<VocabularyItemDto>())
                 {
+                    var imageSrc = MediaFileService.ResolveImageUrl(item.ImageUrl);
                     <div class="row g-2 mb-2 align-items-center">
-                        <div class="col-5"><strong>@item.Word</strong></div>
-                        <div class="col-7">
+                        @if (!string.IsNullOrWhiteSpace(imageSrc))
+                        {
+                            <div class="col-auto">
+                                <img src="@imageSrc" alt="@item.Word"
+                                     class="border rounded"
+                                     style="width:80px;height:80px;object-fit:contain;display:block;" />
+                            </div>
+                        }
+                        <div class="col-4"><strong>@item.Word</strong></div>
+                        <div class="col">
                             <input class="form-control" placeholder="Перевод"
                                    value="@VocabValue(item.Id)"
                                    @oninput="e => OnVocabInput(item.Id, e)" />

@@ -341,4 +341,84 @@ public class PupilExerciseRepositoryTests
         Assert.Equal(assignment.ItemIds[0], Assert.Single(single.Value.Answers).TargetId);
         Assert.True(Assert.Single(single.Value.Answers).IsCorrect);
     }
+
+    [Fact]
+    public async Task TakePublicAsync_creates_self_assignment_and_returns_same_on_repeat()
+    {
+        var (db, repository, _, tutor) = await CreateAsync();
+        await using var _db = db;
+        var solo = new PupilEntity
+        {
+            Name = "Solo", Grade = 5, ContactInfo = string.Empty, UserId = 555
+        };
+        _db.Pupils.Add(solo);
+        _db.Pupils.Add(new PupilEntity
+        {
+            Name = "Other", Grade = 5, ContactInfo = string.Empty, UserId = ForeignUserId
+        });
+        var exercise = NewExercise(tutor.Id, ExerciseTypes.Vocabulary, "Animals");
+        exercise.IsPublic = true;
+        _db.Exercises.Add(exercise);
+        await _db.SaveChangesAsync();
+        var cat = new VocabularyItemEntity
+        {
+            ExerciseId = exercise.Id, Order = 1, Word = "cat", Translation = "кошка"
+        };
+        _db.VocabularyItems.Add(cat);
+        await _db.SaveChangesAsync();
+
+        var taken = await repository.TakePublicAsync(555, exercise.Id);
+        var again = await repository.TakePublicAsync(555, exercise.Id);
+        var stored = await _db.Assignments.SingleAsync(a => a.Id == taken.Value!.Assignment.Id);
+
+        Assert.True(taken.IsSuccess);
+        Assert.True(taken.Value!.Created);
+        Assert.Equal(solo.Id, stored.PupilId);
+        Assert.Equal(tutor.Id, stored.TutorId);
+        Assert.True(stored.IsSelfAssigned);
+        Assert.False(again.Value!.Created);
+        Assert.Equal(stored.Id, again.Value.Assignment.Id);
+
+        var detail = await repository.GetAssignmentAsync(555, stored.Id);
+        Assert.True(detail.IsSuccess);
+        Assert.Equal("кошка", Assert.Single(detail.Value!.Exercise.VocabularyItems!).Translation);
+        var submitted = await repository.SubmitVocabularyAsync(555, stored.Id,
+            new SubmitVocabularyRequest(new List<SubmitVocabularyAnswerRequest> { new(cat.Id, "кошка") }));
+        Assert.True(submitted.IsSuccess);
+        Assert.Equal(1, submitted.Value!.Submission.Score);
+
+        var listed = await repository.GetAssignmentsAsync(555);
+        Assert.Equal(stored.Id, Assert.Single(listed.Value!).AssignmentId);
+
+        Assert.True((await _db.Exercises.FirstAsync(e => e.Id == exercise.Id)).IsPublic);
+        _db.Exercises.First(e => e.Id == exercise.Id).IsPublic = false;
+        await _db.SaveChangesAsync();
+        var afterUnpublish = await repository.GetAssignmentAsync(555, stored.Id);
+        Assert.True(afterUnpublish.IsSuccess);
+
+        var foreign = await repository.GetAssignmentAsync(ForeignUserId, stored.Id);
+        Assert.Equal(ServiceErrorKind.NotFound, foreign.Error);
+    }
+
+    [Fact]
+    public async Task TakePublicAsync_rejects_private_archived_and_unlinked_account()
+    {
+        var (db, repository, _, tutor) = await CreateAsync();
+        await using var _db = db;
+
+        var priv = NewExercise(tutor.Id, ExerciseTypes.Vocabulary, "Private");
+        var archived = NewExercise(tutor.Id, ExerciseTypes.Vocabulary, "Archived");
+        archived.IsPublic = true;
+        archived.IsArchived = true;
+        _db.Exercises.AddRange(priv, archived);
+        await _db.SaveChangesAsync();
+
+        var privateResult = await repository.TakePublicAsync(UserId, priv.Id);
+        var archivedResult = await repository.TakePublicAsync(UserId, archived.Id);
+        var unlinked = await repository.TakePublicAsync(999, priv.Id);
+
+        Assert.Equal(ServiceErrorKind.NotFound, privateResult.Error);
+        Assert.Equal(ServiceErrorKind.NotFound, archivedResult.Error);
+        Assert.Equal(ServiceErrorKind.Forbidden, unlinked.Error);
+    }
 }

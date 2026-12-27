@@ -16,4 +16,8 @@ public interface IExerciseService
     Task<ServiceResult<ExerciseDto>> UpdateSentenceBuildAsync(int id, CreateSentenceBuildExerciseRequest request, CancellationToken ct = default);
     Task<ServiceResult> ArchiveAsync(int id, CancellationToken ct = default);
     Task<ServiceResult> UnarchiveAsync(int id, CancellationToken ct = default);
+    Task<ServiceResult> PublishAsync(int id, CancellationToken ct = default);
+    Task<ServiceResult> UnpublishAsync(int id, CancellationToken ct = default);
+    Task<ServiceResult<List<ExerciseDto>>> GetPublicAsync(string? type = null, string? query = null, CancellationToken ct = default);
+    Task<ServiceResult<ExerciseDetailDto>> GetPublicDetailAsync(int id, CancellationToken ct = default);
 }

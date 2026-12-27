@@ -56,6 +56,73 @@ namespace TutorPupil.Infrastructure.Data
             return ServiceResult<List<PupilAssignmentListItemDto>>.Ok(items);
         }
 
+        public async Task<ServiceResult<TakePublicAssignmentDto>> TakePublicAsync(int userId, int exerciseId)
+        {
+            var pupilId = await ResolvePupilIdAsync(userId);
+            if (pupilId is null)
+            {
+                return ServiceResult<TakePublicAssignmentDto>.Forbidden(
+                    "Учётная запись не привязана к ученику.");
+            }
+
+            var exercise = await _db.Exercises
+                .AsNoTracking()
+                .Where(e => e.Id == exerciseId && e.IsPublic && !e.IsArchived)
+                .Select(e => new { e.Id, e.TutorId })
+                .FirstOrDefaultAsync();
+            if (exercise is null)
+            {
+                return ServiceResult<TakePublicAssignmentDto>.NotFound("Общедоступное упражнение не найдено.");
+            }
+
+            var existing = await _db.Assignments
+                .AsNoTracking()
+                .FirstOrDefaultAsync(a => a.ExerciseId == exerciseId
+                    && a.PupilId == pupilId.Value
+                    && a.IsSelfAssigned);
+            if (existing is not null)
+            {
+                return ServiceResult<TakePublicAssignmentDto>.Ok(
+                    new TakePublicAssignmentDto(MapAssignment(existing), false));
+            }
+
+            var now = DateTime.UtcNow;
+            var entity = new AssignmentEntity
+            {
+                ExerciseId = exerciseId,
+                TutorId = exercise.TutorId,
+                PupilId = pupilId.Value,
+                GroupId = null,
+                AssignedAt = now,
+                IsLocked = false,
+                IsSelfAssigned = true
+            };
+            _db.Assignments.Add(entity);
+            try
+            {
+                await _db.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                _db.Entry(entity).State = EntityState.Detached;
+                var raced = await _db.Assignments
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(a => a.ExerciseId == exerciseId
+                        && a.PupilId == pupilId.Value
+                        && a.IsSelfAssigned);
+                if (raced is null)
+                {
+                    throw;
+                }
+
+                return ServiceResult<TakePublicAssignmentDto>.Ok(
+                    new TakePublicAssignmentDto(MapAssignment(raced), false));
+            }
+
+            return ServiceResult<TakePublicAssignmentDto>.Ok(
+                new TakePublicAssignmentDto(MapAssignment(entity), true));
+        }
+
         public async Task<ServiceResult<PupilAssignmentDetailDto>> GetAssignmentAsync(int userId, int assignmentId)
         {
             var pupilId = await ResolvePupilIdAsync(userId);
@@ -324,6 +391,7 @@ namespace TutorPupil.Infrastructure.Data
                 (a.PupilId == pupilId &&
                  _db.TutorStudentLinks.Any(l =>
                      l.TutorId == a.TutorId && l.PupilId == pupilId && l.IsActive))
+                || (a.PupilId == pupilId && a.IsSelfAssigned)
                 || _db.GroupMembers.Any(m => m.PupilId == pupilId && m.GroupId == a.GroupId));
 
         private Task<AssignmentEntity?> GetVisibleAssignmentAsync(int pupilId, int assignmentId) =>
@@ -475,7 +543,7 @@ namespace TutorPupil.Infrastructure.Data
 
         private static ExerciseDto MapExerciseHeader(ExerciseEntity e) =>
             new(e.Id, e.TutorId, e.Type, e.SchemaVersion, e.Title, e.CreatedAt, e.UpdatedAt, e.IsArchived,
-                e.SourceLanguage, e.TargetLanguage);
+                e.SourceLanguage, e.TargetLanguage, e.IsPublic);
 
         private static SubmissionDto MapSubmission(SubmissionEntity s) =>
             new(s.Id, s.AssignmentId, s.PupilId, s.AttemptNumber, s.Score, s.MaxScore,

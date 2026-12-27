@@ -223,6 +223,42 @@ public class ExercisesController : ControllerBase
         return FromResult(result);
     }
 
+    /// <summary>Делает упражнение общедоступным.</summary>
+    [HttpPost("{id:int}/publish")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(typeof(ProblemDetails), 403)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 409)]
+    public async Task<IActionResult> Publish(int id)
+    {
+        var userId = CurrentUserId;
+        if (userId is null)
+        {
+            return AccountNotLinked();
+        }
+
+        var result = await _exerciseService.PublishAsync(userId.Value, id);
+        return FromResult(result);
+    }
+
+    /// <summary>Снимает упражнение с публикации.</summary>
+    [HttpPost("{id:int}/unpublish")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(typeof(ProblemDetails), 403)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 409)]
+    public async Task<IActionResult> Unpublish(int id)
+    {
+        var userId = CurrentUserId;
+        if (userId is null)
+        {
+            return AccountNotLinked();
+        }
+
+        var result = await _exerciseService.UnpublishAsync(userId.Value, id);
+        return FromResult(result);
+    }
+
     private IActionResult FromResult<T>(ServiceResult<T> result, Func<T, IActionResult> onSuccess) =>
         result.IsSuccess ? onSuccess(result.Value!) : FromError(result.Error!.Value, result.Detail);
 

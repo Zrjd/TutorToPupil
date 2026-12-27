@@ -176,6 +176,9 @@ namespace TutorPupil.Infrastructure.Migrations
                     b.Property<bool>("IsLocked")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsSelfAssigned")
+                        .HasColumnType("boolean");
+
                     b.Property<int?>("PupilId")
                         .HasColumnType("integer");
 
@@ -187,6 +190,10 @@ namespace TutorPupil.Infrastructure.Migrations
                     b.HasIndex("ExerciseId");
 
                     b.HasIndex("TutorId");
+
+                    b.HasIndex("ExerciseId", "PupilId")
+                        .IsUnique()
+                        .HasFilter("\"IsSelfAssigned\" = TRUE");
 
                     b.HasIndex("GroupId", "AssignedAt");
 
@@ -325,6 +332,9 @@ namespace TutorPupil.Infrastructure.Migrations
                     b.Property<bool>("IsArchived")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsPublic")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("SchemaVersion")
                         .HasColumnType("integer");
 
@@ -353,6 +363,8 @@ namespace TutorPupil.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("IsPublic", "IsArchived", "Type");
 
                     b.HasIndex("TutorId", "Type", "IsArchived");
 

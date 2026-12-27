@@ -6,7 +6,8 @@ public enum ServiceErrorKind
     NotFound,
     Forbidden,
     Conflict,
-    NotImplemented
+    NotImplemented,
+    BadRequest
 }
 
 /// <summary>Результат операции сервиса без полезного значения.</summary>
@@ -27,6 +28,8 @@ public sealed record ServiceResult(ServiceErrorKind? Error, string? Detail)
     public static ServiceResult Conflict(string detail) => Fail(ServiceErrorKind.Conflict, detail);
 
     public static ServiceResult NotImplemented(string detail) => Fail(ServiceErrorKind.NotImplemented, detail);
+
+    public static ServiceResult BadRequest(string detail) => Fail(ServiceErrorKind.BadRequest, detail);
 }
 
 /// <summary>Результат операции сервиса с полезным значением.</summary>
@@ -49,4 +52,6 @@ public sealed record ServiceResult<T>(T? Value, ServiceErrorKind? Error, string?
     public static ServiceResult<T> Conflict(string detail) => Fail(ServiceErrorKind.Conflict, detail);
 
     public static ServiceResult<T> NotImplemented(string detail) => Fail(ServiceErrorKind.NotImplemented, detail);
+
+    public static ServiceResult<T> BadRequest(string detail) => Fail(ServiceErrorKind.BadRequest, detail);
 }

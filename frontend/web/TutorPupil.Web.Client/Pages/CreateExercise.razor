@@ -1,5 +1,6 @@
 @page "/createexercise"
 @inject IExerciseService ExerciseService
+@inject IMediaFileService MediaFileService
 @inject NavigationManager Nav
 
 <PageTitle>@PageTitleText</PageTitle>
@@ -38,15 +39,53 @@
             <label class="form-label">Элементы (слово — перевод)</label>
             @foreach (var item in _vocabItems)
             {
-                <div class="row g-2 mb-2">
-                    <div class="col"><input class="form-control" @bind="item.Word" placeholder="Слово" /></div>
-                    <div class="col"><input class="form-control" @bind="item.Translation" placeholder="Перевод" /></div>
-                    <div class="col-auto">
-                        <button type="button" class="btn btn-outline-danger" @onclick="() => _vocabItems.Remove(item)">×</button>
+                <div class="border rounded p-2 mb-2" @key="item">
+                    <div class="row g-2 mb-2">
+                        <div class="col"><input class="form-control" @bind="item.Word" placeholder="Слово" /></div>
+                        <div class="col"><input class="form-control" @bind="item.Translation" placeholder="Перевод" /></div>
+                        <div class="col-auto">
+                            <button type="button" class="btn btn-outline-danger" @onclick="() => _vocabItems.Remove(item)">×</button>
+                        </div>
+                    </div>
+                    <div class="row g-2 align-items-center">
+                        <div class="col-auto">
+                            @if (!string.IsNullOrWhiteSpace(item.PreviewUrl))
+                            {
+                                <img src="@item.PreviewUrl" alt="Картинка слова @item.Word"
+                                     class="border rounded"
+                                     style="max-width:80px;max-height:80px;object-fit:contain;display:block;" />
+                            }
+                        </div>
+                        <div class="col">
+                            <label class="form-label mb-1">Картинка (необязательно): JPEG, PNG или WebP до 100 КБ</label>
+                            <div class="d-flex flex-wrap gap-2 align-items-center">
+                                <InputFile OnChange="e => OnImageFileSelected(item, e)"
+                                           accept="image/jpeg,image/png,image/webp"
+                                           class="form-control form-control-sm"
+                                           style="max-width:260px;" />
+                                @if (item.ImageMediaFileId is not null || !string.IsNullOrWhiteSpace(item.ExternalImageUrl))
+                                {
+                                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                                            @onclick="() => ClearImage(item)">Убрать картинку</button>
+                                }
+                            </div>
+                            <input type="url" class="form-control form-control-sm mt-2"
+                                   placeholder="Или внешняя ссылка http(s)://..."
+                                   value="@item.ExternalImageUrl"
+                                   @onchange="e => OnImageUrlChanged(item, e)" />
+                            @if (item.IsUploadingImage)
+                            {
+                                <div class="form-text">Загрузка картинки…</div>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(item.ImageError))
+                            {
+                                <div class="text-danger small mt-1">@item.ImageError</div>
+                            }
+                        </div>
                     </div>
                 </div>
             }
-            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => _vocabItems.Add(new())">+ Добавить элемент</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => _vocabItems.Add(new VocabularyItemForm())">+ Добавить элемент</button>
         }
         else if (ExerciseType == "GapFill")
         {
@@ -113,7 +152,7 @@
     private string? _sourceLanguage;
     private string? _targetLanguage;
 
-    private readonly List<CreateVocabularyItemRequest> _vocabItems = new();
+    private readonly List<VocabularyItemForm> _vocabItems = new();
     private readonly List<GapFillItemForm> _gapItems = new();
     private readonly List<SbItemForm> _sbItems = new();
 
@@ -156,7 +195,17 @@
         if (ExerciseType == "Vocabulary")
         {
             foreach (var item in detail.VocabularyItems ?? Enumerable.Empty<VocabularyItemDto>())
-                _vocabItems.Add(new() { Word = item.Word, Translation = item.Translation });
+            {
+                var imageUrl = string.IsNullOrWhiteSpace(item.ImageUrl) ? item.ExternalImageUrl : item.ImageUrl;
+                _vocabItems.Add(new VocabularyItemForm
+                {
+                    Word = item.Word,
+                    Translation = item.Translation,
+                    ImageMediaFileId = item.ImageMediaFileId,
+                    ExternalImageUrl = item.ExternalImageUrl,
+                    PreviewUrl = MediaFileService.ResolveImageUrl(imageUrl)
+                });
+            }
         }
         else if (ExerciseType == "GapFill")
         {
@@ -214,7 +263,7 @@
     private void EnsureDefaults()
     {
         if (ExerciseType == "Vocabulary" && _vocabItems.Count == 0)
-            _vocabItems.Add(new());
+            _vocabItems.Add(new VocabularyItemForm());
         if (ExerciseType == "GapFill" && _gapItems.Count == 0)
             AddGapItem();
         if (ExerciseType == "SentenceBuild" && _sbItems.Count == 0)
@@ -240,7 +289,18 @@
                 var request = new CreateVocabularyExerciseRequest
                 {
                     Title = _title,
-                    Items = _vocabItems.Where(i => !string.IsNullOrWhiteSpace(i.Word)).ToList(),
+                    Items = _vocabItems
+                        .Where(i => !string.IsNullOrWhiteSpace(i.Word))
+                        .Select(i => new CreateVocabularyItemRequest
+                        {
+                            Word = i.Word,
+                            Translation = i.Translation,
+                            ImageMediaFileId = i.ImageMediaFileId,
+                            ExternalImageUrl = string.IsNullOrWhiteSpace(i.ExternalImageUrl)
+                                ? null
+                                : i.ExternalImageUrl.Trim()
+                        })
+                        .ToList(),
                     SourceLanguage = _sourceLanguage,
                     TargetLanguage = _targetLanguage
                 };
@@ -281,16 +341,7 @@
             if (result.IsSuccess)
                 Nav.NavigateTo("/exercises");
             else
-            {
-                var validationErrors = result.Errors?
-                    .SelectMany(e => e.Value)
-                    .Where(m => !string.IsNullOrWhiteSpace(m))
-                    .Distinct()
-                    .ToList();
-                ErrorMessage = validationErrors is { Count: > 0 }
-                    ? string.Join(" ", validationErrors)
-                    : result.Detail ?? "Ошибка сохранения";
-            }
+                ErrorMessage = FormatResultError(result, "Ошибка сохранения");
         }
         catch (Exception ex)
         {
@@ -300,6 +351,103 @@
         {
             IsBusy = false;
         }
+    }
+
+    private async Task OnImageFileSelected(VocabularyItemForm item, InputFileChangeEventArgs e)
+    {
+        if (item.IsUploadingImage)
+            return;
+
+        item.ImageError = null;
+        var file = e.File;
+        if (file.Size > 100 * 1024)
+        {
+            item.ImageError = "Размер файла не должен превышать 100 КБ.";
+            return;
+        }
+
+        item.IsUploadingImage = true;
+        try
+        {
+            await using var stream = file.OpenReadStream(100 * 1024);
+            var result = await MediaFileService.UploadImageAsync(stream, file.Name, file.ContentType);
+            if (result.IsSuccess && result.Value is not null)
+            {
+                item.ImageMediaFileId = result.Value.Id;
+                item.ExternalImageUrl = null;
+                item.PreviewUrl = result.Value.ImageUrl;
+                item.ImageError = null;
+            }
+            else
+            {
+                item.ImageError = FormatResultError(result, "Не удалось загрузить картинку.");
+            }
+        }
+        catch (IOException)
+        {
+            item.ImageError = "Размер файла не должен превышать 100 КБ.";
+        }
+        catch (Exception ex)
+        {
+            item.ImageError = ex.Message;
+        }
+        finally
+        {
+            item.IsUploadingImage = false;
+        }
+    }
+
+    private void OnImageUrlChanged(VocabularyItemForm item, ChangeEventArgs e)
+    {
+        item.ImageError = null;
+        var url = e.Value?.ToString();
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            item.ExternalImageUrl = null;
+            item.ImageMediaFileId = null;
+            item.PreviewUrl = null;
+            return;
+        }
+
+        var trimmed = url.Trim();
+        item.ExternalImageUrl = trimmed;
+        item.ImageMediaFileId = null;
+        item.PreviewUrl = IsHttpUrl(trimmed) ? trimmed : null;
+    }
+
+    private static void ClearImage(VocabularyItemForm item)
+    {
+        item.ImageMediaFileId = null;
+        item.ExternalImageUrl = null;
+        item.PreviewUrl = null;
+        item.ImageError = null;
+    }
+
+    private static bool IsHttpUrl(string url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri)
+        && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+
+    private static string FormatResultError<T>(ServiceResult<T> result, string fallback)
+    {
+        var validationErrors = result.Errors?
+            .SelectMany(e => e.Value)
+            .Where(m => !string.IsNullOrWhiteSpace(m))
+            .Distinct()
+            .ToList();
+        return validationErrors is { Count: > 0 }
+            ? string.Join(" ", validationErrors)
+            : result.Detail ?? fallback;
+    }
+
+    private class VocabularyItemForm
+    {
+        public string Word { get; set; } = string.Empty;
+        public string Translation { get; set; } = string.Empty;
+        public int? ImageMediaFileId { get; set; }
+        public string? ExternalImageUrl { get; set; }
+        public string? PreviewUrl { get; set; }
+        public string? ImageError { get; set; }
+        public bool IsUploadingImage { get; set; }
     }
 
     private class GapFillItemForm

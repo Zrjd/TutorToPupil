@@ -37,6 +37,8 @@ public partial class ExerciseDetailViewModel : BaseViewModel
     public ICommand EditCommand => new AsyncRelayCommand(EditAsync);
     public ICommand ArchiveCommand => new AsyncRelayCommand(ArchiveAsync);
     public ICommand UnarchiveCommand => new AsyncRelayCommand(UnarchiveAsync);
+    public ICommand PublishCommand => new AsyncRelayCommand(PublishAsync);
+    public ICommand UnpublishCommand => new AsyncRelayCommand(UnpublishAsync);
 
     public ExerciseDetailViewModel(IExerciseService exerciseService)
     {
@@ -148,6 +150,50 @@ public partial class ExerciseDetailViewModel : BaseViewModel
                 await Shell.Current.GoToAsync("..");
             else
                 ErrorMessage = result.Detail ?? "Ошибка разархивации";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task PublishAsync()
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+        try
+        {
+            var result = await _exerciseService.PublishAsync(_exerciseId);
+            if (result.IsSuccess)
+                await LoadAsync();
+            else
+                ErrorMessage = result.Detail ?? "Ошибка публикации";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task UnpublishAsync()
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+        try
+        {
+            var result = await _exerciseService.UnpublishAsync(_exerciseId);
+            if (result.IsSuccess)
+                await LoadAsync();
+            else
+                ErrorMessage = result.Detail ?? "Ошибка снятия с публикации";
         }
         catch (Exception ex)
         {

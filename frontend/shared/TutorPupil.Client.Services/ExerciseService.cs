@@ -43,4 +43,22 @@ public class ExerciseService : ApiClient, IExerciseService
 
     public Task<ServiceResult> UnarchiveAsync(int id, CancellationToken ct = default) =>
         PostNoContentAsync($"api/exercises/{id}/unarchive", ct);
+
+    public Task<ServiceResult> PublishAsync(int id, CancellationToken ct = default) =>
+        PostNoContentAsync($"api/exercises/{id}/publish", ct);
+
+    public Task<ServiceResult> UnpublishAsync(int id, CancellationToken ct = default) =>
+        PostNoContentAsync($"api/exercises/{id}/unpublish", ct);
+
+    public Task<ServiceResult<List<ExerciseDto>>> GetPublicAsync(string? type = null, string? query = null, CancellationToken ct = default)
+    {
+        var qs = new List<string>();
+        if (!string.IsNullOrWhiteSpace(type)) qs.Add($"type={Uri.EscapeDataString(type)}");
+        if (!string.IsNullOrWhiteSpace(query)) qs.Add($"query={Uri.EscapeDataString(query)}");
+        var suffix = qs.Count > 0 ? "?" + string.Join("&", qs) : string.Empty;
+        return GetAsync<List<ExerciseDto>>($"api/public/exercises{suffix}", ct);
+    }
+
+    public Task<ServiceResult<ExerciseDetailDto>> GetPublicDetailAsync(int id, CancellationToken ct = default) =>
+        GetAsync<ExerciseDetailDto>($"api/public/exercises/{id}", ct);
 }

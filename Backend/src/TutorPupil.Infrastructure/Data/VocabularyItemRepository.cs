@@ -11,22 +11,17 @@ namespace TutorPupil.Infrastructure.Data
 
         public VocabularyItemRepository(AppDbContext db) => _db = db;
 
- 
-
         public async Task<List<VocabularyItemDto>> GetAllAsync()
         {
-            return await _db.VocabularyItems
-                .AsNoTracking()
-                .Select(v => new VocabularyItemDto(
-                    v.Id, v.ExerciseId, v.Order, v.Word, v.Translation, v.ImageMediaFileId, v.ExternalImageUrl))
-                .ToListAsync();
+            return await Project(_db.VocabularyItems.AsNoTracking()).ToListAsync();
         }
 
         public async Task<VocabularyItemDto?> GetByIdAsync(int id)
         {
-            var v = await _db.VocabularyItems.FindAsync(id);
-            return v is null ? null : new VocabularyItemDto(
-                v.Id, v.ExerciseId, v.Order, v.Word, v.Translation, v.ImageMediaFileId, v.ExternalImageUrl);
+            return await Project(_db.VocabularyItems
+                    .AsNoTracking()
+                    .Where(v => v.Id == id))
+                .FirstOrDefaultAsync();
         }
 
         public async Task<VocabularyItemDto> CreateAsync(int exerciseId, int order, string word, string translation, int? imageMediaFileId, string? externalImageUrl)
@@ -42,8 +37,26 @@ namespace TutorPupil.Infrastructure.Data
             };
             _db.VocabularyItems.Add(entity);
             await _db.SaveChangesAsync();
-            return new VocabularyItemDto(
-                entity.Id, entity.ExerciseId, entity.Order, entity.Word, entity.Translation, entity.ImageMediaFileId, entity.ExternalImageUrl);
+
+            return await Project(_db.VocabularyItems
+                    .AsNoTracking()
+                    .Where(v => v.Id == entity.Id))
+                .SingleAsync();
         }
+
+        private static IQueryable<VocabularyItemDto> Project(IQueryable<VocabularyItemEntity> query) =>
+            query.Select(v => new VocabularyItemDto(
+                v.Id,
+                v.ExerciseId,
+                v.Order,
+                v.Word,
+                v.Translation,
+                v.ImageMediaFileId,
+                v.ExternalImageUrl,
+                v.ExternalImageUrl != null
+                    ? v.ExternalImageUrl
+                    : (v.ImageMediaFile != null && v.ImageMediaFile.StorageKey != null
+                        ? MediaFilePaths.PublicFile(v.ImageMediaFile.StorageKey)
+                        : null)));
     }
 }

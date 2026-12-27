@@ -69,6 +69,15 @@ api:
   env:
     ASPNETCORE_ENVIRONMENT: Production
     ASPNETCORE_URLS: "http://+:8080"
+    MediaStorage__RootPath: /app/media
+
+  # Постоянное хранилище загруженных картинок (MediaFiles).
+  # ReadWriteOnce требует одного экземпляра API; deployment переключается на Recreate.
+  mediaPersistence:
+    enabled: true
+    storageClass: ""
+    accessMode: ReadWriteOnce
+    size: 1Gi
 
   # JWT — ключ задаётся через переменные окружения / Kubernetes Secrets (не коммитить в репозиторий)
   jwt:

@@ -27,6 +27,10 @@
                   ContentTemplate="{DataTemplate views:AssignmentsPage}"
                   Route="assignments" />
 
+    <ShellContent Title="Каталог упражнений"
+                  ContentTemplate="{DataTemplate views:PublicExercisesPage}"
+                  Route="public-exercises" />
+
     <ShellContent Title="Мои группы"
                   ContentTemplate="{DataTemplate views:GroupsPage}"
                   Route="groups" />

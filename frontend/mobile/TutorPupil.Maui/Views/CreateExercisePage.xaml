@@ -42,6 +42,32 @@
                                             <behaviors:ScrollToFocusedBehavior />
                                         </Entry.Behaviors>
                                         </Entry>
+                                        <Label Text="Картинка (необязательно): JPEG, PNG или WebP до 100 КБ"
+                                               Style="{StaticResource MutedLabel}" />
+                                        <Image Source="{Binding ImageSource}"
+                                               HeightRequest="80" WidthRequest="80"
+                                               Aspect="AspectFit"
+                                               HorizontalOptions="Start"
+                                               IsVisible="{Binding HasImage}" />
+                                        <HorizontalStackLayout Spacing="10">
+                                            <Button Text="Выбрать файл"
+                                                    Command="{Binding PickImageCommand}"
+                                                    IsEnabled="{Binding IsUploadingImage, Converter={StaticResource InverseBoolConverter}}" />
+                                            <Button Text="Убрать картинку"
+                                                    Command="{Binding RemoveImageCommand}"
+                                                    IsVisible="{Binding HasImage}" />
+                                        </HorizontalStackLayout>
+                                        <ActivityIndicator IsRunning="{Binding IsUploadingImage}"
+                                                           IsVisible="{Binding IsUploadingImage}"
+                                                           HorizontalOptions="Start" />
+                                        <Entry Text="{Binding ExternalImageUrl}" Placeholder="Или ссылка http(s)://...">
+                                            <Entry.Behaviors>
+                                            <behaviors:ScrollToFocusedBehavior />
+                                        </Entry.Behaviors>
+                                        </Entry>
+                                        <Label Text="{Binding ImageError}"
+                                               TextColor="{DynamicResource ErrorTextColor}"
+                                               IsVisible="{Binding ImageError, Converter={StaticResource StringToBoolConverter}}" />
                                         <Button Text="Удалить" Command="{Binding RemoveCommand}"
                                                 BackgroundColor="{DynamicResource DangerColor}" />
                                     </VerticalStackLayout>

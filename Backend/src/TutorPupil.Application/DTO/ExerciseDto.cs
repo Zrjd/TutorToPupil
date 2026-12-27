@@ -11,6 +11,7 @@ namespace TutorPupil.Application.DTO
     /// <param name="IsArchived">Признак архивного упражнения.</param>
     /// <param name="SourceLanguage">Код языка оригинала; пусто, если направление не задано.</param>
     /// <param name="TargetLanguage">Код языка перевода; пусто, если направление не задано.</param>
+    /// <param name="IsPublic">Признак общедоступного упражнения.</param>
     public record ExerciseDto(
         int Id,
         int TutorId,
@@ -21,6 +22,7 @@ namespace TutorPupil.Application.DTO
         DateTime UpdatedAt,
         bool IsArchived,
         string? SourceLanguage = null,
-        string? TargetLanguage = null
+        string? TargetLanguage = null,
+        bool IsPublic = false
     );
 }

@@ -59,6 +59,32 @@ public class PupilAssignmentsController : ControllerBase
         return FromResult(result, value => Ok(value));
     }
 
+    /// <summary>Берёт общедоступное упражнение из каталога.</summary>
+    [HttpPost("public/{exerciseId:int}")]
+    [ProducesResponseType(typeof(AssignmentDto), 201)]
+    [ProducesResponseType(typeof(AssignmentDto), 200)]
+    [ProducesResponseType(typeof(ProblemDetails), 403)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    public async Task<IActionResult> TakePublic(int exerciseId)
+    {
+        var userId = CurrentUserId;
+        if (userId is null)
+        {
+            return AccountNotLinked();
+        }
+
+        var result = await _pupilExerciseService.TakePublicAsync(userId.Value, exerciseId);
+        if (!result.IsSuccess)
+        {
+            return FromResult(result, _ => NoContent());
+        }
+
+        var value = result.Value!;
+        return value.Created
+            ? Created($"/api/pupil/assignments/{value.Assignment.Id}", value.Assignment)
+            : Ok(value.Assignment);
+    }
+
     /// <summary>Сдаёт попытку словарного упражнения.</summary>
     [HttpPost("{id:int}/submissions/vocabulary")]
     [ProducesResponseType(typeof(SubmissionResultDto), 200)]

@@ -8,6 +8,7 @@
     <h1>@Exercise?.Title</h1>
     <div>
         <button class="btn btn-warning me-2" @onclick="ToggleArchive">@((Exercise?.IsArchived == true) ? "Из архива" : "В архив")</button>
+        <button class="btn btn-success me-2" @onclick="TogglePublish">@((Exercise?.IsPublic == true) ? "Снять с публикации" : "Сделать общедоступным")</button>
         <NavLink class="btn btn-primary" href="@($"createexercise?id={ExerciseId}&type={Exercise?.Type}")">Редактировать</NavLink>
     </div>
 </div>
@@ -77,6 +78,17 @@ else
                         <p><strong>Создан:</strong> @Detail.Exercise.CreatedAt.ToString("dd.MM.yyyy HH:mm")</p>
                         <p><strong>Изменён:</strong> @Detail.Exercise.UpdatedAt.ToString("dd.MM.yyyy HH:mm")</p>
                         <p><strong>Языки:</strong> @Detail.Exercise.SourceLanguage → @Detail.Exercise.TargetLanguage</p>
+                        <p>
+                            <strong>Публичность:</strong>
+                            @if (Detail.Exercise.IsPublic && !Detail.Exercise.IsArchived)
+                            {
+                                <span class="badge bg-success">Общедоступно</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Только для автора</span>
+                            }
+                        </p>
                     </div>
                 </div>
             </div>
@@ -112,6 +124,35 @@ else
             else
             {
                 ErrorMessage = result.Detail ?? "Ошибка";
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task TogglePublish()
+    {
+        if (Exercise == null || ExerciseId == 0) return;
+        IsBusy = true;
+        ErrorMessage = null;
+        try
+        {
+            var result = Exercise.IsPublic
+                ? await ExerciseService.UnpublishAsync(ExerciseId)
+                : await ExerciseService.PublishAsync(ExerciseId);
+            if (result.IsSuccess)
+            {
+                await LoadExercise();
+            }
+            else
+            {
+                ErrorMessage = result.Detail ?? "Ошибка изменения публичности";
             }
         }
         catch (Exception ex)

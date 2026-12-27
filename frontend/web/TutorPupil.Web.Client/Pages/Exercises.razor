@@ -54,6 +54,10 @@ else
                         <p class="card-text">
                             <strong>Тип:</strong> @ExerciseTypeLabels.Get(ex.Type)<br />
                             <strong>Статус:</strong> @(ex.IsArchived ? "В архиве" : "Активно")
+                            @if (ex.IsPublic && !ex.IsArchived)
+                            {
+                                <span class="badge bg-success ms-1">Общедоступно</span>
+                            }
                         </p>
                         <NavLink class="btn btn-outline-primary w-100 mb-2" href="@($"/exercisedetail?id={ex.Id}")">Открыть</NavLink>
                     </div>

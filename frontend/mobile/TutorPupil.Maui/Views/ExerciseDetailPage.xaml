@@ -21,6 +21,10 @@
                        Style="{StaticResource BadgeLabel}"
                        IsVisible="{Binding Exercise.IsArchived}"
                        HorizontalOptions="Start" />
+                <Label Text="Общедоступно"
+                       Style="{StaticResource BadgeLabel}"
+                       IsVisible="{Binding Exercise.IsPublic}"
+                       HorizontalOptions="Start" />
             </VerticalStackLayout>
 
             <StackLayout IsVisible="{Binding Exercise.Type, Converter={StaticResource EqualityConverter}, ConverterParameter='Vocabulary'}" Spacing="10">
@@ -73,6 +77,14 @@
 
             <Button Text="В архив" Command="{Binding ArchiveCommand}"
                     IsVisible="{Binding Exercise.IsArchived, Converter={StaticResource InverseBoolConverter}}"
+                    BackgroundColor="{DynamicResource WarningColor}" />
+
+            <Button Text="Сделать общедоступным" Command="{Binding PublishCommand}"
+                    IsVisible="{Binding Exercise.IsPublic, Converter={StaticResource InverseBoolConverter}}"
+                    BackgroundColor="{DynamicResource SuccessColor}" />
+
+            <Button Text="Снять с публикации" Command="{Binding UnpublishCommand}"
+                    IsVisible="{Binding Exercise.IsPublic}"
                     BackgroundColor="{DynamicResource WarningColor}" />
 
             <Label Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}"

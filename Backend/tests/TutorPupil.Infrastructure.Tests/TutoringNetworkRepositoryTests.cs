@@ -290,4 +290,54 @@ public class TutoringNetworkRepositoryTests
             pupil.Id, exercise.Id));
         Assert.Equal(ServiceErrorKind.Conflict, afterEnd.Error);
     }
+
+    [Fact]
+    public async Task Individual_assignment_allows_public_exercise_for_foreign_tutor_but_not_private()
+    {
+        var (db, tutor, pupil, _) = await CreateAsync();
+        await using var _db = db;
+        _db.Tutors.Add(new TutorEntity { Name = "Boris", Subject = "Math", UserId = 30 });
+        await _db.SaveChangesAsync();
+        var foreignTutor = await _db.Tutors.SingleAsync(t => t.UserId == 30);
+
+        _db.TutorStudentLinks.Add(new TutorStudentLinkEntity
+        {
+            TutorId = foreignTutor.Id,
+            PupilId = pupil.Id,
+            IsActive = true,
+            StartedAt = DateTime.UtcNow
+        });
+        var publicExercise = new ExerciseEntity
+        {
+            TutorId = tutor.Id, Type = "Vocabulary", SchemaVersion = 1, Title = "Public",
+            CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow, IsPublic = true
+        };
+        var privateExercise = new ExerciseEntity
+        {
+            TutorId = tutor.Id, Type = "Vocabulary", SchemaVersion = 1, Title = "Private",
+            CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow
+        };
+        var archivedPublic = new ExerciseEntity
+        {
+            TutorId = tutor.Id, Type = "Vocabulary", SchemaVersion = 1, Title = "Archived",
+            CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow, IsPublic = true, IsArchived = true
+        };
+        db.Exercises.AddRange(publicExercise, privateExercise, archivedPublic);
+        await db.SaveChangesAsync();
+
+        var assignments = new TutorAssignmentRepository(db);
+
+        var allowed = await assignments.CreateIndividualAsync(30,
+            new CreateIndividualAssignmentRequest(pupil.Id, publicExercise.Id));
+        var deniedPrivate = await assignments.CreateIndividualAsync(30,
+            new CreateIndividualAssignmentRequest(pupil.Id, privateExercise.Id));
+        var deniedArchived = await assignments.CreateIndividualAsync(30,
+            new CreateIndividualAssignmentRequest(pupil.Id, archivedPublic.Id));
+
+        Assert.True(allowed.IsSuccess);
+        Assert.Equal(foreignTutor.Id, allowed.Value!.TutorId);
+        Assert.Equal(pupil.Id, allowed.Value.PupilId);
+        Assert.Equal(ServiceErrorKind.NotFound, deniedPrivate.Error);
+        Assert.Equal(ServiceErrorKind.NotFound, deniedArchived.Error);
+    }
 }

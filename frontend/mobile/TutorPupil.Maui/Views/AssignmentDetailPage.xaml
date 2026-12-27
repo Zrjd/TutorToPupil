@@ -28,6 +28,11 @@
                         <DataTemplate x:DataType="vm:VocabularyAnswerItem">
                             <Frame>
                                 <VerticalStackLayout Spacing="6">
+                                    <Image Source="{Binding ImageSource}"
+                                           HeightRequest="80" WidthRequest="80"
+                                           Aspect="AspectFit"
+                                           HorizontalOptions="Start"
+                                           IsVisible="{Binding HasImage}" />
                                     <Label Text="{Binding Word}" Style="{StaticResource CardTitle}" />
                                     <Entry Text="{Binding Answer}" Placeholder="Перевод">
                                         <Entry.Behaviors>
