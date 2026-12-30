@@ -87,6 +87,32 @@
                 </VerticalStackLayout>
             </Frame>
 
+            <Frame Padding="15" BackgroundColor="{DynamicResource SurfaceColor}"
+                   IsVisible="{Binding IsWidgetSettingsVisible}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="{loc:Translate 'Виджет котёнка'}" Style="{StaticResource SectionTitle}" />
+
+                    <Label Text="{loc:Translate 'Период обновления'}" Style="{StaticResource MutedLabel}" Margin="0,8,0,0" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label Grid.Column="0" Text="{Binding WidgetPeriodLabel}" VerticalOptions="Center" />
+                        <Stepper Grid.Column="1" Minimum="15" Maximum="1440" Increment="5"
+                                 Value="{Binding WidgetPeriodMinutes, Mode=TwoWay}" />
+                    </Grid>
+
+                    <HorizontalStackLayout Spacing="8" Margin="0,8,0,0">
+                        <Switch IsToggled="{Binding WidgetAnimate, Mode=TwoWay}" VerticalOptions="Center" />
+                        <Label Text="{loc:Translate 'Анимация при обновлении'}" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+
+                    <Label Text="{loc:Translate 'Виджет обновляется в фоне. Минимум 15 минут.'}"
+                           Style="{StaticResource MutedLabel}" FontSize="12" />
+
+                    <Button Text="{loc:Translate 'Добавить виджет на экран'}" Command="{Binding AddWidgetCommand}" />
+                    <Label Text="{Binding WidgetMessage}" Style="{StaticResource MutedLabel}" FontSize="12"
+                           IsVisible="{Binding WidgetMessage, Converter={StaticResource StringToBoolConverter}}" />
+                </VerticalStackLayout>
+            </Frame>
+
             <Label Text="{Binding SuccessMessage}" TextColor="{DynamicResource SuccessColor}"
                    IsVisible="{Binding SuccessMessage, Converter={StaticResource StringToBoolConverter}}" />
             <Label Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}"

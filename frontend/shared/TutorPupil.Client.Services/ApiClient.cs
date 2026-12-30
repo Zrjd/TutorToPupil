@@ -29,6 +29,9 @@ public abstract class ApiClient
             _httpClient.BaseAddress = new Uri(baseUrl);
     }
 
+    /// <summary>Установить или сбросить bearer-токен для последующих запросов.</summary>
+    public void UseToken(string? token) => SetToken(token);
+
     protected void SetToken(string? token)
     {
         if (string.IsNullOrWhiteSpace(token))
@@ -49,8 +52,7 @@ public abstract class ApiClient
     protected async Task<ServiceResult<T>> GetAsync<T>(string path, CancellationToken ct = default)
     {
         using var request = NewRequest(HttpMethod.Get, path);
-        using var response = await _httpClient.SendAsync(request, ct);
-        return await HandleResponse<T>(response);
+        return await SendAsync<T>(request, ct);
     }
 
     protected async Task<ServiceResult<T>> PostAsync<T>(string path, object? body, CancellationToken ct = default)
@@ -60,8 +62,7 @@ public abstract class ApiClient
             System.Text.Encoding.UTF8,
             "application/json");
         using var request = NewRequest(HttpMethod.Post, path, content);
-        using var response = await _httpClient.SendAsync(request, ct);
-        return await HandleResponse<T>(response);
+        return await SendAsync<T>(request, ct);
     }
 
     protected async Task<ServiceResult<T>> PutAsync<T>(string path, object? body, CancellationToken ct = default)
@@ -71,15 +72,13 @@ public abstract class ApiClient
             System.Text.Encoding.UTF8,
             "application/json");
         using var request = NewRequest(HttpMethod.Put, path, content);
-        using var response = await _httpClient.SendAsync(request, ct);
-        return await HandleResponse<T>(response);
+        return await SendAsync<T>(request, ct);
     }
 
     protected async Task<ServiceResult> DeleteAsync(string path, CancellationToken ct = default)
     {
         using var request = NewRequest(HttpMethod.Delete, path);
-        using var response = await _httpClient.SendAsync(request, ct);
-        return await HandleResponse(response);
+        return await SendAsync(request, ct);
     }
 
     protected async Task<ServiceResult<T>> PostMultipartAsync<T>(
@@ -88,15 +87,13 @@ public abstract class ApiClient
         CancellationToken ct = default)
     {
         using var request = NewRequest(HttpMethod.Post, path, content);
-        using var response = await _httpClient.SendAsync(request, ct);
-        return await HandleResponse<T>(response);
+        return await SendAsync<T>(request, ct);
     }
 
     protected async Task<ServiceResult> PostNoContentAsync(string path, CancellationToken ct = default)
     {
         using var request = NewRequest(HttpMethod.Post, path);
-        using var response = await _httpClient.SendAsync(request, ct);
-        return await HandleResponse(response);
+        return await SendAsync(request, ct);
     }
 
     protected async Task<ServiceResult> PostNoContentAsync(string path, object? body, CancellationToken ct = default)
@@ -106,9 +103,61 @@ public abstract class ApiClient
             System.Text.Encoding.UTF8,
             "application/json");
         using var request = NewRequest(HttpMethod.Post, path, content);
-        using var response = await _httpClient.SendAsync(request, ct);
-        return await HandleResponse(response);
+        return await SendAsync(request, ct);
     }
+
+    private const string NetworkErrorKey =
+        "Не удалось подключиться к серверу. Проверьте соединение и попробуйте ещё раз.";
+
+    private async Task<ServiceResult<T>> SendAsync<T>(HttpRequestMessage request, CancellationToken ct)
+    {
+        HttpResponseMessage response;
+        try
+        {
+            response = await _httpClient.SendAsync(request, ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception)
+        {
+            return NetworkError<T>();
+        }
+
+        using (response)
+        {
+            return await HandleResponse<T>(response);
+        }
+    }
+
+    private async Task<ServiceResult> SendAsync(HttpRequestMessage request, CancellationToken ct)
+    {
+        HttpResponseMessage response;
+        try
+        {
+            response = await _httpClient.SendAsync(request, ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception)
+        {
+            return NetworkError();
+        }
+
+        using (response)
+        {
+            return await HandleResponse(response);
+        }
+    }
+
+    private static ServiceResult<T> NetworkError<T>() =>
+        ServiceResult<T>.Fail(ServiceErrorKind.Network, I18n.T(NetworkErrorKey));
+
+    private static ServiceResult NetworkError() =>
+        ServiceResult.Fail(ServiceErrorKind.Network, I18n.T(NetworkErrorKey));
 
     private static HttpRequestMessage NewRequest(HttpMethod method, string path, HttpContent? content = null)
     {

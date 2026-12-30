@@ -8,7 +8,9 @@ public enum ServiceErrorKind
     Conflict,
     NotImplemented,
     /// <summary>Запрос не прошёл проверку (400).</summary>
-    BadRequest
+    BadRequest,
+    /// <summary>Сервер недоступен или соединение прервано.</summary>
+    Network
 }
 
 /// <summary>Результат операции без полезного значения.</summary>

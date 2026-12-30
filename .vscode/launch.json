@@ -16,7 +16,12 @@
             },
             "env": {
                 "ASPNETCORE_ENVIRONMENT": "Development",
-                "ASPNETCORE_URLS": "http://localhost:5555"
+                "ASPNETCORE_URLS": "http://localhost:5055",
+                "Smtp__Host": "localhost",
+                "Smtp__Port": "1025",
+                "Smtp__FromEmail": "noreply@tutorpupil.local",
+                "Smtp__FromName": "TutorPupil",
+                "Smtp__EnableSsl": "false"
             },
             "sourceFileMap": {
                 "/Views": "${workspaceFolder}/Views"
@@ -38,25 +43,12 @@
         },
         {
             "name": "Web (Browser)",
-            "type": "msedge",
+            "type": "chrome",
             "request": "launch",
+            "preLaunchTask": "wait-web",
             "url": "http://localhost:5123",
             "webRoot": "${workspaceFolder}/frontend/web/TutorPupil.Web.Client/wwwroot",
             "timeout": 60000
-        },
-        {
-            "name": "Web (Blazor WASM, full)",
-            "type": "blazorwasm",
-            "request": "launch",
-            "cwd": "${workspaceFolder}/frontend/web/TutorPupil.Web.Client",
-            "preLaunchTask": "build-web",
-            "url": "http://localhost:5123",
-            "timeout": 60000,
-            "webRoot": "${workspaceFolder}/frontend/web/TutorPupil.Web.Client/wwwroot",
-            "browser": "edge",
-            "env": {
-                "ASPNETCORE_ENVIRONMENT": "Development"
-            }
         },
         {
             "name": "Desktop (MAUI Windows)",
@@ -79,10 +71,19 @@
     ],
     "compounds": [
         {
+            "name": "Web (Blazor WASM, full)",
+            "configurations": [
+                "DevServer (Web)",
+                "Web (Browser)"
+            ],
+            "stopAll": true
+        },
+        {
             "name": "Web + Backend",
             "configurations": [
                 "Backend (API)",
-                "Web (Blazor WASM, full)"
+                "DevServer (Web)",
+                "Web (Browser)"
             ],
             "stopAll": true
         },

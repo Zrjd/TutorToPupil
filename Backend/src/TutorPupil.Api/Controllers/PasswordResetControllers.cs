@@ -12,12 +12,10 @@ namespace TutorPupil.Api.Controllers;
 public class PasswordResetController : ControllerBase
 {
     private readonly IPasswordResetService _service;
-    private readonly IWebHostEnvironment _environment;
 
-    public PasswordResetController(IPasswordResetService service, IWebHostEnvironment environment)
+    public PasswordResetController(IPasswordResetService service)
     {
         _service = service;
-        _environment = environment;
     }
 
     [AllowAnonymous]
@@ -27,7 +25,7 @@ public class PasswordResetController : ControllerBase
     [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
     public async Task<IActionResult> Forgot([FromBody] ForgotPasswordRequest request)
     {
-        var response = await _service.ForgotAsync(request.Email, _environment.IsDevelopment());
+        var response = await _service.ForgotAsync(request.Email);
         return Ok(response);
     }
 

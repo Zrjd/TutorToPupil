@@ -1,0 +1,47 @@
+@implements IDisposable
+@inject KittenStatusService Status
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+@code {
+    private DotNetObjectReference<KittenAppIcon>? _reference;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Nav.LocationChanged += OnLocationChanged;
+        _reference = DotNetObjectReference.Create(this);
+        try
+        {
+            await JS.InvokeVoidAsync("kittenAppIcon.init", _reference);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Kitten favicon init failed: {ex.Message}");
+        }
+
+        await RefreshAsync();
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => _ = RefreshAsync();
+
+    private async Task RefreshAsync()
+    {
+        try
+        {
+            await Status.RefreshIconAsync(force: true);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Kitten favicon refresh failed: {ex.Message}");
+        }
+    }
+
+    [JSInvokable]
+    public Task OnWindowActive() => RefreshAsync();
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= OnLocationChanged;
+        _reference?.Dispose();
+    }
+}

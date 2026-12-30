@@ -49,19 +49,19 @@ public class I18nTests : IDisposable
     public void Format_uses_selected_culture_and_arguments()
     {
         I18n.SetLanguage("ru");
-        Assert.Equal("Котёнок задумался: осталось 3", I18n.Format("kitten.aria.thoughtful", 3));
+        Assert.Equal("Котёнок задумался: осталось сдать 3", I18n.Format("kitten.aria.thoughtful", 3));
         Assert.Equal(new DateTime(2026, 12, 27, 14, 5, 0).ToString("g", CultureInfo.GetCultureInfo("ru")),
             string.Format(I18n.CurrentCulture, "{0:g}", new DateTime(2026, 12, 27, 14, 5, 0)));
     }
 
     [Theory]
-    [InlineData("ru", 1, "1 задание ждёт полного балла")]
-    [InlineData("ru", 2, "2 задания ждут полного балла")]
-    [InlineData("ru", 5, "5 заданий ждут полного балла")]
-    [InlineData("ru", 11, "11 заданий ждут полного балла")]
-    [InlineData("ru", 21, "21 задание ждёт полного балла")]
-    [InlineData("en", 1, "1 assignment needs full marks")]
-    [InlineData("en", 3, "3 assignments need full marks")]
+    [InlineData("ru", 1, "1 задание ждёт сдачи")]
+    [InlineData("ru", 2, "2 задания ждут сдачи")]
+    [InlineData("ru", 5, "5 заданий ждут сдачи")]
+    [InlineData("ru", 11, "11 заданий ждут сдачи")]
+    [InlineData("ru", 21, "21 задание ждёт сдачи")]
+    [InlineData("en", 1, "1 assignment awaits submission")]
+    [InlineData("en", 3, "3 assignments await submission")]
     public void Plural_uses_language_rules(string language, int count, string expected)
     {
         I18n.SetLanguage(language);
@@ -83,7 +83,7 @@ public class I18nTests : IDisposable
         var assignments = new List<PupilAssignmentListItemDto>
         {
             Assignment(1, bestScore: null, maxScore: 3, selfAssigned: false),
-            Assignment(2, bestScore: 2, maxScore: 3, selfAssigned: false),
+            Assignment(2, bestScore: 1, maxScore: 3, selfAssigned: false),
             Assignment(3, bestScore: 3, maxScore: 3, selfAssigned: false),
             Assignment(4, bestScore: 3, maxScore: 3, selfAssigned: false),
             Assignment(5, bestScore: null, maxScore: 3, selfAssigned: true),
@@ -93,11 +93,11 @@ public class I18nTests : IDisposable
         var state = PupilAssignmentProgress.GetState(assignments);
 
         Assert.Equal(AssignmentKittenMood.Thoughtful, state.Mood);
-        Assert.Equal(2, state.UnfinishedCount);
-        Assert.Equal("2 задания ждут полного балла", state.Text);
-        Assert.Equal("2", state.Badge);
-        Assert.Equal("Котёнок задумался: осталось 2", state.AriaLabel);
-        Assert.Equal(2, PupilAssignmentProgress.CountUnfinished(assignments));
+        Assert.Equal(1, state.UnfinishedCount);
+        Assert.Equal("1 задание ждёт сдачи", state.Text);
+        Assert.Equal("1", state.Badge);
+        Assert.Equal("Котёнок задумался: осталось сдать 1", state.AriaLabel);
+        Assert.Equal(1, PupilAssignmentProgress.CountUnfinished(assignments));
     }
 
     [Fact]
@@ -114,9 +114,9 @@ public class I18nTests : IDisposable
 
         Assert.Equal(AssignmentKittenMood.Happy, state.Mood);
         Assert.Equal(0, state.UnfinishedCount);
-        Assert.Equal("0 assignments — all done", state.Text);
+        Assert.Equal("0 assignments — all submitted", state.Text);
         Assert.Equal("0", state.Badge);
-        Assert.Equal("Kitten is happy: all assignments are done", state.AriaLabel);
+        Assert.Equal("Kitten is happy: all assignments are submitted", state.AriaLabel);
     }
 
     [Fact]
@@ -135,9 +135,10 @@ public class I18nTests : IDisposable
 
     [Theory]
     [InlineData(null, 3, false)]
-    [InlineData(2, 3, false)]
+    [InlineData(0, 3, true)]
+    [InlineData(2, 3, true)]
     [InlineData(3, 3, true)]
-    public void IsComplete_requires_full_score(int? bestScore, int maxScore, bool expected)
+    public void IsComplete_requires_submitted_attempt(int? bestScore, int maxScore, bool expected)
     {
         var assignment = Assignment(1, bestScore, maxScore, selfAssigned: false);
 
@@ -153,10 +154,10 @@ public class I18nTests : IDisposable
         };
 
         I18n.SetLanguage("ru");
-        Assert.Equal("1 задание ждёт полного балла", PupilAssignmentProgress.GetState(assignments).Text);
+        Assert.Equal("1 задание ждёт сдачи", PupilAssignmentProgress.GetState(assignments).Text);
 
         I18n.SetLanguage("en");
-        Assert.Equal("1 assignment needs full marks", PupilAssignmentProgress.GetState(assignments).Text);
+        Assert.Equal("1 assignment awaits submission", PupilAssignmentProgress.GetState(assignments).Text);
     }
 
     private static PupilAssignmentListItemDto Assignment(

@@ -183,7 +183,7 @@ public class TutoringNetworkApiTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task Forgot_password_dev_link_resets_once_and_invalidates_old_jwt()
+    public async Task Forgot_password_sends_email_resets_once_and_invalidates_old_jwt()
     {
         var client = _factory.CreateClient();
         const string email = "api-reset-flow@example.com";
@@ -196,10 +196,12 @@ public class TutoringNetworkApiTests : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.OK, forgot.StatusCode);
         var forgotPayload = await forgot.Content.ReadFromJsonAsync<JsonElement>();
         Assert.False(string.IsNullOrWhiteSpace(forgotPayload.GetProperty("message").GetString()));
-        var devLink = forgotPayload.GetProperty("devResetLink").GetString();
-        Assert.False(string.IsNullOrWhiteSpace(devLink));
+        Assert.False(forgotPayload.TryGetProperty("devResetLink", out _));
 
-        var query = ParseQuery(new Uri(devLink!).Query);
+        var sent = Assert.Single(
+            _factory.EmailSender.Sent,
+            s => s.Email.Equals(email, StringComparison.OrdinalIgnoreCase));
+        var query = ParseQuery(new Uri(sent.Link).Query);
         Assert.Equal(email, query["email"]);
         Assert.False(string.IsNullOrEmpty(query["token"]));
 
@@ -253,7 +255,8 @@ public class TutoringNetworkApiTests : IClassFixture<ApiFactory>
         Assert.Equal(
             knownPayload.GetProperty("message").GetString(),
             unknownPayload.GetProperty("message").GetString());
-        Assert.Equal(JsonValueKind.Null, unknownPayload.GetProperty("devResetLink").ValueKind);
+        Assert.False(knownPayload.TryGetProperty("devResetLink", out _));
+        Assert.False(unknownPayload.TryGetProperty("devResetLink", out _));
 
         var admin = Authed(_factory, TestJwt.Create("Admin", 1));
         var journal = await admin.GetFromJsonAsync<JsonElement>("/api/admin/password-reset-requests?page=1&pageSize=200");
@@ -276,8 +279,11 @@ public class TutoringNetworkApiTests : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.OK, second.StatusCode);
         var firstPayload = await first.Content.ReadFromJsonAsync<JsonElement>();
         var secondPayload = await second.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.False(string.IsNullOrWhiteSpace(firstPayload.GetProperty("devResetLink").GetString()));
-        Assert.Equal(JsonValueKind.Null, secondPayload.GetProperty("devResetLink").ValueKind);
+        Assert.False(firstPayload.TryGetProperty("devResetLink", out _));
+        Assert.False(secondPayload.TryGetProperty("devResetLink", out _));
+        Assert.Single(
+            _factory.EmailSender.Sent,
+            s => s.Email.Equals(email, StringComparison.OrdinalIgnoreCase));
 
         var admin = Authed(_factory, TestJwt.Create("Admin", 1));
         var journal = await admin.GetFromJsonAsync<JsonElement>("/api/admin/password-reset-requests?page=1&pageSize=200");

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="kitten_widget_name">Котёнок 2×1</string>
+  <string name="kitten_widget_description">Котёнок и число несданных заданий</string>
+  <string name="kitten_widget_2x2_name">Котёнок 2×2</string>
+  <string name="kitten_widget_2x2_description">Котёнок, подпись и число несданных заданий</string>
+  <string name="kitten_widget_4x1_name">Котёнок 4×1</string>
+  <string name="kitten_widget_4x1_description">Котёнок, подпись и число несданных заданий</string>
+  <string name="kitten_widget_label_thoughtful">Не всё сдано</string>
+  <string name="kitten_widget_label_happy">Всё сдано</string>
+  <string name="kitten_widget_label_sleeping">Загрузка…</string>
+</resources>

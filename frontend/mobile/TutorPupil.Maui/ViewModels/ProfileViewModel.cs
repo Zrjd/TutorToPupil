@@ -6,6 +6,9 @@ using TutorPupil.Client.Contracts.Requests;
 using TutorPupil.Client.Services;
 using TutorPupil.Maui.Services;
 using TutorPupil.Client.Localization;
+#if ANDROID
+using TutorPupil.Maui.Widgets;
+#endif
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -25,6 +28,7 @@ public partial class ProfileViewModel : BaseViewModel
     private TutorProfileDto? _tutorProfile;
     private string _tutorName = string.Empty;
     private string _tutorBio = string.Empty;
+    private string? _widgetMessage;
 
     public string? Email
     {
@@ -153,10 +157,67 @@ public partial class ProfileViewModel : BaseViewModel
         ? I18n.T("Тема сохранится и при следующем входе.")
         : I18n.T("Тема подбирается по роли. Смена здесь закрепит её за вами.");
 
-    public ICommand LogoutCommand => new Command(Logout);
+    public bool IsWidgetSettingsVisible
+    {
+        get
+        {
+#if ANDROID
+            return true;
+#else
+            return false;
+#endif
+        }
+    }
+
+    public double WidgetPeriodMinutes
+    {
+        get => KittenWidgetSettings.PeriodMinutes;
+        set
+        {
+            var minutes = Math.Clamp(
+                (int)Math.Round(value),
+                KittenWidgetSettings.MinPeriodMinutes,
+                KittenWidgetSettings.MaxPeriodMinutes);
+            if (minutes == KittenWidgetSettings.PeriodMinutes)
+            {
+                return;
+            }
+
+            KittenWidgetSettings.PeriodMinutes = minutes;
+            OnPropertyChanged(nameof(WidgetPeriodLabel));
+            ApplyWidgetSettings();
+        }
+    }
+
+    public string WidgetPeriodLabel =>
+        I18n.Format("{0} мин", (int)KittenWidgetSettings.PeriodMinutes);
+
+    public bool WidgetAnimate
+    {
+        get => KittenWidgetSettings.AnimateOnRefresh;
+        set
+        {
+            if (KittenWidgetSettings.AnimateOnRefresh == value)
+            {
+                return;
+            }
+
+            KittenWidgetSettings.AnimateOnRefresh = value;
+            ApplyWidgetSettings();
+        }
+    }
+
+    public string? WidgetMessage
+    {
+        get => _widgetMessage;
+        private set => SetProperty(ref _widgetMessage, value);
+    }
+
+    public ICommand LogoutCommand => new AsyncRelayCommand(LogoutAsync);
     public ICommand RefreshCommand => new AsyncRelayCommand(LoadProfileAsync);
     public ICommand SaveProfileCommand => new AsyncRelayCommand(SaveProfileAsync);
     public ICommand ToggleAvailabilityCommand => new AsyncRelayCommand(ToggleAvailabilityAsync);
+    public ICommand AddWidgetCommand => new Command(AddWidget);
 
     public ProfileViewModel(AuthService authService, ITutorProfileService profileService)
     {
@@ -223,11 +284,34 @@ public partial class ProfileViewModel : BaseViewModel
         _ = ThemeManager.ReloadShellAsync("//profile");
     }
 
-    private void Logout()
+    private async Task LogoutAsync()
     {
-        _authService.Logout();
+        await _authService.SetStoredTokenAsync(null);
         AppSession.Clear();
+#if ANDROID
+        KittenWidgetManager.NotifySignedOut();
+#elif WINDOWS
+        KittenStatusMonitor.SyncSession(signedIn: false, role: null);
+#endif
         _ = ThemeManager.ReloadShellAsync("//login");
+    }
+
+    private void ApplyWidgetSettings()
+    {
+#if ANDROID
+        KittenWidgetManager.ApplySettings();
+#endif
+    }
+
+    private void AddWidget()
+    {
+#if ANDROID
+        WidgetMessage = KittenWidgetManager.RequestPinWidget()
+            ? I18n.T("Подтвердите добавление виджета на рабочем столе.")
+            : I18n.T("Добавьте виджет вручную через меню рабочего стола.");
+#else
+        WidgetMessage = null;
+#endif
     }
 
     public async Task LoadProfileAsync()

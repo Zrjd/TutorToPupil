@@ -1,10 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <uses-permission android:name="android.permission.INTERNET" />
-  <!-- Cleartext HTTP is needed for the local API (http://10.0.2.2:5555) in Debug. -->
+  <!-- Cleartext HTTP is needed for the local API (http://10.0.2.2:5055) in Debug. -->
   <application
       android:allowBackup="true"
+      android:icon="@mipmap/ic_launcher_happy"
+      android:roundIcon="@mipmap/ic_launcher_happy"
       android:label="TutorPupil"
       android:supportsRtl="true"
-      android:usesCleartextTraffic="true" />
+      android:usesCleartextTraffic="true">
+    <activity-alias
+        android:name=".LauncherHappy"
+        android:enabled="true"
+        android:exported="true"
+        android:icon="@mipmap/ic_launcher_happy"
+        android:roundIcon="@mipmap/ic_launcher_happy"
+        android:label="TutorPupil"
+        android:targetActivity="com.tutorpupil.maui.MainActivity">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name=".LauncherThoughtful"
+        android:enabled="false"
+        android:exported="true"
+        android:icon="@mipmap/ic_launcher_thoughtful"
+        android:roundIcon="@mipmap/ic_launcher_thoughtful"
+        android:label="TutorPupil"
+        android:targetActivity="com.tutorpupil.maui.MainActivity">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name=".LauncherSleeping"
+        android:enabled="false"
+        android:exported="true"
+        android:icon="@mipmap/ic_launcher_sleeping"
+        android:roundIcon="@mipmap/ic_launcher_sleeping"
+        android:label="TutorPupil"
+        android:targetActivity="com.tutorpupil.maui.MainActivity">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+  </application>
 </manifest>

@@ -91,6 +91,9 @@ public static class MauiProgram
 
 internal static class Operators
 {
+    // LAN address of the development machine for physical Android devices.
+    private const string AndroidLanApiBaseUrl = "http://192.168.3.23:5055";
+
     public static string GetApiBaseUrl()
     {
         // Environment variable wins; debugger launch configs and CI can override it.
@@ -100,9 +103,15 @@ internal static class Operators
             return configured;
         }
 
+        if (DeviceInfo.Platform != DevicePlatform.Android)
+        {
+            return "http://localhost:5055";
+        }
+
         // 10.0.2.2 is the host machine as seen from the Android emulator.
-        return DeviceInfo.Platform == DevicePlatform.Android
-            ? "http://10.0.2.2:5555"
-            : "http://localhost:5555";
+        // A physical device reaches the host by its LAN address.
+        return DeviceInfo.DeviceType == DeviceType.Virtual
+            ? "http://10.0.2.2:5055"
+            : AndroidLanApiBaseUrl;
     }
 }

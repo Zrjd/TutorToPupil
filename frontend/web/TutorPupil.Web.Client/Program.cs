@@ -33,6 +33,7 @@ builder.Services.AddScoped<IStudentRequestService>(sp => new StudentRequestServi
 builder.Services.AddScoped<ITutorAssignmentService>(sp => new TutorAssignmentService(sp.GetRequiredService<HttpClient>(), apiUrl));
 builder.Services.AddScoped<IPasswordResetAdminService>(sp => new PasswordResetAdminService(sp.GetRequiredService<HttpClient>(), apiUrl));
 builder.Services.AddScoped<CurrentUserState>();
+builder.Services.AddScoped<KittenStatusService>();
 
 var host = builder.Build();
 await WebLocale.InitializeAsync(host.Services.GetRequiredService<Microsoft.JSInterop.IJSRuntime>());

@@ -49,7 +49,7 @@ public interface IStudentRequestService
 
 public interface IPasswordResetService
 {
-    Task<ForgotPasswordResponse> ForgotAsync(string email, bool isDevelopment);
+    Task<ForgotPasswordResponse> ForgotAsync(string email);
     Task<ServiceResult> ResetAsync(ResetPasswordRequest request);
     Task<List<PasswordResetJournalDto>> GetJournalAsync(int page = 1, int pageSize = 50);
 }

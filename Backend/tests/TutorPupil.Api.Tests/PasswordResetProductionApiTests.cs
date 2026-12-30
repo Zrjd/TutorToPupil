@@ -125,7 +125,7 @@ public class PasswordResetProductionApiTests : IClassFixture<ProductionApiFactor
         Assert.Equal(HttpStatusCode.OK, forgot.StatusCode);
         var payload = await forgot.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Contains("If an account with this email exists", payload.GetProperty("message").GetString()!);
-        Assert.Equal(JsonValueKind.Null, payload.GetProperty("devResetLink").ValueKind);
+        Assert.False(payload.TryGetProperty("devResetLink", out _));
 
         var sent = Assert.Single(_factory.EmailSender.Sent, s => s.Email == email);
         Assert.StartsWith("https://school.example/reset-password?email=", sent.Link);
@@ -157,7 +157,7 @@ public class PasswordResetProductionApiTests : IClassFixture<ProductionApiFactor
             var forgot = await client.PostAsJsonAsync("/api/auth/forgot-password", new { email });
             Assert.Equal(HttpStatusCode.OK, forgot.StatusCode);
             var payload = await forgot.Content.ReadFromJsonAsync<JsonElement>();
-            Assert.Equal(JsonValueKind.Null, payload.GetProperty("devResetLink").ValueKind);
+            Assert.False(payload.TryGetProperty("devResetLink", out _));
         }
         finally
         {

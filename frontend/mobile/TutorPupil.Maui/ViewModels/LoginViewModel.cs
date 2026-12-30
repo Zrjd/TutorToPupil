@@ -80,6 +80,11 @@ public partial class LoginViewModel : BaseViewModel
                 AppSession.Role = role;
                 AppSession.UserId = JwtClaims.ReadUserId(token);
                 ThemeManager.ApplyRoleDefault(role);
+#if ANDROID
+                TutorPupil.Maui.Widgets.KittenWidgetManager.SyncSession(signedIn: true, role);
+#elif WINDOWS
+                KittenStatusMonitor.SyncSession(signedIn: true, role);
+#endif
                 var home = role switch
                 {
                     "Tutor" => "//student-requests",
@@ -92,6 +97,7 @@ public partial class LoginViewModel : BaseViewModel
                 // bar and the latest palette. Logging in from a page that hides the
                 // bar leaves the bar hidden on the next page otherwise.
                 await ThemeManager.ReloadShellAsync(home);
+                await App.TryOpenPendingRouteAsync();
             }
             else
             {

@@ -16,9 +16,14 @@ docker compose -f Backend/docker-compose.yml up --build
 
 - Web: `http://localhost:5123`
 - API: `http://localhost:5001`
-- Swagger JSON: `http://localhost:5001/swagger/v1/swagger.json` (UI only when the API runs with `ASPNETCORE_ENVIRONMENT=Development`)
+- Swagger UI: `http://localhost:5001/` (API runs with `ASPNETCORE_ENVIRONMENT=Development`)
+- Mailpit SMTP: `localhost:1025`
+- Mailpit web UI: `http://localhost:8025`
 - PostgreSQL: `localhost:5433`
 - Database name: `tutor_pupil_db`
+
+The local Compose stack runs the API in `Development` and sends password
+reset emails to Mailpit. Open `http://localhost:8025` to read them.
 
 The `web` service (`frontend/Dockerfile`) builds the Blazor WASM client and
 serves it through nginx. Nginx proxies `/api/` to `http://api:8080`, so the
@@ -69,9 +74,10 @@ The reset journal is available only to accounts with role `Admin` at
 metadata only: email, request time, expiry, delivery status, completion time and
 failure code. Tokens and links are never stored or logged.
 
-In `Development`, `POST /api/auth/forgot-password` returns `devResetLink` once in
-the response and does not store the link. Production never returns the link and
-sends it by SMTP.
+`POST /api/auth/forgot-password` always sends the reset link by SMTP and never
+returns the link in the response. Locally the API sends it to Mailpit; open
+`http://localhost:8025` to read the email. Production points `Smtp__Host` to the
+hosting SMTP server and never returns the link.
 
 The two schema migrations for this feature are
 `AddTutorProfilesInvitesAndStudentRelations` and `AddPasswordResetJournal`.
@@ -117,6 +123,11 @@ The chart deploys:
   external secret management flow; non-secret SMTP settings are passed through
   `api.env` (`Smtp__Host`, `Smtp__Port`, `Smtp__UserName`, `Smtp__FromEmail`,
   `Smtp__FromName`, `Smtp__EnableSsl`, `PasswordReset__WebPublicUrl`).
+
+For production, set `Smtp__Host` to the hosting SMTP server,
+`Smtp__EnableSsl=true`, and provide `api.secrets.smtpPassword` together with the
+sender and public Web URL settings. Mailpit is local development only and is
+not part of the Helm chart.
 
 The chart does not run migrations. Apply them before or after rollout with the
 command above.

@@ -39,7 +39,7 @@ public class MediaFilesController : ControllerBase
     [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 403)]
     public async Task<IActionResult> Upload(
-        [FromForm] IFormFile? file,
+        IFormFile? file,
         CancellationToken cancellationToken)
     {
         var userId = CurrentUserId;

@@ -69,7 +69,9 @@
                                     <Label Text="{Binding Name}" Style="{StaticResource CardTitle}" />
                                     <Label Text="{Binding Bio}"
                                            IsVisible="{Binding Bio, Converter={StaticResource StringToBoolConverter}}" />
-                                    <Label Text="{Binding Levels}" Style="{StaticResource MutedLabel}" />
+                                    <Label Text="{loc:LocBinding LevelsText, Format='Уровни: {0}'}"
+                                           IsVisible="{Binding LevelsText, Converter={StaticResource StringToBoolConverter}}"
+                                           Style="{StaticResource MutedLabel}" />
                                     <HorizontalStackLayout Spacing="10">
                                         <Button Text="{loc:Translate 'Чат'}"
                                                 Style="{StaticResource LinkButton}"

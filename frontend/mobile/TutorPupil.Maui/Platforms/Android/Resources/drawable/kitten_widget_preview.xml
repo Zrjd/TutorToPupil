@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="54dp"
+    android:height="44dp"
+    android:viewportWidth="118"
+    android:viewportHeight="96">
+    <!-- Ears -->
+    <path
+        android:fillColor="#FFD4AC"
+        android:pathData="M20,42 C15,28 17,13 25,13 C32,13 39,22 43,34 Z M76,42 C81,28 79,13 71,13 C64,13 57,22 53,34 Z" />
+    <path
+        android:fillColor="#FFB1C1"
+        android:pathData="M25,36 C22,27 23,20 27,20 C31,20 35,25 38,32 Z M71,36 C74,27 73,20 69,20 C65,20 61,25 58,32 Z" />
+    <!-- Head -->
+    <path
+        android:fillColor="#FFE2BD"
+        android:pathData="M12,53 A36,33 0 1,1 84,53 A36,33 0 1,1 12,53 Z" />
+    <path
+        android:fillColor="#FFF8EC"
+        android:fillAlpha="0.55"
+        android:pathData="M21,33.5 A15,8.5 0 1,1 51,33.5 A15,8.5 0 1,1 21,33.5 Z" />
+    <path
+        android:fillColor="#FFA9BC"
+        android:fillAlpha="0.5"
+        android:pathData="M15,59.5 A7.5,4.5 0 1,1 30,59.5 A7.5,4.5 0 1,1 15,59.5 Z M66,59.5 A7.5,4.5 0 1,1 81,59.5 A7.5,4.5 0 1,1 66,59.5 Z" />
+    <!-- Whiskers -->
+    <path
+        android:strokeColor="#D9A584"
+        android:strokeAlpha="0.6"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M13,51 L2,48 M13,57 L2,59 M83,51 L94,48 M83,57 L94,59" />
+    <!-- Face -->
+    <path
+        android:fillColor="#6B4636"
+        android:pathData="M30,49 A4.5,5 0 1,1 39,49 A4.5,5 0 1,1 30,49 Z M57,49 A4.5,5 0 1,1 66,49 A4.5,5 0 1,1 57,49 Z" />
+    <path
+        android:fillColor="#FFF8EC"
+        android:pathData="M32,47.5 A1.5,1.5 0 1,1 35,47.5 A1.5,1.5 0 1,1 32,47.5 Z M59,47.5 A1.5,1.5 0 1,1 62,47.5 A1.5,1.5 0 1,1 59,47.5 Z" />
+    <path
+        android:fillColor="#F08FA5"
+        android:pathData="M44,57 L52,57 L48,62 Z" />
+    <path
+        android:strokeColor="#C98692"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M48,62 Q45,65 42,63 M48,62 Q51,65 54,63" />
+    <!-- Thought bubbles -->
+    <path
+        android:fillColor="#FF9FB2"
+        android:fillAlpha="0.75"
+        android:pathData="M88,33 A3.2,3.2 0 1,1 94.4,33 A3.2,3.2 0 1,1 88,33 Z" />
+    <path
+        android:fillColor="#FF9FB2"
+        android:fillAlpha="0.85"
+        android:pathData="M95.5,23 A4,4 0 1,1 103.5,23 A4,4 0 1,1 95.5,23 Z" />
+    <path
+        android:fillColor="#FF9FB2"
+        android:pathData="M102.5,13 A4.8,4.8 0 1,1 112.1,13 A4.8,4.8 0 1,1 102.5,13 Z" />
+</vector>

@@ -30,6 +30,21 @@
             "problemMatcher": []
         },
         {
+            "label": "mailpit-up",
+            "type": "process",
+            "command": "docker",
+            "args": [
+                "compose",
+                "-f",
+                "${workspaceFolder}/Backend/docker-compose.yml",
+                "up",
+                "-d",
+                "--wait",
+                "mailpit"
+            ],
+            "problemMatcher": []
+        },
+        {
             "label": "build",
             "command": "dotnet",
             "type": "process",
@@ -46,9 +61,23 @@
             "dependsOn": [
                 "docker-start",
                 "db-up",
+                "mailpit-up",
                 "build"
             ],
             "dependsOrder": "sequence",
+            "problemMatcher": []
+        },
+        {
+            "label": "wait-web",
+            "type": "process",
+            "command": "powershell",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-Command",
+                "$deadline = (Get-Date).AddSeconds(90); while ((Get-Date) -lt $deadline) { if (Get-NetTCPConnection -State Listen -LocalPort 5123 -ErrorAction SilentlyContinue | Select-Object -First 1) { exit 0 }; Start-Sleep -Milliseconds 300 }; Write-Error 'Web dev server on port 5123 did not start within 90 seconds.'; exit 1"
+            ],
             "problemMatcher": []
         },
         {

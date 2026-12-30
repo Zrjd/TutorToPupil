@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="kitten_widget_name">Kitten 2×1</string>
+  <string name="kitten_widget_description">Kitten and number of unsubmitted assignments</string>
+  <string name="kitten_widget_2x2_name">Kitten 2×2</string>
+  <string name="kitten_widget_2x2_description">Kitten, status label, and number of unsubmitted assignments</string>
+  <string name="kitten_widget_4x1_name">Kitten 4×1</string>
+  <string name="kitten_widget_4x1_description">Kitten, status label, and number of unsubmitted assignments</string>
+  <string name="kitten_widget_label_thoughtful">Not all submitted</string>
+  <string name="kitten_widget_label_happy">All submitted</string>
+  <string name="kitten_widget_label_sleeping">Loading…</string>
+</resources>

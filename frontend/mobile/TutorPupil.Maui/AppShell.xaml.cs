@@ -24,7 +24,16 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("invite", typeof(InvitePage));
 
         ApplyRole(AppSession.Role);
+
+#if WINDOWS
+        Navigated += OnNavigated;
+#endif
     }
+
+#if WINDOWS
+    private static void OnNavigated(object? sender, ShellNavigatedEventArgs e) =>
+        _ = KittenStatusMonitor.RefreshAsync();
+#endif
 
     /// <summary>Shows only the flyout sections available to the current role.</summary>
     public void ApplyRole(string? role)

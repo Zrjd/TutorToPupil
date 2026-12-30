@@ -7,6 +7,47 @@ namespace TutorPupil.Maui;
 
 public partial class App : global::Microsoft.Maui.Controls.Application
 {
+    private static bool _sessionRestored;
+    private static string? _pendingRoute;
+
+    /// <summary>Нажатие на виджет: после восстановления сессии открыть задания ученика.</summary>
+    public static void OpenAssignmentsFromWidget()
+    {
+        _pendingRoute = "//assignments";
+        MainThread.BeginInvokeOnMainThread(async () => await TryOpenPendingRouteAsync());
+    }
+
+    /// <summary>Открыть отложенный маршрут после входа или восстановления сессии.</summary>
+    public static async Task TryOpenPendingRouteAsync()
+    {
+        if (!_sessionRestored || _pendingRoute is null || string.IsNullOrWhiteSpace(AppSession.Role))
+        {
+            return;
+        }
+
+        var route = _pendingRoute;
+        _pendingRoute = null;
+        if (!AppSession.IsRole("Pupil"))
+        {
+            return;
+        }
+
+        if (Shell.Current is null)
+        {
+            _pendingRoute = route;
+            return;
+        }
+
+        try
+        {
+            await Shell.Current.GoToAsync(route);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Widget navigation failed: {ex}");
+        }
+    }
+
     public App()
     {
         // Load the interface language before any page resolves localized markup.
@@ -46,11 +87,27 @@ public partial class App : global::Microsoft.Maui.Controls.Application
     {
         var window = base.CreateWindow(activationState);
         window.Created += (_, _) => ThemeManager.RefreshSystemBars();
+#if WINDOWS
+        window.HandlerChanged += (_, _) =>
+        {
+            if (window.Handler?.PlatformView is Microsoft.UI.Xaml.Window nativeWindow)
+            {
+                KittenWindowIconManager.Attach(nativeWindow);
+            }
+        };
+        if (window.Handler?.PlatformView is Microsoft.UI.Xaml.Window currentWindow)
+        {
+            KittenWindowIconManager.Attach(currentWindow);
+        }
+        window.Activated += (_, _) => _ = KittenStatusMonitor.RefreshAsync();
+#endif
         return window;
     }
 
     private static async Task RestoreSessionAsync()
     {
+        var signedIn = false;
+        string? role = null;
         try
         {
             var auth = MauiProgram.Services.GetRequiredService<TutorPupil.Client.Services.AuthService>();
@@ -60,7 +117,9 @@ public partial class App : global::Microsoft.Maui.Controls.Application
                 return;
             }
 
+            signedIn = true;
             auth.SetStoredToken(token);
+            role = Services.JwtClaims.ReadRole(token);
 
             // Pull the profile language so a choice made on another device wins.
             var languageChanged = false;
@@ -79,7 +138,6 @@ public partial class App : global::Microsoft.Maui.Controls.Application
 
             // The shell always starts on the login page; send a returning user
             // straight to the section that matches the stored role.
-            var role = Services.JwtClaims.ReadRole(token);
             AppSession.Role = role;
             AppSession.UserId = Services.JwtClaims.ReadUserId(token);
             ThemeManager.ApplyRoleDefault(role);
@@ -114,6 +172,16 @@ public partial class App : global::Microsoft.Maui.Controls.Application
         {
             // A broken token must never block application start, but record it.
             Debug.WriteLine($"Session restore failed: {ex}");
+        }
+        finally
+        {
+#if ANDROID
+            TutorPupil.Maui.Widgets.KittenWidgetManager.SyncSession(signedIn, role);
+#elif WINDOWS
+            KittenStatusMonitor.SyncSession(signedIn, role);
+#endif
+            _sessionRestored = true;
+            await TryOpenPendingRouteAsync();
         }
     }
 }

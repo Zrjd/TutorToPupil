@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-label="Happy kitten">
+  <rect width="108" height="108" rx="24" fill="#FBEDD9"/>
+  <circle cx="54" cy="58" r="43" fill="#FFF7EA" opacity="0.55"/>
+
+  <!-- Ears -->
+  <path d="M32 51 C27.5 41 28 32 33.5 31.5 C38.5 31.5 45 38.5 47 46 Z" fill="#F6C193"/>
+  <path d="M68 51 C72.5 41 72 32 66.5 31.5 C61.5 31.5 55 38.5 53 46 Z" fill="#F6C193"/>
+  <path d="M35.2 45 C32.8 39 33 35.5 35.5 35.5 C38 35.8 41.8 40 43.8 44.5 Z" fill="#FFB1C1"/>
+  <path d="M64.8 45 C67.2 39 67 35.5 64.5 35.5 C62 35.8 58.2 40 56.2 44.5 Z" fill="#FFB1C1"/>
+
+  <!-- Head -->
+  <ellipse cx="50" cy="62" rx="19.5" ry="17.5" fill="#FFE2BD"/>
+  <ellipse cx="44" cy="51" rx="10" ry="4.5" fill="#FFF8EC" opacity="0.6"/>
+  <ellipse cx="34" cy="71" rx="5" ry="3" fill="#FFA9BC" opacity="0.5"/>
+  <ellipse cx="66" cy="71" rx="5" ry="3" fill="#FFA9BC" opacity="0.5"/>
+
+  <!-- Whiskers -->
+  <g fill="none" stroke="#D9A584" stroke-width="1.2" stroke-linecap="round" opacity="0.55">
+    <path d="M27.5 65 L23 63.5"/>
+    <path d="M27 69.5 L22.5 70"/>
+    <path d="M72.5 65 L77 63.5"/>
+    <path d="M73 69.5 L79.5 70.5"/>
+  </g>
+
+  <!-- Face -->
+  <g fill="none" stroke="#6B4636" stroke-width="2.3" stroke-linecap="round">
+    <path d="M38.5 60.5 Q42.5 55.8 46.5 60.5"/>
+    <path d="M53.5 60.5 Q57.5 55.8 61.5 60.5"/>
+  </g>
+  <path d="M47 66.5 H53 L50 70 Z" fill="#F08FA5"/>
+  <g fill="none" stroke="#B97885" stroke-width="2" stroke-linecap="round">
+    <path d="M50 70 Q47.2 73.5 44 71.8"/>
+    <path d="M50 70 Q52.8 73.5 56 71.8"/>
+  </g>
+</svg>

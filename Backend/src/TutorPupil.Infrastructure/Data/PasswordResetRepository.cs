@@ -40,10 +40,10 @@ public class PasswordResetRepository : IPasswordResetService
         _logger = logger;
     }
 
-    public async Task<ForgotPasswordResponse> ForgotAsync(string email, bool isDevelopment)
+    public async Task<ForgotPasswordResponse> ForgotAsync(string email)
     {
         var trimmed = email.Trim();
-        var response = new ForgotPasswordResponse(ApiText.Get(GenericMessage), null);
+        var response = new ForgotPasswordResponse(ApiText.Get(GenericMessage));
         var now = DateTime.UtcNow;
         if (!_throttle.TryAcquire(trimmed, now))
         {
@@ -75,28 +75,23 @@ public class PasswordResetRepository : IPasswordResetService
             DeliveryStatus = "Sent"
         };
 
-        if (!isDevelopment)
+        try
         {
-            try
-            {
-                await _emailSender.SendPasswordResetAsync(trimmed, link);
-            }
-            catch (Exception ex)
-            {
-                entry.DeliveryStatus = "Failed";
-                entry.FailureCode = ex.GetType().Name;
-                _db.PasswordResetRequests.Add(entry);
-                await _db.SaveChangesAsync();
-                _logger.LogWarning("Не удалось отправить письмо восстановления пароля: {ErrorType}", ex.GetType().Name);
-                return response;
-            }
+            await _emailSender.SendPasswordResetAsync(trimmed, link);
+        }
+        catch (Exception ex)
+        {
+            entry.DeliveryStatus = "Failed";
+            entry.FailureCode = ex.GetType().Name;
+            _db.PasswordResetRequests.Add(entry);
+            await _db.SaveChangesAsync();
+            _logger.LogWarning("Не удалось отправить письмо восстановления пароля: {ErrorType}", ex.GetType().Name);
+            return response;
         }
 
         _db.PasswordResetRequests.Add(entry);
         await _db.SaveChangesAsync();
-        return isDevelopment
-            ? new ForgotPasswordResponse(ApiText.Get(GenericMessage), link)
-            : response;
+        return response;
     }
 
     public async Task<ServiceResult> ResetAsync(ResetPasswordRequest request)

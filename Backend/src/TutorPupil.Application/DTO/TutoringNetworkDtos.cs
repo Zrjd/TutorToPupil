@@ -58,7 +58,7 @@ public record StudentRequestDto(
     DateTime CreatedAt,
     DateTime? RespondedAt);
 
-public record ForgotPasswordResponse(string Message, string? DevResetLink);
+public record ForgotPasswordResponse(string Message);
 
 public record PasswordResetJournalDto(
     int Id,

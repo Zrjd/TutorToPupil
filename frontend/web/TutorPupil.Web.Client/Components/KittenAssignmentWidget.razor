@@ -1,4 +1,4 @@
-@inject IPupilExerciseService ExerciseService
+@inject KittenStatusService Status
 @inject NavigationManager Nav
 
 <button type="button"
@@ -114,21 +114,16 @@
 
     protected override async Task OnInitializedAsync()
     {
-        IReadOnlyList<PupilAssignmentListItemDto>? assignments = null;
         try
         {
-            var result = await ExerciseService.GetAssignmentsAsync();
-            if (result.IsSuccess && result.Value is not null)
-            {
-                assignments = result.Value;
-            }
+            var assignments = await Status.RefreshAssignmentsAsync();
+            _state = PupilAssignmentProgress.GetState(assignments);
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Assignment kitten load failed: {ex.Message}");
+            _state = PupilAssignmentProgress.GetState(null);
         }
-
-        _state = PupilAssignmentProgress.GetState(assignments);
     }
 
     private void OpenAssignments() => Nav.NavigateTo("/assignments");

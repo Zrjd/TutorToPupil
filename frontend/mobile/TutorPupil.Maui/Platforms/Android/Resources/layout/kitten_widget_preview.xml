@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent">
+
+    <FrameLayout
+        android:layout_width="64dp"
+        android:layout_height="44dp"
+        android:layout_gravity="center"
+        android:background="@android:color/transparent">
+
+        <ImageView
+            android:layout_width="54dp"
+            android:layout_height="44dp"
+            android:layout_gravity="bottom|start"
+            android:scaleType="fitCenter"
+            android:contentDescription="@null"
+            android:src="@drawable/kitten_widget_preview" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:minWidth="18dp"
+            android:minHeight="18dp"
+            android:gravity="center"
+            android:paddingLeft="4dp"
+            android:paddingRight="4dp"
+            android:paddingTop="1dp"
+            android:paddingBottom="1dp"
+            android:background="@drawable/kitten_widget_badge_bg"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="3"
+            android:textColor="#6E4938"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </FrameLayout>
+</FrameLayout>

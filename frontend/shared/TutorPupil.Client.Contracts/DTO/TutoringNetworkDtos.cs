@@ -39,7 +39,11 @@ public sealed record ActiveTutorDto(
     string Name,
     string Bio,
     IReadOnlyList<string> Levels,
-    int ConversationId);
+    int ConversationId)
+{
+    /// <summary>Уровни одной строкой для отображения в карточке.</summary>
+    public string LevelsText => string.Join(", ", Levels);
+}
 
 public sealed record ActiveStudentDto(
     int PupilId,
@@ -60,7 +64,7 @@ public sealed record StudentRequestDto(
     DateTime CreatedAt,
     DateTime? RespondedAt);
 
-public sealed record ForgotPasswordResponse(string Message, string? DevResetLink);
+public sealed record ForgotPasswordResponse(string Message);
 
 public sealed record PasswordResetJournalDto(
     int Id,

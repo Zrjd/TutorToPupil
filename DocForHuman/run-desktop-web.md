@@ -19,6 +19,8 @@
   если демон не работает, и ждёт статус `Healthy`.
 - Локальный `Backend/src/TutorPupil.Api/appsettings.Development.json` с
   `Jwt:Key`, `Jwt:Issuer` и строкой подключения. Файл не хранится в git.
+- Mailpit для писем: контейнер `tutorpupil_mailpit`. Задача `mailpit-up`
+  запускает его перед API.
 
 ## 2. Бэкенд (API)
 
@@ -30,13 +32,33 @@
 dotnet run --project Backend/src/TutorPupil.Api
 ```
 
-API слушает `http://localhost:5555`, Swagger — на
-`http://localhost:5555/swagger`. API должен быть запущен до проверки клиентов.
+API слушает `http://localhost:5055`, Swagger — на
+`http://localhost:5055/swagger`. API должен быть запущен до проверки клиентов.
+
+Из терминала сначала поднимите Mailpit, если запускаете API без VS Code:
+
+```bash
+docker compose -f Backend/docker-compose.yml up -d mailpit
+dotnet run --project Backend/src/TutorPupil.Api
+```
+
+### Письма и Mailpit
+
+В режиме разработки письма восстановления пароля уходят в Mailpit:
+SMTP — `localhost:1025`, веб-интерфейс — `http://localhost:8025`.
+Профили запуска API уже содержат настройки Mailpit без SSL и авторизации.
+В VS Code профиль `Backend (API)` запускает `mailpit-up` автоматически.
+Ссылку на сброс пароля API в ответе не возвращает — её нужно открыть в письме
+в Mailpit.
 
 ## 3. Web (Blazor WASM)
 
 В VS Code выберите **Web (Blazor WASM)** и нажмите `F5`. Клиент откроется на
 `http://localhost:5123`.
+
+Профиль `Web (Blazor WASM, full)` запускает только Web-клиент без API. Для
+проверки писем используйте `Web + Backend` или сначала запустите
+`Backend (API)`.
 
 Из терминала:
 
@@ -49,7 +71,7 @@ dotnet run --project frontend/web/TutorPupil.Web.Client
 
 ```json
 {
-  "ApiBaseUrl": "http://localhost:5555"
+  "ApiBaseUrl": "http://localhost:5055"
 }
 ```
 
@@ -78,7 +100,7 @@ dotnet build frontend/mobile/TutorPupil.Maui/TutorPupil.Maui.csproj \
 ### Адрес API
 
 `MauiProgram.cs` читает переменную окружения `TUTORPUPIL_API_BASE_URL`, а без
-неё на Windows использует `http://localhost:5555`:
+неё на Windows использует `http://localhost:5055`:
 
 ```csharp
 var configured = Environment.GetEnvironmentVariable("TUTORPUPIL_API_BASE_URL");
@@ -88,8 +110,8 @@ if (!string.IsNullOrWhiteSpace(configured))
 }
 
 return DeviceInfo.Platform == DevicePlatform.Android
-    ? "http://10.0.2.2:5555"
-    : "http://localhost:5555";
+    ? "http://10.0.2.2:5055"
+    : "http://localhost:5055";
 ```
 
 Конфигурация `Desktop (MAUI Windows)` не задаёт `env`: расширение .NET MAUI
@@ -113,13 +135,15 @@ return DeviceInfo.Platform == DevicePlatform.Android
 |---|---|---|
 | Окно MAUI не открывается | не установлен workload | `dotnet workload install maui-windows` |
 | Ошибка target framework | нет Windows-таргета в `.csproj` | проверить `net10.0-windows10.0.19041.0` |
-| Desktop: нет связи с API | API не запущен или другой адрес | проверить `http://localhost:5555` в `MauiProgram.cs` |
+| Desktop: нет связи с API | API не запущен или другой адрес | проверить `http://localhost:5055` в `MauiProgram.cs` |
 | Desktop: connection refused | API не запущен | запустить **Backend (API)** |
 | Web: 404 на `/api/...` | неверный `ApiBaseUrl` | проверить `wwwroot/appsettings.Development.json` |
 | Web: CORS-ошибка | origin не в списке | добавить `http://localhost:5123` в `Cors:AllowedOrigins` |
 | `docker-start` падает по таймауту | демон не поднялся за 180 секунд | запустить Docker Desktop вручную и повторить `F5` |
-| `port 5555 already in use` | API уже запущен | остановить лишнюю сессию |
+| `port 5055 already in use` | API уже запущен | остановить лишнюю сессию |
 | API: 401/403 | нет токена или роль не совпадает | войти под нужной ролью (Tutor/Pupil) |
+| Письмо восстановления не приходит | Mailpit не запущен или API запущен в `Production` | проверить `http://localhost:8025` и вкладку «Журнал» сброса пароля |
+| `http://localhost:8025` недоступен | контейнер `mailpit` не запущен | `docker compose -f Backend/docker-compose.yml up -d mailpit` |
 
 ## 7. Связанные инструкции
 

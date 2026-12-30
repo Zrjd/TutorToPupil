@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="kitten_widget_surface">#EB2B211C</color>
+  <color name="kitten_widget_text">#FFF3E1</color>
+</resources>

@@ -22,7 +22,7 @@ public sealed record AssignmentKittenState(
 public static class PupilAssignmentProgress
 {
     public static bool IsComplete(PupilAssignmentListItemDto assignment) =>
-        assignment.BestScore.HasValue && assignment.BestScore.Value == assignment.MaxScore;
+        assignment.BestScore.HasValue;
 
     public static int CountUnfinished(IEnumerable<PupilAssignmentListItemDto> assignments) =>
         assignments.Count(a => !a.IsSelfAssigned && !IsComplete(a));
@@ -61,5 +61,39 @@ public static class PupilAssignmentProgress
             I18n.T("kitten.done"),
             I18n.T("kitten.aria.happy"),
             "0");
+    }
+
+    /// <summary>
+    /// Правило виджета на домашнем экране: без входа или вне роли ученика котёнок радуется,
+    /// при ошибке загрузки остаётся последнее удачное состояние, без кэша он спит.
+    /// </summary>
+    public static AssignmentKittenState GetWidgetState(
+        bool isSignedIn,
+        bool isPupil,
+        IReadOnlyList<PupilAssignmentListItemDto>? assignments,
+        AssignmentKittenMood? previousMood = null,
+        string? previousBadge = null)
+    {
+        if (!isSignedIn || !isPupil)
+        {
+            return GetState(Array.Empty<PupilAssignmentListItemDto>());
+        }
+
+        if (assignments is not null)
+        {
+            return GetState(assignments);
+        }
+
+        if (previousMood.HasValue)
+        {
+            return new AssignmentKittenState(
+                previousMood.Value,
+                null,
+                string.Empty,
+                string.Empty,
+                previousBadge ?? string.Empty);
+        }
+
+        return GetState(null);
     }
 }

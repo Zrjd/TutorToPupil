@@ -18,11 +18,22 @@
     <WindowsPackageType>None</WindowsPackageType>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
     <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+    <ApplicationIcon Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">Resources\AppIcons\windows\kitten-happy.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+    <Content Include="Resources\AppIcons\windows\kitten-happy.ico" Link="AppIcons\kitten-happy.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Resources\AppIcons\windows\kitten-thoughtful.ico" Link="AppIcons\kitten-thoughtful.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Resources\AppIcons\windows\kitten-sleeping.ico" Link="AppIcons\kitten-sleeping.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 
   <!-- ИСПРАВЛЕНИЕ 1: Явное подключение пакета MAUI (убирает warning MA002) -->
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.130" />
+  </ItemGroup>
+
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <PackageReference Include="Xamarin.AndroidX.Work.Runtime" Version="2.9.1.1" />
   </ItemGroup>
 
   <!-- ИСПРАВЛЕНИЕ 3: Временно закомментированы отсутствующие иконки (убирает error MSB3954) -->

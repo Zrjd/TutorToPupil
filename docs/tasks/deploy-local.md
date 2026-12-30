@@ -22,7 +22,8 @@ docker compose -f Backend/docker-compose.yml up --build
 Expected services:
 
 - `tutorpupil_db` on `localhost:5433`,
-- `tutorpupil_api` on `localhost:5001`,
+- `tutorpupil_mailpit`: SMTP on `localhost:1025`, web UI on `http://localhost:8025`,
+- `tutorpupil_api` on `localhost:5001` with `ASPNETCORE_ENVIRONMENT=Development`,
 - `tutorpupil_web` on `localhost:5123`.
 
 The web container serves the Blazor WASM client through nginx and proxies `/api/`
@@ -36,8 +37,8 @@ Check the API:
 curl http://localhost:5001/swagger/v1/swagger.json
 ```
 
-Swagger UI is enabled only in Development. The compose service sets
-`ASPNETCORE_ENVIRONMENT=Production`, so the JSON is available but the UI is not.
+Swagger UI is enabled because the compose service sets
+`ASPNETCORE_ENVIRONMENT=Development`. Open `http://localhost:5001/`.
 
 ## Migrations
 
@@ -68,22 +69,36 @@ Add `-v` to `down` only when you intend to delete the database volume.
 
 ## Password recovery and admin bootstrap
 
-For local SMTP testing, set non-secret variables in the environment and keep
+The local Compose stack sends password reset emails to Mailpit. Open
+`http://localhost:8025` to read the email and follow the reset link.
+
+If you run the API on the host with `dotnet run`, start only Mailpit:
+
+```bash
+docker compose -f Backend/docker-compose.yml up -d mailpit
+dotnet run --project Backend/src/TutorPupil.Api
+```
+
+The `http`, `https` and `IIS Express` launch profiles in
+`Backend/src/TutorPupil.Api/Properties/launchSettings.json` point the API to
+`localhost:1025` with SSL disabled and no credentials, matching Mailpit.
+
+In VS Code use the `Web + Backend` launch configuration. It starts Mailpit,
+PostgreSQL and the API, and passes the Mailpit SMTP settings to the API.
+`Web (Blazor WASM, full)` starts only the web client and does not start the API.
+
+For admin bootstrap, set non-secret variables in the environment and keep
 credentials out of tracked files, for example:
 
 ```bash
-export Smtp__Host=smtp.example.org
-export Smtp__FromEmail=noreply@example.org
-export Smtp__UserName=...
-export Smtp__Password=...
 export PasswordReset__WebPublicUrl=http://localhost:5123
 export Admin__Email=admin@example.org
 export Admin__Password=...
 ```
 
-In `Development` the forgot-password response includes a one-time reset link, so
-SMTP is optional for local UI checks. In production the link is only sent by
-SMTP and never returned by the API. See `docs/deployment.md` for the full list.
+`POST /api/auth/forgot-password` always sends the reset link by SMTP and never
+returns it in the response. In production the link is sent by the hosting SMTP
+server. See `docs/deployment.md` for the full variable list.
 
 ## Kubernetes
 

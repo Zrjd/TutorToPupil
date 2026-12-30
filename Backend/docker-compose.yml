@@ -19,7 +19,15 @@ services:
       timeout: 5s
       retries: 5
 
-  # 2. Наш API
+  # 2. Локальный SMTP-эмулятор: SMTP на 1025, веб-интерфейс на 8025
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: tutorpupil_mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  # 3. Наш API
   api:
     build:
       context: .
@@ -30,17 +38,25 @@ services:
     environment:
       # ВАЖНО: Здесь Host=db, а не localhost! Потому что они в одной Docker-сети
       - ConnectionStrings__DefaultConnection=Host=db;Port=5432;Database=tutor_pupil_db;Username=postgres;Password=postgres
-      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_ENVIRONMENT=Development
       - Jwt__Key=YourSuperSecretKeyThatShouldBeAtLeast32CharactersLong!
       - Jwt__Issuer=TutorPupilApi
       - MediaStorage__RootPath=/app/media
+      - Smtp__Host=mailpit
+      - Smtp__Port=1025
+      - Smtp__FromEmail=noreply@tutorpupil.local
+      - Smtp__FromName=TutorPupil
+      - Smtp__EnableSsl=false
+      - PasswordReset__WebPublicUrl=http://localhost:5123
     volumes:
       - media_data:/app/media # Загруженные картинки слов должны переживать перезапуск контейнера
     depends_on:
       db:
         condition: service_healthy # API подождёт, пока БД полностью не запустится
+      mailpit:
+        condition: service_started
 
-  # 3. Наш фронтенд (Blazor WASM + nginx)
+  # 4. Наш фронтенд (Blazor WASM + nginx)
   web:
     build:
       context: ../frontend

@@ -130,6 +130,12 @@ public partial class MyTeachersViewModel : BaseListViewModel<ActiveTutorDto>
                 AssignmentState = assignments.IsSuccess && assignments.Value is not null
                     ? PupilAssignmentProgress.GetState(assignments.Value)
                     : PupilAssignmentProgress.GetState(null);
+#if WINDOWS
+                if (assignments.IsSuccess && assignments.Value is not null)
+                {
+                    KittenStatusMonitor.ReportAssignments(assignments.Value);
+                }
+#endif
             }
             catch (Exception ex)
             {
