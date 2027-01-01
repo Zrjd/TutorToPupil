@@ -34,8 +34,8 @@ namespace TutorPupil.Application.Services
             foreach (var answer in request.Answers)
             {
                 var given = answer.GivenText.Trim();
-                var correct = string.Equals(
-                    given, byId[answer.ItemId].Translation.Trim(), StringComparison.OrdinalIgnoreCase);
+                var correct = byId[answer.ItemId].Translations.Any(t =>
+                    string.Equals(given, t.Trim(), StringComparison.OrdinalIgnoreCase));
                 checks.Add(new AnswerCheckDto(answer.ItemId, given, correct));
             }
 

@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace TutorPupil.Client.Contracts.DTO;
 
 /// <summary>Словарная запись, доступная преподавателю.</summary>
@@ -6,7 +8,7 @@ namespace TutorPupil.Client.Contracts.DTO;
 /// <param name="SourceLanguage">Код языка оригинала по ISO 639-1.</param>
 /// <param name="TargetLanguage">Код языка перевода по ISO 639-1.</param>
 /// <param name="Word">Слово.</param>
-/// <param name="Translation">Перевод слова.</param>
+/// <param name="Translations">Правильные варианты перевода слова.</param>
 /// <param name="ImageMediaFileId">Идентификатор загруженной картинки.</param>
 /// <param name="ExternalImageUrl">Внешний URL картинки.</param>
 /// <param name="CreatedAt">Время создания в UTC.</param>
@@ -30,8 +32,8 @@ public record DictionaryEntryDto
     /// <summary>Слово.</summary>
     public string Word { get; set; } = string.Empty;
 
-    /// <summary>Перевод слова.</summary>
-    public string Translation { get; set; } = string.Empty;
+    /// <summary>Правильные варианты перевода слова.</summary>
+    public List<string> Translations { get; set; } = new();
 
     /// <summary>Идентификатор загруженной картинки.</summary>
     public int? ImageMediaFileId { get; set; }
@@ -50,4 +52,8 @@ public record DictionaryEntryDto
 
     /// <summary>Признак общей записи.</summary>
     public bool IsShared { get; set; }
+
+    /// <summary>Варианты перевода одной строкой для отображения.</summary>
+    [JsonIgnore]
+    public string TranslationsText => string.Join(", ", Translations);
 }

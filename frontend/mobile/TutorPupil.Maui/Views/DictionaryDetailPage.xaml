@@ -15,32 +15,45 @@
     <ScrollView>
         <VerticalStackLayout Spacing="20" Padding="20,24" MaximumWidthRequest="600" HorizontalOptions="Fill">
 
-            <Label Text="{loc:Translate 'Словарная запись'}" Style="{StaticResource PageTitle}" />
+            <Label Text="{Binding Title}" Style="{StaticResource PageTitle}" />
 
             <Frame>
                 <VerticalStackLayout Spacing="6">
                     <Label Text="{loc:Translate 'Языки'}" Style="{StaticResource SectionTitle}" />
-                    <Entry Text="{Binding SourceLanguage}" Placeholder="{loc:Translate 'Язык оригинала (ISO)'}">
-                        <Entry.Behaviors>
-                            <behaviors:ScrollToFocusedBehavior />
-                        </Entry.Behaviors>
-                    </Entry>
-                    <Entry Text="{Binding TargetLanguage}" Placeholder="{loc:Translate 'Язык перевода (ISO)'}">
-                        <Entry.Behaviors>
-                            <behaviors:ScrollToFocusedBehavior />
-                        </Entry.Behaviors>
-                    </Entry>
-                    <Label Text="{loc:Translate 'Перевод'}" Style="{StaticResource SectionTitle}" Margin="0,10,0,0" />
+                    <Picker ItemsSource="{Binding LanguageLabels}" SelectedItem="{Binding SelectedSourceLanguage}" />
+                    <Picker ItemsSource="{Binding LanguageLabels}" SelectedItem="{Binding SelectedTargetLanguage}" />
+                    <Label Text="{loc:Translate 'Слово'}" Style="{StaticResource SectionTitle}" Margin="0,10,0,0" />
                     <Entry Text="{Binding Word}" Placeholder="{loc:Translate 'Слово'}">
                         <Entry.Behaviors>
                             <behaviors:ScrollToFocusedBehavior />
                         </Entry.Behaviors>
                     </Entry>
-                    <Entry Text="{Binding Translation}" Placeholder="{loc:Translate 'Перевод'}">
-                        <Entry.Behaviors>
-                            <behaviors:ScrollToFocusedBehavior />
-                        </Entry.Behaviors>
-                    </Entry>
+                    <Label Text="{loc:Translate 'Варианты перевода'}" Style="{StaticResource SectionTitle}" Margin="0,10,0,0" />
+                    <FlexLayout Wrap="Wrap" Direction="Row" BindableLayout.ItemsSource="{Binding Translations}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TranslationVariantItem">
+                                <Frame Padding="10,4" Margin="0,0,6,6" HasShadow="False" CornerRadius="12"
+                                       BackgroundColor="{DynamicResource SurfaceMutedColor}">
+                                    <HorizontalStackLayout Spacing="6">
+                                        <Label Text="{Binding Text}" VerticalOptions="Center" />
+                                        <Button Text="×" Command="{Binding RemoveCommand}"
+                                                Padding="0" WidthRequest="32" HeightRequest="32"
+                                                BackgroundColor="{DynamicResource DangerColor}" />
+                                    </HorizontalStackLayout>
+                                </Frame>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Entry Grid.Column="0" Text="{Binding TranslationDraft}"
+                               Placeholder="{loc:Translate 'Вариант перевода'}"
+                               ReturnCommand="{Binding AddTranslationCommand}">
+                            <Entry.Behaviors>
+                                <behaviors:ScrollToFocusedBehavior />
+                            </Entry.Behaviors>
+                        </Entry>
+                        <Button Grid.Column="1" Text="{loc:Translate 'Добавить'}" Command="{Binding AddTranslationCommand}" />
+                    </Grid>
                 </VerticalStackLayout>
             </Frame>
 

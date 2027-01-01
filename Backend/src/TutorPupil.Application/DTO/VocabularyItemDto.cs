@@ -5,7 +5,7 @@ namespace TutorPupil.Application.DTO
     /// <param name="ExerciseId">Идентификатор упражнения.</param>
     /// <param name="Order">Порядок в упражнении, начиная с 1.</param>
     /// <param name="Word">Слово.</param>
-    /// <param name="Translation">Перевод слова.</param>
+    /// <param name="Translations">Правильные варианты перевода слова.</param>
     /// <param name="ImageMediaFileId">Идентификатор загруженной картинки; задан не более чем один источник картинки.</param>
     /// <param name="ExternalImageUrl">Внешний URL картинки; задан не более чем один источник картинки.</param>
     /// <param name="ImageUrl">URL для показа картинки: внешний адрес или публичный путь загруженного файла.</param>
@@ -14,7 +14,7 @@ namespace TutorPupil.Application.DTO
         int ExerciseId,
         int Order,
         string Word,
-        string Translation,
+        IReadOnlyList<string> Translations,
         int? ImageMediaFileId,
         string? ExternalImageUrl,
         string? ImageUrl = null

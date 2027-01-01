@@ -64,7 +64,7 @@ public class DictionaryControllerTests : IClassFixture<ApiFactory>
             sourceLanguage = "EN",
             targetLanguage = "RU",
             word = "cat",
-            translation = "кошка",
+            translations = new[] { "кошка" },
             imageMediaFileId = (int?)null,
             externalImageUrl = "https://example.com/cat.png"
         });
@@ -89,12 +89,47 @@ public class DictionaryControllerTests : IClassFixture<ApiFactory>
             sourceLanguage = "e",
             targetLanguage = "ru",
             word = "cat",
-            translation = "кошка",
+            translations = new[] { "кошка" },
             imageMediaFileId = (int?)null,
             externalImageUrl = (string?)null
         });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetById_returns_created_entry_with_translations()
+    {
+        Authorize("Tutor");
+
+        var created = await _client.PostAsJsonAsync("/api/dictionary", new
+        {
+            sourceLanguage = "en",
+            targetLanguage = "ru",
+            word = "dog",
+            translations = new[] { "собака", "пёс" },
+            imageMediaFileId = (int?)null,
+            externalImageUrl = (string?)null
+        });
+        var createdBody = await created.Content.ReadFromJsonAsync<JsonElement>();
+        var id = createdBody.GetProperty("id").GetInt32();
+
+        var response = await _client.GetAsync($"/api/dictionary/{id}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var entry = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("dog", entry.GetProperty("word").GetString());
+        Assert.Equal(new[] { "собака", "пёс" }, entry.GetProperty("translations").EnumerateArray().Select(t => t.GetString()).ToArray());
+    }
+
+    [Fact]
+    public async Task GetById_missing_entry_returns_404()
+    {
+        Authorize("Tutor");
+
+        var response = await _client.GetAsync("/api/dictionary/9999");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Fact]
@@ -107,7 +142,7 @@ public class DictionaryControllerTests : IClassFixture<ApiFactory>
             sourceLanguage = "en",
             targetLanguage = "ru",
             word = "cat",
-            translation = "кошка",
+            translations = new[] { "кошка" },
             imageMediaFileId = (int?)null,
             externalImageUrl = (string?)null
         });
@@ -148,7 +183,7 @@ public class DictionaryControllerTests : IClassFixture<ApiFactory>
             SourceLanguage = "en",
             TargetLanguage = "ru",
             Word = "shared-cat",
-            Translation = "общая кошка",
+            Translations = new List<DictionaryEntryTranslationEntity> { new() { Text = "общая кошка", Ordinal = 1 } },
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         };

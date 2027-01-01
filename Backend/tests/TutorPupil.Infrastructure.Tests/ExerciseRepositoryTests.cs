@@ -42,8 +42,8 @@ public class ExerciseRepositoryTests
             "Animals",
             new List<CreateVocabularyItemRequest>
             {
-                new("cat", "кошка", null, "https://example.com/cat.png"),
-                new("dog", "собака", 3, null)
+                new("cat", new[] { "кошка" }, null, "https://example.com/cat.png"),
+                new("dog", new[] { "собака" }, 3, null)
             }));
 
         Assert.True(created.IsSuccess);
@@ -65,7 +65,7 @@ public class ExerciseRepositoryTests
 
         var created = await repository.CreateVocabularyAsync(999, new CreateVocabularyExerciseRequest(
             "Animals",
-            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+            new List<CreateVocabularyItemRequest> { new("cat", new[] { "кошка" }, null, null) }));
 
         Assert.Equal(ServiceErrorKind.Forbidden, created.Error);
         Assert.Equal(0, await _db.Exercises.CountAsync());
@@ -180,7 +180,7 @@ public class ExerciseRepositoryTests
 
         await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
             "Animals",
-            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+            new List<CreateVocabularyItemRequest> { new("cat", new[] { "кошка" }, null, null) }));
 
         var archived = await repository.CreateGapFillAsync(UserId, new CreateGapFillExerciseRequest(
             "Old",
@@ -216,8 +216,8 @@ public class ExerciseRepositoryTests
             "Animals",
             new List<CreateVocabularyItemRequest>
             {
-                new("cat", "кошка", null, null),
-                new("dog", "собака", null, null)
+                new("cat", new[] { "кошка" }, null, null),
+                new("dog", new[] { "собака" }, null, null)
             }));
 
         var detail = await repository.GetDetailAsync(UserId, created.Value!.Id);
@@ -291,7 +291,7 @@ public class ExerciseRepositoryTests
             SourceLanguage = "en",
             TargetLanguage = "ru",
             Word = "cat",
-            Translation = "кошка",
+            Translations = new List<DictionaryEntryTranslationEntity> { new() { Text = "кошка", Ordinal = 1 } },
             ExternalImageUrl = "https://example.com/cat.png",
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
@@ -302,7 +302,7 @@ public class ExerciseRepositoryTests
             SourceLanguage = "en",
             TargetLanguage = "ru",
             Word = "dog",
-            Translation = "собака",
+            Translations = new List<DictionaryEntryTranslationEntity> { new() { Text = "собака", Ordinal = 1 } },
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         };
@@ -315,7 +315,7 @@ public class ExerciseRepositoryTests
             {
                 new(null, null, null, null, shared.Id),
                 new(null, null, null, null, own.Id),
-                new("bird", "птица", null, null)
+                new("bird", new[] { "птица" }, null, null)
             },
             "en",
             "ru"));
@@ -327,7 +327,7 @@ public class ExerciseRepositoryTests
         var items = await _db.VocabularyItems.OrderBy(i => i.Order).ToListAsync();
         Assert.Equal(new[] { "cat", "dog", "bird" }, items.Select(i => i.Word));
         Assert.Equal("https://example.com/cat.png", items[0].ExternalImageUrl);
-        Assert.Equal("кошка", items[0].Translation);
+        Assert.Equal("кошка", _db.VocabularyItemTranslations.Where(t => t.VocabularyItemId == items[0].Id).Select(t => t.Text).Single());
     }
 
     [Fact]
@@ -369,7 +369,7 @@ public class ExerciseRepositoryTests
             "Animals",
             new List<CreateVocabularyItemRequest>
             {
-                new("cat", "кошка", media.Id, null)
+                new("cat", new[] { "кошка" }, media.Id, null)
             }));
 
         Assert.True(created.IsSuccess);
@@ -405,7 +405,7 @@ public class ExerciseRepositoryTests
             "Animals",
             new List<CreateVocabularyItemRequest>
             {
-                new("cat", "кошка", media.Id, null)
+                new("cat", new[] { "кошка" }, media.Id, null)
             }));
 
         Assert.Equal(ServiceErrorKind.NotFound, created.Error);
@@ -432,13 +432,13 @@ public class ExerciseRepositoryTests
 
         var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
             "Animals",
-            new List<CreateVocabularyItemRequest> { new("cat", "кошка", media.Id, null) }));
+            new List<CreateVocabularyItemRequest> { new("cat", new[] { "кошка" }, media.Id, null) }));
         Assert.True(created.IsSuccess);
 
         var cleared = await repository.UpdateVocabularyAsync(UserId, created.Value!.Id,
             new CreateVocabularyExerciseRequest(
                 "Animals",
-                new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+                new List<CreateVocabularyItemRequest> { new("cat", new[] { "кошка" }, null, null) }));
         Assert.True(cleared.IsSuccess);
         var item = Assert.Single(await _db.VocabularyItems.ToListAsync());
         Assert.Null(item.ImageMediaFileId);
@@ -449,7 +449,7 @@ public class ExerciseRepositoryTests
                 "Animals",
                 new List<CreateVocabularyItemRequest>
                 {
-                    new("cat", "кошка", null, "https://example.com/cat.png")
+                    new("cat", new[] { "кошка" }, null, "https://example.com/cat.png")
                 }));
         Assert.True(replaced.IsSuccess);
         item = Assert.Single(await _db.VocabularyItems.ToListAsync());
@@ -465,7 +465,7 @@ public class ExerciseRepositoryTests
 
         var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
             "Animals",
-            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) },
+            new List<CreateVocabularyItemRequest> { new("cat", new[] { "кошка" }, null, null) },
             "en",
             "ru"));
 
@@ -474,9 +474,9 @@ public class ExerciseRepositoryTests
                 "Weather",
                 new List<CreateVocabularyItemRequest>
                 {
-                    new("rain", "дождь", null, "https://example.com/rain.png"),
-                    new("snow", "снег", null, null),
-                    new("wind", "ветер", null, null)
+                    new("rain", new[] { "дождь" }, null, "https://example.com/rain.png"),
+                    new("snow", new[] { "снег" }, null, null),
+                    new("wind", new[] { "ветер" }, null, null)
                 },
                 "DE",
                 "RU"));
@@ -504,14 +504,14 @@ public class ExerciseRepositoryTests
             "Animals",
             new List<CreateVocabularyItemRequest>
             {
-                new("cat", "кошка", null, null),
-                new("dog", "собака", null, null)
+                new("cat", new[] { "кошка" }, null, null),
+                new("dog", new[] { "собака" }, null, null)
             }));
 
         var updated = await repository.UpdateVocabularyAsync(UserId, created.Value!.Id,
             new CreateVocabularyExerciseRequest(
                 "Animals",
-                new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+                new List<CreateVocabularyItemRequest> { new("cat", new[] { "кошка" }, null, null) }));
 
         Assert.True(updated.IsSuccess);
         var item = Assert.Single(await _db.VocabularyItems.ToListAsync());
@@ -527,12 +527,12 @@ public class ExerciseRepositoryTests
 
         var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
             "Animals",
-            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+            new List<CreateVocabularyItemRequest> { new("cat", new[] { "кошка" }, null, null) }));
 
         var updated = await repository.UpdateVocabularyAsync(999, created.Value!.Id,
             new CreateVocabularyExerciseRequest(
                 "Weather",
-                new List<CreateVocabularyItemRequest> { new("rain", "дождь", null, null) }));
+                new List<CreateVocabularyItemRequest> { new("rain", new[] { "дождь" }, null, null) }));
 
         Assert.Equal(ServiceErrorKind.Forbidden, updated.Error);
     }
@@ -545,7 +545,7 @@ public class ExerciseRepositoryTests
 
         var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
             "Animals",
-            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+            new List<CreateVocabularyItemRequest> { new("cat", new[] { "кошка" }, null, null) }));
         _db.Tutors.Add(new TutorEntity { Name = "Bob", Subject = "German", UserId = 999 });
         await _db.SaveChangesAsync();
 
@@ -561,7 +561,7 @@ public class ExerciseRepositoryTests
 
         var request = new CreateVocabularyExerciseRequest(
             "Weather",
-            new List<CreateVocabularyItemRequest> { new("rain", "дождь", null, null) });
+            new List<CreateVocabularyItemRequest> { new("rain", new[] { "дождь" }, null, null) });
 
         var foreign = await repository.UpdateVocabularyAsync(999, created.Value!.Id, request);
         var wrongType = await repository.UpdateVocabularyAsync(UserId, gapFill!.Id, request);
@@ -578,7 +578,7 @@ public class ExerciseRepositoryTests
 
         var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
             "Animals",
-            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+            new List<CreateVocabularyItemRequest> { new("cat", new[] { "кошка" }, null, null) }));
         _db.Assignments.Add(new AssignmentEntity
         {
             ExerciseId = created.Value!.Id,
@@ -591,7 +591,7 @@ public class ExerciseRepositoryTests
         var updated = await repository.UpdateVocabularyAsync(UserId, created.Value.Id,
             new CreateVocabularyExerciseRequest(
                 "Weather",
-                new List<CreateVocabularyItemRequest> { new("rain", "дождь", null, null) }));
+                new List<CreateVocabularyItemRequest> { new("rain", new[] { "дождь" }, null, null) }));
 
         Assert.Equal(ServiceErrorKind.Conflict, updated.Error);
         Assert.Equal("cat", Assert.Single(await _db.VocabularyItems.ToListAsync()).Word);
@@ -609,7 +609,7 @@ public class ExerciseRepositoryTests
             SourceLanguage = "en",
             TargetLanguage = "ru",
             Word = "cat",
-            Translation = "кошка",
+            Translations = new List<DictionaryEntryTranslationEntity> { new() { Text = "кошка", Ordinal = 1 } },
             ExternalImageUrl = "https://example.com/cat.png",
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
@@ -619,7 +619,7 @@ public class ExerciseRepositoryTests
 
         var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
             "Animals",
-            new List<CreateVocabularyItemRequest> { new("dog", "собака", null, null) }));
+            new List<CreateVocabularyItemRequest> { new("dog", new[] { "собака" }, null, null) }));
 
         var updated = await repository.UpdateVocabularyAsync(UserId, created.Value!.Id,
             new CreateVocabularyExerciseRequest(
@@ -629,7 +629,7 @@ public class ExerciseRepositoryTests
         Assert.True(updated.IsSuccess);
         var item = Assert.Single(await _db.VocabularyItems.ToListAsync());
         Assert.Equal("cat", item.Word);
-        Assert.Equal("кошка", item.Translation);
+        Assert.Equal("кошка", _db.VocabularyItemTranslations.Where(t => t.VocabularyItemId == item.Id).Select(t => t.Text).Single());
         Assert.Equal("https://example.com/cat.png", item.ExternalImageUrl);
 
         var unavailable = await repository.UpdateVocabularyAsync(UserId, created.Value.Id,
@@ -771,7 +771,7 @@ public class ExerciseRepositoryTests
             }));
         var vocabulary = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
             "Animals",
-            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+            new List<CreateVocabularyItemRequest> { new("cat", new[] { "кошка" }, null, null) }));
         _db.Tutors.Add(new TutorEntity { Name = "Bob", Subject = "German", UserId = 999 });
         await _db.SaveChangesAsync();
 
@@ -935,7 +935,7 @@ public class ExerciseRepositoryTests
             }));
         var vocabulary = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
             "Animals",
-            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+            new List<CreateVocabularyItemRequest> { new("cat", new[] { "кошка" }, null, null) }));
         _db.Tutors.Add(new TutorEntity { Name = "Bob", Subject = "German", UserId = 999 });
         await _db.SaveChangesAsync();
 
@@ -994,7 +994,7 @@ public class ExerciseRepositoryTests
 
         var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
             "Animals",
-            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+            new List<CreateVocabularyItemRequest> { new("cat", new[] { "кошка" }, null, null) }));
 
         var archived = await repository.ArchiveAsync(UserId, created.Value!.Id);
         var again = await repository.ArchiveAsync(UserId, created.Value.Id);
@@ -1014,7 +1014,7 @@ public class ExerciseRepositoryTests
 
         var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
             "Animals",
-            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+            new List<CreateVocabularyItemRequest> { new("cat", new[] { "кошка" }, null, null) }));
         var id = created.Value!.Id;
 
         var active = await repository.UnarchiveAsync(UserId, id);
@@ -1038,7 +1038,7 @@ public class ExerciseRepositoryTests
 
         var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
             "Animals",
-            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+            new List<CreateVocabularyItemRequest> { new("cat", new[] { "кошка" }, null, null) }));
         _db.Tutors.Add(new TutorEntity { Name = "Bob", Subject = "German", UserId = 999 });
         await _db.SaveChangesAsync();
 
@@ -1059,7 +1059,7 @@ public class ExerciseRepositoryTests
 
         var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
             "Animals",
-            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+            new List<CreateVocabularyItemRequest> { new("cat", new[] { "кошка" }, null, null) }));
         _db.Assignments.Add(new AssignmentEntity
         {
             ExerciseId = created.Value!.Id,
@@ -1084,7 +1084,7 @@ public class ExerciseRepositoryTests
 
         var created = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
             "Animals",
-            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+            new List<CreateVocabularyItemRequest> { new("cat", new[] { "кошка" }, null, null) }));
         var id = created.Value!.Id;
         _db.Tutors.Add(new TutorEntity { Name = "Bob", Subject = "German", UserId = 999 });
         await _db.SaveChangesAsync();
@@ -1125,13 +1125,13 @@ public class ExerciseRepositoryTests
 
         var pub = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
             "Farm Animals",
-            new List<CreateVocabularyItemRequest> { new("cat", "кошка", null, null) }));
+            new List<CreateVocabularyItemRequest> { new("cat", new[] { "кошка" }, null, null) }));
         var priv = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
             "Private Words",
-            new List<CreateVocabularyItemRequest> { new("dog", "собака", null, null) }));
+            new List<CreateVocabularyItemRequest> { new("dog", new[] { "собака" }, null, null) }));
         var arch = await repository.CreateVocabularyAsync(UserId, new CreateVocabularyExerciseRequest(
             "Old Farm",
-            new List<CreateVocabularyItemRequest> { new("cow", "корова", null, null) }));
+            new List<CreateVocabularyItemRequest> { new("cow", new[] { "корова" }, null, null) }));
 
         Assert.True((await repository.PublishAsync(UserId, pub.Value!.Id)).IsSuccess);
         Assert.True((await repository.PublishAsync(UserId, arch.Value!.Id)).IsSuccess);

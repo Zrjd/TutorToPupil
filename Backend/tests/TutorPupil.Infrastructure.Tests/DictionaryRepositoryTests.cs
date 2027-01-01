@@ -22,20 +22,39 @@ public class DictionaryRepositoryTests
         return (db, new DictionaryRepository(db), tutor);
     }
 
+    private static DictionaryEntryEntity Entry(
+        int? tutorId, string word, params string[] translations) =>
+        new()
+        {
+            TutorId = tutorId,
+            SourceLanguage = "en",
+            TargetLanguage = "ru",
+            Word = word,
+            Translations = translations
+                .Select((text, index) => new DictionaryEntryTranslationEntity
+                {
+                    Text = text,
+                    Ordinal = index + 1
+                })
+                .ToList(),
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
+        };
+
     [Fact]
-    public async Task CreateAsync_persists_entry_with_normalized_languages()
+    public async Task CreateAsync_persists_entry_with_normalized_languages_and_variants()
     {
         var (db, repository, _) = await CreateAsync();
         await using var _db = db;
 
         var result = await repository.CreateAsync(UserId, new CreateDictionaryEntryRequest(
-            "EN", "RU", " cat ", " кошка ", null, null));
+            "EN", "RU", " cat ", new[] { " кошка ", "кот", "кошка" }, null, null));
 
         Assert.True(result.IsSuccess);
         Assert.Equal("en", result.Value!.SourceLanguage);
         Assert.Equal("ru", result.Value.TargetLanguage);
         Assert.Equal("cat", result.Value.Word);
-        Assert.Equal("кошка", result.Value.Translation);
+        Assert.Equal(new[] { "кошка", "кот" }, result.Value.Translations);
         Assert.False(result.Value.IsShared);
     }
 
@@ -50,21 +69,9 @@ public class DictionaryRepositoryTests
         await _db.SaveChangesAsync();
 
         _db.DictionaryEntries.AddRange(
-            new DictionaryEntryEntity
-            {
-                TutorId = tutor.Id, SourceLanguage = "en", TargetLanguage = "ru",
-                Word = "own", Translation = "свой", CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow
-            },
-            new DictionaryEntryEntity
-            {
-                TutorId = null, SourceLanguage = "en", TargetLanguage = "ru",
-                Word = "shared", Translation = "общий", CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow
-            },
-            new DictionaryEntryEntity
-            {
-                TutorId = otherTutor.Id, SourceLanguage = "en", TargetLanguage = "ru",
-                Word = "foreign", Translation = "чужой", CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow
-            });
+            Entry(tutor.Id, "own", "свой"),
+            Entry(null, "shared", "общий"),
+            Entry(otherTutor.Id, "foreign", "чужой"));
         await _db.SaveChangesAsync();
 
         var result = await repository.GetAsync(UserId, null, null, null, false);
@@ -81,20 +88,24 @@ public class DictionaryRepositoryTests
         await using var _db = db;
 
         _db.DictionaryEntries.AddRange(
-            new DictionaryEntryEntity
-            {
-                TutorId = tutor.Id, SourceLanguage = "en", TargetLanguage = "ru",
-                Word = "cat", Translation = "кошка", CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow
-            },
+            Entry(tutor.Id, "cat", "кошка"),
             new DictionaryEntryEntity
             {
                 TutorId = tutor.Id, SourceLanguage = "de", TargetLanguage = "ru",
-                Word = "Katze", Translation = "кошка", CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow
+                Word = "Katze", Translations = new List<DictionaryEntryTranslationEntity>
+                {
+                    new() { Text = "кошка", Ordinal = 1 }
+                },
+                CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow
             },
             new DictionaryEntryEntity
             {
                 TutorId = tutor.Id, SourceLanguage = "en", TargetLanguage = "ru",
-                Word = "dog", Translation = "собака", IsArchived = true,
+                Word = "dog", Translations = new List<DictionaryEntryTranslationEntity>
+                {
+                    new() { Text = "собака", Ordinal = 1 }
+                },
+                IsArchived = true,
                 CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow
             });
         await _db.SaveChangesAsync();
@@ -102,10 +113,83 @@ public class DictionaryRepositoryTests
         var byLanguage = await repository.GetAsync(UserId, "EN", "ru", null, false);
         var archived = await repository.GetAsync(UserId, null, null, null, true);
         var byQuery = await repository.GetAsync(UserId, null, null, "кош", false);
+        var byTranslation = await repository.GetAsync(UserId, null, null, "собак", true);
 
         Assert.Equal(new[] { "cat" }, byLanguage.Value!.Select(e => e.Word));
         Assert.Equal(3, archived.Value!.Count);
         Assert.Equal(new[] { "cat", "Katze" }, byQuery.Value!.Select(e => e.Word).OrderBy(w => w));
+        Assert.Equal(new[] { "dog" }, byTranslation.Value!.Select(e => e.Word));
+    }
+
+    [Fact]
+    public async Task GetAsync_supports_scope_and_limit()
+    {
+        var (db, repository, tutor) = await CreateAsync();
+        await using var _db = db;
+
+        var otherTutor = new TutorEntity { Name = "Bob", Subject = "German", UserId = OtherUserId };
+        _db.Tutors.Add(otherTutor);
+        await _db.SaveChangesAsync();
+
+        _db.DictionaryEntries.AddRange(
+            Entry(tutor.Id, "own", "свой"),
+            Entry(null, "shared", "общий"),
+            Entry(otherTutor.Id, "foreign", "чужой"));
+        await _db.SaveChangesAsync();
+
+        var shared = await repository.GetAsync(UserId, null, null, null, false, "shared");
+        var personal = await repository.GetAsync(UserId, null, null, null, false, "personal");
+        var limited = await repository.GetAsync(UserId, null, null, null, false, "shared", 1);
+        var invalid = await repository.GetAsync(UserId, null, null, null, false, "unknown");
+
+        Assert.Equal(new[] { "shared" }, shared.Value!.Select(e => e.Word));
+        Assert.Equal(new[] { "own" }, personal.Value!.Select(e => e.Word));
+        Assert.Single(limited.Value!);
+        Assert.Equal(ServiceErrorKind.Conflict, invalid.Error);
+    }
+
+    [Fact]
+    public async Task GetByIdAsync_returns_own_and_shared_and_hides_foreign()
+    {
+        var (db, repository, tutor) = await CreateAsync();
+        await using var _db = db;
+
+        var otherTutor = new TutorEntity { Name = "Bob", Subject = "German", UserId = OtherUserId };
+        _db.Tutors.Add(otherTutor);
+        await _db.SaveChangesAsync();
+
+        var own = Entry(tutor.Id, "own", "own");
+        var shared = Entry(null, "shared", "shared");
+        var foreign = Entry(otherTutor.Id, "foreign", "foreign");
+        _db.DictionaryEntries.AddRange(own, shared, foreign);
+        await _db.SaveChangesAsync();
+
+        var ownResult = await repository.GetByIdAsync(UserId, own.Id);
+        var sharedResult = await repository.GetByIdAsync(UserId, shared.Id);
+        var foreignResult = await repository.GetByIdAsync(UserId, foreign.Id);
+
+        Assert.True(ownResult.IsSuccess);
+        Assert.False(ownResult.Value!.IsShared);
+        Assert.True(sharedResult.IsSuccess);
+        Assert.True(sharedResult.Value!.IsShared);
+        Assert.Equal(ServiceErrorKind.NotFound, foreignResult.Error);
+    }
+
+    [Fact]
+    public async Task UpdateAsync_replaces_translations()
+    {
+        var (db, repository, _) = await CreateAsync();
+        await using var _db = db;
+
+        var created = await repository.CreateAsync(UserId, new CreateDictionaryEntryRequest(
+            "en", "ru", "dog", new[] { "собака" }, null, null));
+
+        var updated = await repository.UpdateAsync(
+            UserId, created.Value!.Id, new UpdateDictionaryEntryRequest(
+                "en", "ru", "dog", new[] { "пёс", "собачка", "собака" }, null, null));
+
+        Assert.True(updated.IsSuccess);
+        Assert.Equal(new[] { "пёс", "собачка", "собака" }, updated.Value!.Translations);
     }
 
     [Fact]
@@ -118,23 +202,15 @@ public class DictionaryRepositoryTests
         _db.Tutors.Add(otherTutor);
         await _db.SaveChangesAsync();
 
-        var shared = new DictionaryEntryEntity
-        {
-            TutorId = null, SourceLanguage = "en", TargetLanguage = "ru",
-            Word = "shared", Translation = "общий", CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow
-        };
-        var foreign = new DictionaryEntryEntity
-        {
-            TutorId = otherTutor.Id, SourceLanguage = "en", TargetLanguage = "ru",
-            Word = "foreign", Translation = "чужой", CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow
-        };
+        var shared = Entry(null, "shared", "общий");
+        var foreign = Entry(otherTutor.Id, "foreign", "чужой");
         _db.DictionaryEntries.AddRange(shared, foreign);
         await _db.SaveChangesAsync();
 
         var sharedResult = await repository.UpdateAsync(
-            UserId, shared.Id, new UpdateDictionaryEntryRequest("en", "ru", "new", "новый", null, null));
+            UserId, shared.Id, new UpdateDictionaryEntryRequest("en", "ru", "new", new[] { "новый" }, null, null));
         var foreignResult = await repository.UpdateAsync(
-            UserId, foreign.Id, new UpdateDictionaryEntryRequest("en", "ru", "new", "новый", null, null));
+            UserId, foreign.Id, new UpdateDictionaryEntryRequest("en", "ru", "new", new[] { "новый" }, null, null));
 
         Assert.Equal(ServiceErrorKind.Forbidden, sharedResult.Error);
         Assert.Equal(ServiceErrorKind.NotFound, foreignResult.Error);
@@ -171,9 +247,9 @@ public class DictionaryRepositoryTests
         await _db.SaveChangesAsync();
 
         var foreign = await repository.CreateAsync(UserId, new CreateDictionaryEntryRequest(
-            "en", "ru", "cat", "кошка", foreignMedia.Id, null));
+            "en", "ru", "cat", new[] { "кошка" }, foreignMedia.Id, null));
         var own = await repository.CreateAsync(UserId, new CreateDictionaryEntryRequest(
-            "en", "ru", "cat", "кошка", ownMedia.Id, null));
+            "en", "ru", "cat", new[] { "кошка" }, ownMedia.Id, null));
 
         Assert.Equal(ServiceErrorKind.NotFound, foreign.Error);
         Assert.True(own.IsSuccess);
@@ -187,7 +263,7 @@ public class DictionaryRepositoryTests
         await using var _db = db;
 
         var created = await repository.CreateAsync(UserId, new CreateDictionaryEntryRequest(
-            "en", "ru", "cat", "кошка", null, null));
+            "en", "ru", "cat", new[] { "кошка" }, null, null));
 
         var first = await repository.ArchiveAsync(UserId, created.Value!.Id);
         var second = await repository.ArchiveAsync(UserId, created.Value.Id);

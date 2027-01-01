@@ -9,14 +9,21 @@
 </div>
 
 <div class="row mb-3">
-    <div class="col-md-3">
-        <LanguageSelect @bind-Value="SourceLanguage" EmptyLabel="@I18n.T("Все языки")" />
+    <div class="col-md-2">
+        <LanguageSelect @bind-Value="SourceLanguage" EmptyLabel="@I18n.T("Все языки")" EnglishRussianOnly="true" />
+    </div>
+    <div class="col-md-2">
+        <LanguageSelect @bind-Value="TargetLanguage" EmptyLabel="@I18n.T("Все языки")" EnglishRussianOnly="true" />
+    </div>
+    <div class="col-md-2">
+        <select class="form-select" @bind="Scope">
+            <option value="all">@I18n.T("Везде")</option>
+            <option value="shared">@I18n.T("Готовые словари")</option>
+            <option value="personal">@I18n.T("Личный словарь")</option>
+        </select>
     </div>
     <div class="col-md-3">
-        <LanguageSelect @bind-Value="TargetLanguage" EmptyLabel="@I18n.T("Все языки")" />
-    </div>
-    <div class="col-md-3">
-        <input class="form-control" @bind="Query" placeholder="@I18n.T("Поиск")" />
+        <input class="form-control" @bind="Query" placeholder="@I18n.T("Поиск")" @onkeydown="OnQueryKeyDown" />
     </div>
     <div class="col-md-3">
         <button class="btn btn-primary w-100" @onclick="LoadDictionary">@I18n.T("Загрузить")</button>
@@ -43,9 +50,15 @@ else
             <div class="col-md-4">
                 <div class="card h-100">
                     <div class="card-body">
-                        <h2 class="card-title">@entry.Word</h2>
+                        <h2 class="card-title">
+                            @entry.Word
+                            @if (entry.IsShared)
+                            {
+                                <span class="badge bg-info text-dark">@I18n.T("Готовый словарь")</span>
+                            }
+                        </h2>
                         <p class="card-text">
-                            <strong>@I18n.T("Перевод:")</strong> @entry.Translation<br />
+                            <strong>@I18n.T("Перевод:")</strong> @string.Join(", ", entry.Translations)<br />
                             <strong>@I18n.T("Языки:")</strong> @entry.SourceLanguage → @entry.TargetLanguage<br />
                             <strong>@I18n.T("Статус:")</strong> @(entry.IsArchived ? I18n.T("В архиве") : I18n.T("Активно"))
                         </p>
@@ -68,9 +81,18 @@ else
     private string? ErrorMessage;
     private string? SourceLanguage;
     private string? TargetLanguage;
+    private string Scope = "all";
     private string? Query;
 
     [Inject] private NavigationManager Nav { get; set; } = default!;
+
+    private async Task OnQueryKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await LoadDictionary();
+        }
+    }
 
     private async Task LoadDictionary()
     {
@@ -78,7 +100,8 @@ else
         ErrorMessage = null;
         try
         {
-            var result = await DictionaryService.GetAsync(SourceLanguage, TargetLanguage, Query);
+            var result = await DictionaryService.GetAsync(
+                SourceLanguage, TargetLanguage, Query, false, Scope, 200);
             if (result.IsSuccess)
                 Entries = result.Value?.ToList() ?? new();
             else

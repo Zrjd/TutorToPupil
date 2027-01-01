@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using TutorPupil.Application.DTO;
 using TutorPupil.Application.Requests;
 using TutorPupil.Application.Services;
+using TutorPupil.Application.Validators;
 using TutorPupil.Infrastructure.Entities;
 
 namespace TutorPupil.Infrastructure.Data
@@ -31,14 +32,15 @@ namespace TutorPupil.Infrastructure.Data
                     return error;
                 }
 
-                exercise.VocabularyItems.Add(new VocabularyItemEntity
+                var entity = new VocabularyItemEntity
                 {
                     Order = ++order,
                     Word = values!.Word,
-                    Translation = values.Translation,
                     ImageMediaFileId = values.ImageMediaFileId,
                     ExternalImageUrl = values.ExternalImageUrl
-                });
+                };
+                AddItemTranslations(entity.Translations, values.Translations);
+                exercise.VocabularyItems.Add(entity);
             }
 
             var created = await SaveAsync(exercise);
@@ -83,18 +85,11 @@ namespace TutorPupil.Infrastructure.Data
                 {
                     item.Order = order;
                     item.Word = resolved[order - 1].Word;
-                    item.Translation = resolved[order - 1].Translation;
                     item.ImageMediaFileId = resolved[order - 1].ImageMediaFileId;
                     item.ExternalImageUrl = resolved[order - 1].ExternalImageUrl;
+                    ReplaceItemTranslations(item.Translations, resolved[order - 1].Translations);
                 },
-                order => new VocabularyItemEntity
-                {
-                    Order = order,
-                    Word = resolved[order - 1].Word,
-                    Translation = resolved[order - 1].Translation,
-                    ImageMediaFileId = resolved[order - 1].ImageMediaFileId,
-                    ExternalImageUrl = resolved[order - 1].ExternalImageUrl
-                });
+                order => CreateVocabularyItemEntity(order, resolved[order - 1]));
 
             await _db.SaveChangesAsync();
             return ServiceResult<ExerciseDto>.Ok(MapHeader(current));
@@ -103,11 +98,25 @@ namespace TutorPupil.Infrastructure.Data
         private Task<ExerciseEntity?> GetExerciseVocabularyAsync(int tutorId, int exerciseId) =>
             _db.Exercises
                 .Include(e => e.VocabularyItems)
+                .ThenInclude(i => i.Translations)
                 .FirstOrDefaultAsync(e => e.Id == exerciseId && e.TutorId == tutorId);
+
+        private static VocabularyItemEntity CreateVocabularyItemEntity(int order, ResolvedVocabularyItem values)
+        {
+            var entity = new VocabularyItemEntity
+            {
+                Order = order,
+                Word = values.Word,
+                ImageMediaFileId = values.ImageMediaFileId,
+                ExternalImageUrl = values.ExternalImageUrl
+            };
+            AddItemTranslations(entity.Translations, values.Translations);
+            return entity;
+        }
 
         private sealed record ResolvedVocabularyItem(
             string Word,
-            string Translation,
+            List<string> Translations,
             int? ImageMediaFileId,
             string? ExternalImageUrl);
 
@@ -116,7 +125,7 @@ namespace TutorPupil.Infrastructure.Data
                 CreateVocabularyItemRequest item, int tutorId)
         {
             string word;
-            string translation;
+            List<string> translations;
             int? imageMediaFileId;
             string? externalImageUrl;
 
@@ -124,6 +133,7 @@ namespace TutorPupil.Infrastructure.Data
             {
                 var entry = await _db.DictionaryEntries
                     .AsNoTracking()
+                    .Include(d => d.Translations)
                     .Where(d => d.Id == entryId
                         && (d.TutorId == tutorId || d.TutorId == null)
                         && !d.IsArchived)
@@ -136,14 +146,17 @@ namespace TutorPupil.Infrastructure.Data
                 }
 
                 word = entry.Word;
-                translation = entry.Translation;
+                translations = entry.Translations
+                    .OrderBy(t => t.Ordinal)
+                    .Select(t => t.Text)
+                    .ToList();
                 imageMediaFileId = entry.ImageMediaFileId;
                 externalImageUrl = entry.ExternalImageUrl;
             }
             else
             {
                 word = item.Word!.Trim();
-                translation = item.Translation!.Trim();
+                translations = NormalizeItemTranslations(item.Translations);
                 imageMediaFileId = item.ImageMediaFileId;
                 externalImageUrl = string.IsNullOrWhiteSpace(item.ExternalImageUrl)
                     ? null
@@ -162,7 +175,75 @@ namespace TutorPupil.Infrastructure.Data
                 }
             }
 
-            return (null, new ResolvedVocabularyItem(word, translation, imageMediaFileId, externalImageUrl));
+            return (null, new ResolvedVocabularyItem(word, translations, imageMediaFileId, externalImageUrl));
+        }
+
+        private static List<string> NormalizeItemTranslations(IEnumerable<string>? translations)
+        {
+            var result = new List<string>();
+            if (translations is null)
+            {
+                return result;
+            }
+
+            foreach (var variant in translations)
+            {
+                if (string.IsNullOrWhiteSpace(variant))
+                {
+                    continue;
+                }
+
+                var trimmed = variant.Trim();
+                if (trimmed.Length > TranslationsRules.MaxLength)
+                {
+                    trimmed = trimmed[..TranslationsRules.MaxLength];
+                }
+
+                if (!result.Contains(trimmed, StringComparer.OrdinalIgnoreCase))
+                {
+                    result.Add(trimmed);
+                }
+            }
+
+            return result;
+        }
+
+        private static void AddItemTranslations(
+            ICollection<VocabularyItemTranslationEntity> target, IEnumerable<string> translations)
+        {
+            var ordinal = 0;
+            foreach (var text in NormalizeItemTranslations(translations))
+            {
+                target.Add(new VocabularyItemTranslationEntity { Text = text, Ordinal = ++ordinal });
+            }
+        }
+
+        private static void ReplaceItemTranslations(
+            ICollection<VocabularyItemTranslationEntity> target, IEnumerable<string> translations)
+        {
+            var texts = NormalizeItemTranslations(translations);
+            var existing = target.OrderBy(t => t.Ordinal).ToList();
+            var replaceCount = Math.Min(existing.Count, texts.Count);
+
+            for (var i = 0; i < replaceCount; i++)
+            {
+                existing[i].Text = texts[i];
+                existing[i].Ordinal = i + 1;
+            }
+
+            for (var i = replaceCount; i < texts.Count; i++)
+            {
+                target.Add(new VocabularyItemTranslationEntity
+                {
+                    Text = texts[i],
+                    Ordinal = i + 1
+                });
+            }
+
+            for (var i = replaceCount; i < existing.Count; i++)
+            {
+                target.Remove(existing[i]);
+            }
         }
     }
 }

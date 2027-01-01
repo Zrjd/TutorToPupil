@@ -19,9 +19,16 @@ public class CreateDictionaryEntryRequestValidator : AbstractValidator<CreateDic
             .NotEmpty().WithMessage("Слово обязательно.")
             .MaximumLength(200).WithMessage("Слово не может быть длиннее 200 символов.");
 
-        RuleFor(x => x.Translation)
-            .NotEmpty().WithMessage("Перевод обязателен.")
-            .MaximumLength(200).WithMessage("Перевод не может быть длиннее 200 символов.");
+        RuleFor(x => x.Translations)
+            .NotEmpty().WithMessage("Добавьте хотя бы один вариант перевода.")
+            .Must(TranslationsRules.MaxCount).WithMessage($"Вариантов перевода не может быть больше {TranslationsRules.MaxVariants}.");
+
+        RuleForEach(x => x.Translations).ChildRules(variant =>
+        {
+            variant.RuleFor(v => v)
+                .NotEmpty().WithMessage("Вариант перевода не может быть пустым.")
+                .MaximumLength(200).WithMessage("Перевод не может быть длиннее 200 символов.");
+        });
 
         RuleFor(x => x.ImageMediaFileId)
             .GreaterThan(0).WithMessage("Идентификатор картинки должен быть положительным.")

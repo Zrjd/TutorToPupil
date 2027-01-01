@@ -35,7 +35,7 @@ else
                         {
                             <div class="d-flex justify-content-between mb-2 p-2 border rounded">
                                 <span><strong>@item.Word</strong></span>
-                                <span>@item.Translation</span>
+                                <span>@string.Join(", ", item.Translations)</span>
                             </div>
                         }
                     }

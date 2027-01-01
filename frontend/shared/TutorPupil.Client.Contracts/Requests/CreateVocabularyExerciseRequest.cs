@@ -26,8 +26,8 @@ public record CreateVocabularyItemRequest
     /// <summary>Слово.</summary>
     public string? Word { get; set; }
 
-    /// <summary>Перевод слова.</summary>
-    public string? Translation { get; set; }
+    /// <summary>Правильные варианты перевода слова.</summary>
+    public List<string>? Translations { get; set; }
 
     /// <summary>Идентификатор загруженной картинки.</summary>
     public int? ImageMediaFileId { get; set; }

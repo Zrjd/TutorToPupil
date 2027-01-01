@@ -24,17 +24,34 @@ namespace TutorPupil.Infrastructure.Data
                 .FirstOrDefaultAsync();
         }
 
-        public async Task<VocabularyItemDto> CreateAsync(int exerciseId, int order, string word, string translation, int? imageMediaFileId, string? externalImageUrl)
+        public async Task<VocabularyItemDto> CreateAsync(int exerciseId, int order, string word, IReadOnlyList<string> translations, int? imageMediaFileId, string? externalImageUrl)
         {
             var entity = new VocabularyItemEntity
             {
                 ExerciseId = exerciseId,
                 Order = order,
                 Word = word,
-                Translation = translation,
                 ImageMediaFileId = imageMediaFileId,
                 ExternalImageUrl = externalImageUrl
             };
+
+            var ordinal = 0;
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var translation in translations)
+            {
+                var trimmed = translation?.Trim();
+                if (string.IsNullOrWhiteSpace(trimmed) || !seen.Add(trimmed))
+                {
+                    continue;
+                }
+
+                entity.Translations.Add(new VocabularyItemTranslationEntity
+                {
+                    Text = trimmed,
+                    Ordinal = ++ordinal
+                });
+            }
+
             _db.VocabularyItems.Add(entity);
             await _db.SaveChangesAsync();
 
@@ -50,7 +67,7 @@ namespace TutorPupil.Infrastructure.Data
                 v.ExerciseId,
                 v.Order,
                 v.Word,
-                v.Translation,
+                v.Translations.OrderBy(t => t.Ordinal).Select(t => t.Text).ToList(),
                 v.ImageMediaFileId,
                 v.ExternalImageUrl,
                 v.ExternalImageUrl != null

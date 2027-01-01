@@ -56,6 +56,13 @@ internal static class LanguageOptions
         new Option("uz", "Узбекский")
     };
 
+    /// <summary>Языки, доступные в редакторе словаря и готовых словарях.</summary>
+    public static IReadOnlyList<Option> EnglishRussian { get; } = new[]
+    {
+        new Option("en", "Английский"),
+        new Option("ru", "Русский")
+    };
+
     public static bool IsKnown(string? code) =>
         !string.IsNullOrWhiteSpace(code)
         && All.Any(o => string.Equals(o.Code, code, StringComparison.OrdinalIgnoreCase));

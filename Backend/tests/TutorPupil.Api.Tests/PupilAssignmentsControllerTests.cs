@@ -165,7 +165,7 @@ public class PupilAssignmentsControllerTests : IClassFixture<ApiFactory>
 
             var item = new VocabularyItemEntity
             {
-                ExerciseId = exercise.Id, Order = 1, Word = "cat", Translation = "кошка"
+                ExerciseId = exercise.Id, Order = 1, Word = "cat", Translations = new List<VocabularyItemTranslationEntity> { new() { Text = "кошка", Ordinal = 1 } }
             };
             db.VocabularyItems.Add(item);
 
@@ -222,7 +222,7 @@ public class PupilAssignmentsControllerTests : IClassFixture<ApiFactory>
             await db.SaveChangesAsync();
             db.VocabularyItems.Add(new VocabularyItemEntity
             {
-                ExerciseId = exercise.Id, Order = 1, Word = "cat", Translation = "кошка"
+                ExerciseId = exercise.Id, Order = 1, Word = "cat", Translations = new List<VocabularyItemTranslationEntity> { new() { Text = "кошка", Ordinal = 1 } }
             });
             await db.SaveChangesAsync();
             exerciseId = exercise.Id;

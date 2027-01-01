@@ -28,7 +28,10 @@ namespace TutorPupil.Infrastructure.Data
                             i.ExerciseId,
                             i.Order,
                             i.Word,
-                            i.Translation,
+                            Translations = i.Translations
+                                .OrderBy(t => t.Ordinal)
+                                .Select(t => t.Text)
+                                .ToList(),
                             i.ImageMediaFileId,
                             i.ExternalImageUrl,
                             StorageKey = i.ImageMediaFile != null ? i.ImageMediaFile.StorageKey : null
@@ -36,7 +39,7 @@ namespace TutorPupil.Infrastructure.Data
                         .ToListAsync();
                     vocabularyItems = vocabularyRows
                         .Select(i => new VocabularyItemDto(
-                            i.Id, i.ExerciseId, i.Order, i.Word, i.Translation,
+                            i.Id, i.ExerciseId, i.Order, i.Word, i.Translations,
                             i.ImageMediaFileId, i.ExternalImageUrl,
                             ResolveImageUrl(i.ExternalImageUrl, i.StorageKey)))
                         .ToList();

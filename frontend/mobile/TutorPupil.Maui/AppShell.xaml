@@ -96,4 +96,9 @@
                   ContentTemplate="{DataTemplate views:ProfilePage}"
                   Route="profile" />
 
+    <ShellContent x:Name="AboutItem"
+                  Title="{loc:Translate 'О программе'}"
+                  ContentTemplate="{DataTemplate views:AboutPage}"
+                  Route="about" />
+
 </Shell>

@@ -11,8 +11,8 @@ public class ExerciseAnswerGraderTests
             DateTime.UtcNow, DateTime.UtcNow, false),
         new List<VocabularyItemDto>
         {
-            new(10, 1, 1, "cat", "кошка", null, null),
-            new(11, 1, 2, "dog", "собака", null, null)
+            new(10, 1, 1, "cat", new[] { "кошка", "кот" }, null, null),
+            new(11, 1, 2, "dog", new[] { "собака" }, null, null)
         },
         null,
         null,
@@ -67,6 +67,21 @@ public class ExerciseAnswerGraderTests
         Assert.Equal("КОШКА", result.Value.Answers[0].Given);
         Assert.True(result.Value.Answers[0].IsCorrect);
         Assert.False(result.Value.Answers[1].IsCorrect);
+    }
+
+    [Fact]
+    public void Vocabulary_accepts_any_translation_variant()
+    {
+        var result = ExerciseAnswerGrader.GradeVocabulary(VocabularyExercise(),
+            new SubmitVocabularyRequest(new List<SubmitVocabularyAnswerRequest>
+            {
+                new(10, " КОТ "),
+                new(11, "собака")
+            }));
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(2, result.Value!.Score);
+        Assert.All(result.Value.Answers, answer => Assert.True(answer.IsCorrect));
     }
 
     [Fact]

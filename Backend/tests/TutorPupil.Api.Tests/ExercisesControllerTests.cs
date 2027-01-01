@@ -65,8 +65,8 @@ public class ExercisesControllerTests : IClassFixture<ApiFactory>
             title = "Animals",
             items = new[]
             {
-                new { word = "cat", translation = "кошка", imageMediaFileId = (int?)null, externalImageUrl = "https://example.com/cat.png" },
-                new { word = "dog", translation = "собака", imageMediaFileId = (int?)null, externalImageUrl = (string?)null }
+                new { word = "cat", translations = new[] { "кошка" }, imageMediaFileId = (int?)null, externalImageUrl = "https://example.com/cat.png" },
+                new { word = "dog", translations = new[] { "собака" }, imageMediaFileId = (int?)null, externalImageUrl = (string?)null }
             }
         });
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -93,7 +93,7 @@ public class ExercisesControllerTests : IClassFixture<ApiFactory>
                 new
                 {
                     word = "cat",
-                    translation = "кошка",
+                    translations = new[] { "кошка" },
                     imageMediaFileId = 1,
                     externalImageUrl = "https://example.com/cat.png"
                 }
@@ -170,7 +170,7 @@ public class ExercisesControllerTests : IClassFixture<ApiFactory>
             title = "Animals",
             items = new[]
             {
-                new { word = "cat", translation = "кошка", imageMediaFileId = (int?)null, externalImageUrl = (string?)null }
+                new { word = "cat", translations = new[] { "кошка" }, imageMediaFileId = (int?)null, externalImageUrl = (string?)null }
             }
         });
         Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
@@ -183,8 +183,8 @@ public class ExercisesControllerTests : IClassFixture<ApiFactory>
             title = "Weather",
             items = new[]
             {
-                new { word = "rain", translation = "дождь", imageMediaFileId = (int?)null, externalImageUrl = (string?)null },
-                new { word = "snow", translation = "снег", imageMediaFileId = (int?)null, externalImageUrl = (string?)null }
+                new { word = "rain", translations = new[] { "дождь" }, imageMediaFileId = (int?)null, externalImageUrl = (string?)null },
+                new { word = "snow", translations = new[] { "снег" }, imageMediaFileId = (int?)null, externalImageUrl = (string?)null }
             }
         });
 
@@ -581,11 +581,11 @@ public class ExercisesControllerTests : IClassFixture<ApiFactory>
             db.VocabularyItems.AddRange(
                 new VocabularyItemEntity
                 {
-                    ExerciseId = publicExercise.Id, Order = 1, Word = "cat", Translation = "кошка"
+                    ExerciseId = publicExercise.Id, Order = 1, Word = "cat", Translations = new List<VocabularyItemTranslationEntity> { new() { Text = "кошка", Ordinal = 1 } }
                 },
                 new VocabularyItemEntity
                 {
-                    ExerciseId = privateExercise.Id, Order = 1, Word = "dog", Translation = "собака"
+                    ExerciseId = privateExercise.Id, Order = 1, Word = "dog", Translations = new List<VocabularyItemTranslationEntity> { new() { Text = "собака", Ordinal = 1 } }
                 });
             await db.SaveChangesAsync();
             publicId = publicExercise.Id;
@@ -698,7 +698,7 @@ public class ExercisesControllerTests : IClassFixture<ApiFactory>
             title,
             items = new[]
             {
-                new { word = "cat", translation = "кошка", imageMediaFileId = (int?)null, externalImageUrl = (string?)null }
+                new { word = "cat", translations = new[] { "кошка" }, imageMediaFileId = (int?)null, externalImageUrl = (string?)null }
             }
         });
 

@@ -3,11 +3,11 @@
     {
         <option value="">@EmptyLabel</option>
     }
-    @foreach (var language in LanguageOptions.All)
+    @foreach (var language in Options)
     {
         <option value="@language.Code">@language.DisplayName</option>
     }
-    @if (!string.IsNullOrWhiteSpace(Value) && !LanguageOptions.IsKnown(Value))
+    @if (!string.IsNullOrWhiteSpace(Value) && Options.All(o => !string.Equals(o.Code, Value, StringComparison.OrdinalIgnoreCase)))
     {
         <option value="@Value">@Value</option>
     }
@@ -18,6 +18,10 @@
     [Parameter] public EventCallback<string?> ValueChanged { get; set; }
     [Parameter] public bool AllowEmpty { get; set; } = true;
     [Parameter] public string EmptyLabel { get; set; } = I18n.T("Не выбран");
+    [Parameter] public bool EnglishRussianOnly { get; set; }
+
+    private IReadOnlyList<LanguageOptions.Option> Options =>
+        EnglishRussianOnly ? LanguageOptions.EnglishRussian : LanguageOptions.All;
 
     private Task HandleChange(ChangeEventArgs e)
     {

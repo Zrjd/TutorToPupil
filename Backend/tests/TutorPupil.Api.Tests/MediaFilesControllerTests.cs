@@ -104,7 +104,7 @@ public class MediaFilesControllerTests : IClassFixture<ApiFactory>
                 new
                 {
                     word = "cat",
-                    translation = "кошка",
+                    translations = new[] { "кошка" },
                     imageMediaFileId = id,
                     externalImageUrl = (string?)null
                 }

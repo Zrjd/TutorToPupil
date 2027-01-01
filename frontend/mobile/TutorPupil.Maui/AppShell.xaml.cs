@@ -59,6 +59,7 @@ public partial class AppShell : Shell
 
         SetVisible(ChatItem, isTutor || isPupil);
         SetVisible(ProfileItem, isTutor || isPupil || isAdmin);
+        SetVisible(AboutItem, true);
     }
 
     private static void SetVisible(ShellContent item, bool visible) =>

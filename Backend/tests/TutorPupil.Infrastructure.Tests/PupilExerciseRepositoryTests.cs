@@ -47,11 +47,11 @@ public class PupilExerciseRepositoryTests
 
         var cat = new VocabularyItemEntity
         {
-            ExerciseId = exercise.Id, Order = 1, Word = "cat", Translation = "кошка"
+            ExerciseId = exercise.Id, Order = 1, Word = "cat", Translations = new List<VocabularyItemTranslationEntity> { new() { Text = "кошка", Ordinal = 1 } }
         };
         var dog = new VocabularyItemEntity
         {
-            ExerciseId = exercise.Id, Order = 2, Word = "dog", Translation = "собака"
+            ExerciseId = exercise.Id, Order = 2, Word = "dog", Translations = new List<VocabularyItemTranslationEntity> { new() { Text = "собака", Ordinal = 1 } }
         };
         db.VocabularyItems.AddRange(cat, dog);
 
@@ -383,7 +383,7 @@ public class PupilExerciseRepositoryTests
         await _db.SaveChangesAsync();
         var cat = new VocabularyItemEntity
         {
-            ExerciseId = exercise.Id, Order = 1, Word = "cat", Translation = "кошка"
+            ExerciseId = exercise.Id, Order = 1, Word = "cat", Translations = new List<VocabularyItemTranslationEntity> { new() { Text = "кошка", Ordinal = 1 } }
         };
         _db.VocabularyItems.Add(cat);
         await _db.SaveChangesAsync();
@@ -402,7 +402,7 @@ public class PupilExerciseRepositoryTests
 
         var detail = await repository.GetAssignmentAsync(555, stored.Id);
         Assert.True(detail.IsSuccess);
-        Assert.Equal("кошка", Assert.Single(detail.Value!.Exercise.VocabularyItems!).Translation);
+        Assert.Equal(new[] { "кошка" }, Assert.Single(detail.Value!.Exercise.VocabularyItems!).Translations);
         var submitted = await repository.SubmitVocabularyAsync(555, stored.Id,
             new SubmitVocabularyRequest(new List<SubmitVocabularyAnswerRequest> { new(cat.Id, "кошка") }));
         Assert.True(submitted.IsSuccess);

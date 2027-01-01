@@ -14,7 +14,15 @@ namespace TutorPupil.Application.Services
             string? sourceLanguage,
             string? targetLanguage,
             string? query,
-            bool includeArchived);
+            bool includeArchived,
+            string? scope = null,
+            int? limit = null);
+
+        /// <summary>
+        /// Возвращает запись по идентификатору: свою или общую.
+        /// 404 — записи нет или она принадлежит другому преподавателю.
+        /// </summary>
+        Task<ServiceResult<DictionaryEntryDto>> GetByIdAsync(int userId, int id);
 
         /// <summary>Создаёт запись преподавателя; 403 — нет привязки к преподавателю.</summary>
         Task<ServiceResult<DictionaryEntryDto>> CreateAsync(

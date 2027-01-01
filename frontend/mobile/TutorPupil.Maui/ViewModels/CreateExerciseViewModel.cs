@@ -6,6 +6,7 @@ using TutorPupil.Client.Contracts.DTO;
 using TutorPupil.Client.Contracts.Requests;
 using TutorPupil.Client.Services;
 using TutorPupil.Client.Localization;
+using TutorPupil.Maui.Services;
 
 namespace TutorPupil.Maui.ViewModels;
 
@@ -13,15 +14,28 @@ public partial class CreateExerciseViewModel : BaseViewModel
 {
     private readonly IExerciseService _exerciseService;
     private readonly IMediaFileService _mediaFileService;
+    private readonly IDictionaryService _dictionaryService;
+    private readonly IReadOnlyList<DirectionChoice> _allDirections;
     private int? _editExerciseId;
     private string _exerciseType = "Vocabulary";
     private string _exerciseTitle = string.Empty;
-    private string? _sourceLanguage;
-    private string? _targetLanguage;
+    private string? _sourceLanguage = "en";
+    private string? _targetLanguage = "ru";
+    private int _step = 1;
+    private string _directionFilter = string.Empty;
+    private string? _selectedDirection;
+    private string _dictionaryQuery = string.Empty;
+    private string _selectedSearchScope;
+    private bool _isSearching;
+    private bool _hasSearched;
 
     public ObservableCollection<VocabularyItemEditor> VocabularyItems { get; } = new();
     public ObservableCollection<GapFillItemEditor> GapFillItems { get; } = new();
     public ObservableCollection<SentenceBuildItemEditor> SentenceBuildItems { get; } = new();
+    public ObservableCollection<string> DirectionOptions { get; } = new();
+    public ObservableCollection<DictionarySearchResult> SearchResults { get; } = new();
+
+    public IReadOnlyList<string> SearchScopes { get; }
 
     public string ExerciseType
     {
@@ -33,6 +47,11 @@ public partial class CreateExerciseViewModel : BaseViewModel
                 OnPropertyChanged(nameof(IsVocabulary));
                 OnPropertyChanged(nameof(IsGapFill));
                 OnPropertyChanged(nameof(IsSentenceBuild));
+                OnPropertyChanged(nameof(ShowVocabularyStep1));
+                OnPropertyChanged(nameof(ShowVocabularyStep2));
+                OnPropertyChanged(nameof(IsStep1));
+                OnPropertyChanged(nameof(IsStep2));
+                OnPropertyChanged(nameof(ShowSaveButton));
             }
         }
     }
@@ -55,20 +74,124 @@ public partial class CreateExerciseViewModel : BaseViewModel
         set => SetProperty(ref _targetLanguage, value);
     }
 
+    public int Step
+    {
+        get => _step;
+        private set
+        {
+            if (SetProperty(ref _step, value))
+            {
+                OnPropertyChanged(nameof(IsStep1));
+                OnPropertyChanged(nameof(IsStep2));
+                OnPropertyChanged(nameof(ShowVocabularyStep1));
+                OnPropertyChanged(nameof(ShowVocabularyStep2));
+                OnPropertyChanged(nameof(ShowSaveButton));
+            }
+        }
+    }
+
+    public bool IsStep1 => Step == 1;
+    public bool IsStep2 => Step == 2;
     public bool IsVocabulary => ExerciseType == "Vocabulary";
     public bool IsGapFill => ExerciseType == "GapFill";
     public bool IsSentenceBuild => ExerciseType == "SentenceBuild";
+    public bool ShowVocabularyStep1 => IsVocabulary && IsStep1;
+    public bool ShowVocabularyStep2 => IsVocabulary && IsStep2;
+    public bool ShowSaveButton => !IsVocabulary || IsStep2;
+
+    public string DirectionFilter
+    {
+        get => _directionFilter;
+        set
+        {
+            if (SetProperty(ref _directionFilter, value ?? string.Empty))
+            {
+                RefreshDirectionOptions();
+            }
+        }
+    }
+
+    public string? SelectedDirection
+    {
+        get => _selectedDirection;
+        set
+        {
+            if (SetProperty(ref _selectedDirection, value))
+            {
+                ApplySelectedDirection(value);
+            }
+        }
+    }
+
+    public string? CurrentDirectionText
+    {
+        get
+        {
+            var match = _allDirections.FirstOrDefault(d => d.Source == SourceLanguage && d.Target == TargetLanguage);
+            return match?.Label;
+        }
+    }
+
+    public string DictionaryQuery
+    {
+        get => _dictionaryQuery;
+        set => SetProperty(ref _dictionaryQuery, value ?? string.Empty);
+    }
+
+    public string SelectedSearchScope
+    {
+        get => _selectedSearchScope;
+        set => SetProperty(ref _selectedSearchScope, value);
+    }
+
+    public bool IsSearching
+    {
+        get => _isSearching;
+        private set => SetProperty(ref _isSearching, value);
+    }
+
+    public bool HasSearched
+    {
+        get => _hasSearched;
+        private set
+        {
+            if (SetProperty(ref _hasSearched, value))
+            {
+                OnPropertyChanged(nameof(ShowNoSearchResults));
+            }
+        }
+    }
+
+    public bool HasSearchResults => SearchResults.Count > 0;
+    public bool ShowNoSearchResults => HasSearched && SearchResults.Count == 0;
 
     public ICommand LoadCommand => new AsyncRelayCommand(LoadAsync);
     public ICommand SaveCommand => new AsyncRelayCommand(SaveAsync);
+    public ICommand NextStepCommand => new Command(NextStep);
+    public ICommand PreviousStepCommand => new Command(PreviousStep);
+    public ICommand SearchDictionaryCommand => new AsyncRelayCommand(SearchDictionaryAsync);
     public ICommand AddVocabularyItemCommand => new Command(AddVocabularyItem);
     public ICommand AddGapFillItemCommand => new Command(AddGapFillItem);
     public ICommand AddSentenceBuildItemCommand => new Command(AddSentenceBuildItem);
 
-    public CreateExerciseViewModel(IExerciseService exerciseService, IMediaFileService mediaFileService)
+    public CreateExerciseViewModel(
+        IExerciseService exerciseService,
+        IMediaFileService mediaFileService,
+        IDictionaryService dictionaryService)
     {
         _exerciseService = exerciseService;
         _mediaFileService = mediaFileService;
+        _dictionaryService = dictionaryService;
+        _allDirections = BuildDirections();
+        SearchScopes = new[]
+        {
+            I18n.T("Везде"),
+            I18n.T("Готовые словари"),
+            I18n.T("Личный словарь")
+        };
+        _selectedSearchScope = SearchScopes[0];
+        RefreshDirectionOptions();
+        SelectDirectionForLanguages();
         Title = I18n.T("Создание упражнения");
     }
 
@@ -101,6 +224,7 @@ public partial class CreateExerciseViewModel : BaseViewModel
             ExerciseType = detail.Exercise.Type;
             SourceLanguage = detail.Exercise.SourceLanguage;
             TargetLanguage = detail.Exercise.TargetLanguage;
+            SelectDirectionForLanguages();
 
             VocabularyItems.Clear();
             GapFillItems.Clear();
@@ -113,7 +237,7 @@ public partial class CreateExerciseViewModel : BaseViewModel
                     var imageUrl = string.IsNullOrWhiteSpace(item.ImageUrl) ? item.ExternalImageUrl : item.ImageUrl;
                     var resolvedImageUrl = _mediaFileService.ResolveImageUrl(imageUrl);
                     VocabularyItems.Add(CreateVocabularyEditor(
-                        item.Id, item.Word, item.Translation,
+                        item.Id, item.Word, item.Translations,
                         item.ImageMediaFileId, item.ExternalImageUrl, resolvedImageUrl));
                 }
             }
@@ -151,6 +275,160 @@ public partial class CreateExerciseViewModel : BaseViewModel
             IsBusy = false;
         }
     }
+
+    private void NextStep()
+    {
+        if (IsVocabulary && IsStep1)
+        {
+            if (!IsSupportedDirection(SourceLanguage, TargetLanguage))
+            {
+                SourceLanguage = "en";
+                TargetLanguage = "ru";
+                SelectDirectionForLanguages();
+            }
+
+            Step = 2;
+        }
+    }
+
+    private void PreviousStep()
+    {
+        if (IsVocabulary)
+        {
+            Step = 1;
+        }
+    }
+
+    private async Task SearchDictionaryAsync()
+    {
+        if (IsSearching)
+        {
+            return;
+        }
+
+        IsSearching = true;
+        ErrorMessage = null;
+        try
+        {
+            var result = await _dictionaryService.GetAsync(
+                SourceLanguage, TargetLanguage, DictionaryQuery, false, CurrentScope(), 30);
+            SearchResults.Clear();
+            if (result.IsSuccess && result.Value is not null)
+            {
+                foreach (var entry in result.Value)
+                {
+                    SearchResults.Add(new DictionarySearchResult(entry, AddFromDictionary));
+                }
+            }
+            else
+            {
+                ErrorMessage = ResultFormatting.Format(result, I18n.T("Ошибка поиска"));
+            }
+
+            HasSearched = true;
+            OnPropertyChanged(nameof(HasSearchResults));
+            OnPropertyChanged(nameof(ShowNoSearchResults));
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsSearching = false;
+        }
+    }
+
+    private string CurrentScope()
+    {
+        if (SelectedSearchScope == I18n.T("Готовые словари"))
+        {
+            return "shared";
+        }
+
+        if (SelectedSearchScope == I18n.T("Личный словарь"))
+        {
+            return "personal";
+        }
+
+        return "all";
+    }
+
+    private void AddFromDictionary(DictionaryEntryDto entry)
+    {
+        var preview = _mediaFileService.ResolveImageUrl(entry.ExternalImageUrl);
+        VocabularyItems.Add(CreateVocabularyEditor(
+            null, entry.Word, entry.Translations,
+            entry.ImageMediaFileId, entry.ExternalImageUrl, preview));
+    }
+
+    private static IReadOnlyList<DirectionChoice> BuildDirections()
+    {
+        var en = LanguageOptions.EnglishRussian.First(o => o.Code == "en");
+        var ru = LanguageOptions.EnglishRussian.First(o => o.Code == "ru");
+
+        DirectionChoice Make(LanguageOptions.Option source, LanguageOptions.Option target)
+        {
+            var label = $"{source.DisplayName} → {target.DisplayName}";
+            var search = $"{source.Code} {source.Name} {I18n.T(source.Name)} {target.Code} {target.Name} {I18n.T(target.Name)} {label}";
+            return new DirectionChoice(source.Code, target.Code, label, search);
+        }
+
+        return new[] { Make(en, ru), Make(ru, en) };
+    }
+
+    private void RefreshDirectionOptions()
+    {
+        var term = _directionFilter.Trim();
+        var matches = _allDirections
+            .Where(d => term.Length == 0 || d.SearchText.Contains(term, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        DirectionOptions.Clear();
+        foreach (var match in matches)
+        {
+            DirectionOptions.Add(match.Label);
+        }
+
+        if (_selectedDirection is not null && DirectionOptions.Contains(_selectedDirection))
+        {
+            return;
+        }
+
+        SelectedDirection = DirectionOptions.FirstOrDefault();
+    }
+
+    private void SelectDirectionForLanguages()
+    {
+        var match = _allDirections.FirstOrDefault(d =>
+            d.Source == SourceLanguage && d.Target == TargetLanguage);
+        if (match is null)
+        {
+            SourceLanguage = "en";
+            TargetLanguage = "ru";
+            match = _allDirections[0];
+        }
+
+        _selectedDirection = match.Label;
+        OnPropertyChanged(nameof(SelectedDirection));
+        OnPropertyChanged(nameof(CurrentDirectionText));
+    }
+
+    private void ApplySelectedDirection(string? label)
+    {
+        var match = _allDirections.FirstOrDefault(d => d.Label == label);
+        if (match is null)
+        {
+            return;
+        }
+
+        SourceLanguage = match.Source;
+        TargetLanguage = match.Target;
+        OnPropertyChanged(nameof(CurrentDirectionText));
+    }
+
+    private static bool IsSupportedDirection(string? source, string? target) =>
+        (source == "en" && target == "ru") || (source == "ru" && target == "en");
 
     private GapFillItemEditor CreateGapFillEditor(int id, string text)
     {
@@ -200,7 +478,7 @@ public partial class CreateExerciseViewModel : BaseViewModel
     private VocabularyItemEditor CreateVocabularyEditor(
         int? id,
         string word = "",
-        string translation = "",
+        IReadOnlyList<string>? translations = null,
         int? imageMediaFileId = null,
         string? externalImageUrl = null,
         string? resolvedImageUrl = null)
@@ -208,10 +486,17 @@ public partial class CreateExerciseViewModel : BaseViewModel
         var editor = new VocabularyItemEditor(id)
         {
             Word = word,
-            Translation = translation,
             ImageMediaFileId = imageMediaFileId,
             ExternalImageUrl = externalImageUrl
         };
+        if (translations is not null)
+        {
+            foreach (var translation in translations)
+            {
+                editor.AddTranslationValue(translation);
+            }
+        }
+
         if (!string.IsNullOrWhiteSpace(resolvedImageUrl))
         {
             editor.ImageUrl = resolvedImageUrl;
@@ -380,7 +665,7 @@ public partial class CreateExerciseViewModel : BaseViewModel
             .Select(i => new CreateVocabularyItemRequest
             {
                 Word = i.Word,
-                Translation = i.Translation,
+                Translations = i.Translations.Select(t => t.Text).ToList(),
                 ImageMediaFileId = i.ImageMediaFileId,
                 ExternalImageUrl = string.IsNullOrWhiteSpace(i.ExternalImageUrl)
                     ? null
@@ -415,23 +700,79 @@ public partial class CreateExerciseViewModel : BaseViewModel
                     .Select((word, position) => new CreateSentenceBuildWordRequest(word, position + 1))
                     .ToList()))
             .ToList());
+
+    public sealed record DirectionChoice(string Source, string Target, string Label, string SearchText);
+}
+
+/// <summary>Результат поиска словаря для выбора в упражнение.</summary>
+public sealed class DictionarySearchResult
+{
+    public DictionarySearchResult(DictionaryEntryDto entry, Action<DictionaryEntryDto> add)
+    {
+        Entry = entry;
+        AddCommand = new Command(() => add(entry));
+    }
+
+    public DictionaryEntryDto Entry { get; }
+    public string Word => Entry.Word;
+    public string TranslationsText => Entry.TranslationsText;
+    public bool IsShared => Entry.IsShared;
+    public string SourceBadge => IsShared ? I18n.T("Готовый словарь") : I18n.T("Личный словарь");
+    public ICommand AddCommand { get; }
 }
 
 public sealed class VocabularyItemEditor : BaseViewModel
 {
     private string _word = string.Empty;
-    private string _translation = string.Empty;
+    private string _translationDraft = string.Empty;
     private int? _imageMediaFileId;
     private string? _externalImageUrl;
     private string? _imageUrl;
     private string? _imageError;
     private bool _isUploadingImage;
 
-    public VocabularyItemEditor(int? id) => Id = id;
+    public VocabularyItemEditor(int? id)
+    {
+        Id = id;
+        AddTranslationCommand = new Command(AddTranslation);
+    }
 
     public int? Id { get; }
     public string Word { get => _word; set => SetProperty(ref _word, value); }
-    public string Translation { get => _translation; set => SetProperty(ref _translation, value); }
+
+    public string TranslationDraft
+    {
+        get => _translationDraft;
+        set => SetProperty(ref _translationDraft, value ?? string.Empty);
+    }
+
+    public ObservableCollection<TranslationVariantItem> Translations { get; } = new();
+
+    public ICommand AddTranslationCommand { get; }
+
+    public void AddTranslation()
+    {
+        AddTranslationValue(TranslationDraft);
+        TranslationDraft = string.Empty;
+    }
+
+    public void AddTranslationValue(string? value)
+    {
+        var trimmed = value?.Trim();
+        if (string.IsNullOrEmpty(trimmed) || trimmed.Length > 200 || Translations.Count >= 20)
+        {
+            return;
+        }
+
+        if (Translations.Any(t => string.Equals(t.Text, trimmed, StringComparison.OrdinalIgnoreCase)))
+        {
+            return;
+        }
+
+        var variant = new TranslationVariantItem(trimmed);
+        variant.RemoveCommand = new Command(() => Translations.Remove(variant));
+        Translations.Add(variant);
+    }
 
     public int? ImageMediaFileId
     {
@@ -501,6 +842,15 @@ public sealed class VocabularyItemEditor : BaseViewModel
     private static bool IsHttpUrl(string? url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var uri)
         && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+}
+
+/// <summary>Один вариант перевода в редакторе меток.</summary>
+public sealed class TranslationVariantItem : BaseViewModel
+{
+    public TranslationVariantItem(string text) => Text = text;
+
+    public string Text { get; }
+    public ICommand? RemoveCommand { get; set; }
 }
 
 public sealed class GapFillItemEditor : BaseViewModel

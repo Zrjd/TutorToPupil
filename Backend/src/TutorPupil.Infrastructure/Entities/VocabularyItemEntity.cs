@@ -7,7 +7,9 @@ public class VocabularyItemEntity
     public int ExerciseId { get; set; }
     public int Order { get; set; }
     public string Word { get; set; } = string.Empty;
-    public string Translation { get; set; } = string.Empty;
+
+    /// <summary>Правильные варианты перевода в порядке отображения.</summary>
+    public List<VocabularyItemTranslationEntity> Translations { get; set; } = new();
 
     /// <summary>Stored image. Exactly one of the two image sources may be set.</summary>
     public int? ImageMediaFileId { get; set; }

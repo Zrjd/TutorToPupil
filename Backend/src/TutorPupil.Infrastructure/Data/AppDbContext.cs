@@ -23,7 +23,9 @@ public class AppDbContext : IdentityDbContext<UserEntity, IdentityRole<int>, int
 
     public DbSet<ExerciseEntity> Exercises => Set<ExerciseEntity>();
     public DbSet<DictionaryEntryEntity> DictionaryEntries => Set<DictionaryEntryEntity>();
+    public DbSet<DictionaryEntryTranslationEntity> DictionaryEntryTranslations => Set<DictionaryEntryTranslationEntity>();
     public DbSet<VocabularyItemEntity> VocabularyItems => Set<VocabularyItemEntity>();
+    public DbSet<VocabularyItemTranslationEntity> VocabularyItemTranslations => Set<VocabularyItemTranslationEntity>();
     public DbSet<GapFillItemEntity> GapFillItems => Set<GapFillItemEntity>();
     public DbSet<GapFillBlankEntity> GapFillBlanks => Set<GapFillBlankEntity>();
     public DbSet<SentenceBuildItemEntity> SentenceBuildItems => Set<SentenceBuildItemEntity>();
@@ -265,7 +267,6 @@ public class AppDbContext : IdentityDbContext<UserEntity, IdentityRole<int>, int
         modelBuilder.Entity<VocabularyItemEntity>(e =>
         {
             e.Property(x => x.Word).HasMaxLength(200).IsRequired();
-            e.Property(x => x.Translation).HasMaxLength(200).IsRequired();
             e.Property(x => x.ExternalImageUrl).HasMaxLength(500);
             e.HasIndex(x => new { x.ExerciseId, x.Order }).IsUnique();
 
@@ -282,6 +283,17 @@ public class AppDbContext : IdentityDbContext<UserEntity, IdentityRole<int>, int
                 .WithMany()
                 .HasForeignKey(x => x.ImageMediaFileId)
                 .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<VocabularyItemTranslationEntity>(e =>
+        {
+            e.Property(x => x.Text).HasMaxLength(200).IsRequired();
+            e.HasIndex(x => new { x.VocabularyItemId, x.Ordinal }).IsUnique();
+
+            e.HasOne(x => x.VocabularyItem)
+                .WithMany(x => x.Translations)
+                .HasForeignKey(x => x.VocabularyItemId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<GapFillItemEntity>(e =>
@@ -341,7 +353,6 @@ public class AppDbContext : IdentityDbContext<UserEntity, IdentityRole<int>, int
             e.Property(x => x.SourceLanguage).HasMaxLength(10).IsRequired();
             e.Property(x => x.TargetLanguage).HasMaxLength(10).IsRequired();
             e.Property(x => x.Word).HasMaxLength(200).IsRequired();
-            e.Property(x => x.Translation).HasMaxLength(200).IsRequired();
             e.Property(x => x.ExternalImageUrl).HasMaxLength(500);
             e.HasIndex(x => new { x.TutorId, x.SourceLanguage, x.TargetLanguage, x.IsArchived });
 
@@ -358,6 +369,17 @@ public class AppDbContext : IdentityDbContext<UserEntity, IdentityRole<int>, int
                 .WithMany()
                 .HasForeignKey(x => x.ImageMediaFileId)
                 .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<DictionaryEntryTranslationEntity>(e =>
+        {
+            e.Property(x => x.Text).HasMaxLength(200).IsRequired();
+            e.HasIndex(x => new { x.DictionaryEntryId, x.Ordinal }).IsUnique();
+
+            e.HasOne(x => x.DictionaryEntry)
+                .WithMany(x => x.Translations)
+                .HasForeignKey(x => x.DictionaryEntryId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 

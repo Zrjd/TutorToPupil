@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace TutorPupil.Client.Contracts.DTO;
 
 /// <summary>Пара «слово — перевод» в словарном упражнении.</summary>
@@ -5,7 +7,7 @@ namespace TutorPupil.Client.Contracts.DTO;
 /// <param name="ExerciseId">Идентификатор упражнения.</param>
 /// <param name="Order">Порядок в упражнении, начиная с 1.</param>
 /// <param name="Word">Слово.</param>
-/// <param name="Translation">Перевод слова.</param>
+/// <param name="Translations">Правильные варианты перевода слова.</param>
 /// <param name="ImageMediaFileId">Идентификатор загруженной картинки.</param>
 /// <param name="ExternalImageUrl">Внешний URL картинки.</param>
 /// <param name="ImageUrl">URL для показа картинки: внешний адрес или публичный путь загруженного файла.</param>
@@ -14,7 +16,12 @@ public record VocabularyItemDto(
     int ExerciseId,
     int Order,
     string Word,
-    string Translation,
+    IReadOnlyList<string> Translations,
     int? ImageMediaFileId,
     string? ExternalImageUrl,
-    string? ImageUrl = null);
+    string? ImageUrl = null)
+{
+    /// <summary>Варианты перевода одной строкой для отображения.</summary>
+    [JsonIgnore]
+    public string TranslationsText => string.Join(", ", Translations);
+}

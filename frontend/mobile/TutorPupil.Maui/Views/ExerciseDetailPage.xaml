@@ -44,7 +44,7 @@
                             <Frame>
                                 <VerticalStackLayout Spacing="4">
                                     <Label Text="{Binding Word}" Style="{StaticResource CardTitle}" />
-                                    <Label Text="{Binding Translation}" />
+                                    <Label Text="{Binding TranslationsText}" />
                                 </VerticalStackLayout>
                             </Frame>
                         </DataTemplate>

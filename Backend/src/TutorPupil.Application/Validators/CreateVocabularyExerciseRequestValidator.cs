@@ -33,9 +33,18 @@ public class CreateVocabularyExerciseRequestValidator : AbstractValidator<Create
                 .MaximumLength(200).WithMessage("Слово не может быть длиннее 200 символов.")
                 .When(i => i.DictionaryEntryId is null);
 
-            item.RuleFor(i => i.Translation)
-                .NotEmpty().WithMessage("Перевод обязателен.")
-                .MaximumLength(200).WithMessage("Перевод не может быть длиннее 200 символов.")
+            item.RuleFor(i => i.Translations)
+                .NotEmpty().WithMessage("Добавьте хотя бы один вариант перевода.")
+                .Must(TranslationsRules.MaxCount).WithMessage($"Вариантов перевода не может быть больше {TranslationsRules.MaxVariants}.")
+                .When(i => i.DictionaryEntryId is null);
+
+            item.RuleForEach(i => i.Translations)
+                .ChildRules(variant =>
+                {
+                    variant.RuleFor(v => v)
+                        .NotEmpty().WithMessage("Вариант перевода не может быть пустым.")
+                        .MaximumLength(200).WithMessage("Перевод не может быть длиннее 200 символов.");
+                })
                 .When(i => i.DictionaryEntryId is null);
 
             item.RuleFor(i => i.DictionaryEntryId)
@@ -66,7 +75,7 @@ public class CreateVocabularyExerciseRequestValidator : AbstractValidator<Create
     private static bool HaveNoManualFieldsWhenDictionaryLinked(CreateVocabularyItemRequest item) =>
         item.DictionaryEntryId is null
         || (string.IsNullOrWhiteSpace(item.Word)
-            && string.IsNullOrWhiteSpace(item.Translation)
+            && (item.Translations is null || item.Translations.Count == 0)
             && item.ImageMediaFileId is null
             && string.IsNullOrWhiteSpace(item.ExternalImageUrl));
 

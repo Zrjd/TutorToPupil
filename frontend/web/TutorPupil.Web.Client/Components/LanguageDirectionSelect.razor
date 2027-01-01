@@ -1,0 +1,86 @@
+<div class="language-direction-select">
+    <label class="form-label">@I18n.T("Поиск направления")</label>
+    <input class="form-control mb-2"
+           value="@_filter"
+           @oninput="OnFilterChanged"
+           placeholder="@I18n.T("Введите код или название: EN, английский…")" />
+
+    <label class="form-label">@I18n.T("Направление перевода")</label>
+    <select class="form-select" value="@CurrentValue" @onchange="HandleDirectionChanged">
+        @foreach (var option in MatchingOptions)
+        {
+            <option value="@option.Key">@option.Display</option>
+        }
+    </select>
+    @if (!MatchingOptions.Any())
+    {
+        <div class="form-text text-muted">@I18n.T("Ничего не найдено")</div>
+    }
+</div>
+
+@code {
+    private string _filter = string.Empty;
+
+    [Parameter] public string? SourceLanguage { get; set; }
+    [Parameter] public EventCallback<string?> SourceLanguageChanged { get; set; }
+    [Parameter] public string? TargetLanguage { get; set; }
+    [Parameter] public EventCallback<string?> TargetLanguageChanged { get; set; }
+
+    private string CurrentValue => $"{SourceLanguage ?? string.Empty}-{TargetLanguage ?? string.Empty}";
+
+    private IReadOnlyList<DirectionOption> AllOptions { get; } = BuildOptions();
+
+    private IReadOnlyList<DirectionOption> MatchingOptions
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(_filter))
+            {
+                return AllOptions;
+            }
+
+            var term = _filter.Trim();
+            return AllOptions
+                .Where(o => o.SearchText.Contains(term, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+    }
+
+    private static IReadOnlyList<DirectionOption> BuildOptions()
+    {
+        var en = LanguageOptions.EnglishRussian.Single(o => o.Code == "en");
+        var ru = LanguageOptions.EnglishRussian.Single(o => o.Code == "ru");
+        return new[]
+        {
+            CreateDirection(en, ru),
+            CreateDirection(ru, en)
+        };
+    }
+
+    private static DirectionOption CreateDirection(LanguageOptions.Option source, LanguageOptions.Option target)
+    {
+        var display = $"{source.DisplayName} → {target.DisplayName}";
+        var search = string.Join(" ",
+            source.Code, source.Name, I18n.T(source.Name),
+            target.Code, target.Name, I18n.T(target.Name),
+            display);
+        return new DirectionOption($"{source.Code}-{target.Code}", display, search);
+    }
+
+    private void OnFilterChanged(ChangeEventArgs e) => _filter = e.Value?.ToString() ?? string.Empty;
+
+    private async Task HandleDirectionChanged(ChangeEventArgs e)
+    {
+        var value = e.Value?.ToString() ?? string.Empty;
+        var parts = value.Split('-', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length != 2)
+        {
+            return;
+        }
+
+        await SourceLanguageChanged.InvokeAsync(parts[0]);
+        await TargetLanguageChanged.InvokeAsync(parts[1]);
+    }
+
+    private sealed record DirectionOption(string Key, string Display, string SearchText);
+}

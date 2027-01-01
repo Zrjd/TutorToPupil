@@ -1,0 +1,88 @@
+<div class="translation-variants-editor">
+    <div class="d-flex flex-wrap gap-1 mb-2">
+        @foreach (var variant in Translations)
+        {
+            <span class="badge bg-secondary d-inline-flex align-items-center gap-1 py-2" @key="variant">
+                @variant
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        style="font-size:0.6rem"
+                        aria-label="@I18n.T("Удалить вариант")"
+                        @onclick="() => RemoveVariant(variant)"></button>
+            </span>
+        }
+    </div>
+    <div class="input-group">
+        <input class="form-control"
+               @bind="_draft"
+               @bind:event="oninput"
+               @onkeydown="OnKeyDown"
+               placeholder="@Placeholder" />
+        <button type="button" class="btn btn-outline-secondary" @onclick="AddVariant">
+            @I18n.T("Добавить")
+        </button>
+    </div>
+    @if (_error is not null)
+    {
+        <div class="text-danger small mt-1">@_error</div>
+    }
+</div>
+
+@code {
+    private const int MaxVariants = 20;
+    private const int MaxLength = 200;
+
+    private string _draft = string.Empty;
+    private string? _error;
+
+    [Parameter, EditorRequired] public List<string> Translations { get; set; } = new();
+    [Parameter] public EventCallback<List<string>> TranslationsChanged { get; set; }
+    [Parameter] public string Placeholder { get; set; } = I18n.T("Вариант перевода");
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await AddVariant();
+        }
+    }
+
+    private async Task AddVariant()
+    {
+        _error = null;
+        var value = _draft.Trim();
+        if (value.Length == 0)
+        {
+            return;
+        }
+
+        if (value.Length > MaxLength)
+        {
+            _error = I18n.T("Вариант перевода не длиннее 200 символов.");
+            return;
+        }
+
+        if (Translations.Count >= MaxVariants)
+        {
+            _error = I18n.T("Не больше 20 вариантов перевода.");
+            return;
+        }
+
+        if (Translations.Any(t => string.Equals(t, value, StringComparison.OrdinalIgnoreCase)))
+        {
+            _draft = string.Empty;
+            return;
+        }
+
+        Translations.Add(value);
+        _draft = string.Empty;
+        await TranslationsChanged.InvokeAsync(Translations);
+    }
+
+    private async Task RemoveVariant(string variant)
+    {
+        _error = null;
+        Translations.Remove(variant);
+        await TranslationsChanged.InvokeAsync(Translations);
+    }
+}

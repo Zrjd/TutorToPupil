@@ -19,7 +19,13 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using TutorPupil.Infrastructure.Configuration;
+using TutorPupil.Api.Cli;
 
+if (ImportDictionariesCli.IsImportCommand(args))
+{
+    Environment.ExitCode = await ImportDictionariesCli.RunAsync(args);
+    return;
+}
 
 var builder = WebApplication.CreateBuilder(args);
 

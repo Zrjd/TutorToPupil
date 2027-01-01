@@ -13,13 +13,13 @@ public record CreateVocabularyExerciseRequest(
 
 /// <summary>Пара «слово — перевод» в запросе на создание словаря.</summary>
 /// <param name="Word">Слово; обязательно, если не задана словарная запись.</param>
-/// <param name="Translation">Перевод слова; обязателен, если не задана словарная запись.</param>
+/// <param name="Translations">Правильные варианты перевода; обязательны, если не задана словарная запись.</param>
 /// <param name="ImageMediaFileId">Идентификатор загруженной картинки; взаимоисключающе с внешним URL.</param>
 /// <param name="ExternalImageUrl">Внешний URL картинки; взаимоисключающе с загруженной картинкой.</param>
 /// <param name="DictionaryEntryId">Идентификатор готовой словарной записи; взаимоисключающе с ручными полями.</param>
 public record CreateVocabularyItemRequest(
     string? Word,
-    string? Translation,
+    IReadOnlyList<string>? Translations,
     int? ImageMediaFileId,
     string? ExternalImageUrl,
     int? DictionaryEntryId = null);

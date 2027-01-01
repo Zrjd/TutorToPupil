@@ -34,7 +34,9 @@ public class DictionaryController : ControllerBase
         [FromQuery] string? sourceLanguage = null,
         [FromQuery] string? targetLanguage = null,
         [FromQuery] string? query = null,
-        [FromQuery] bool includeArchived = false)
+        [FromQuery] bool includeArchived = false,
+        [FromQuery] string? scope = null,
+        [FromQuery] int? limit = null)
     {
         var userId = CurrentUserId;
         if (userId is null)
@@ -43,7 +45,24 @@ public class DictionaryController : ControllerBase
         }
 
         var result = await _dictionaryService.GetAsync(
-            userId.Value, sourceLanguage, targetLanguage, query, includeArchived);
+            userId.Value, sourceLanguage, targetLanguage, query, includeArchived, scope, limit);
+        return FromResult(result, value => Ok(value));
+    }
+
+    /// <summary>Получает одну словарную запись по идентификатору.</summary>
+    [HttpGet("{id:int}")]
+    [ProducesResponseType(typeof(DictionaryEntryDto), 200)]
+    [ProducesResponseType(typeof(ProblemDetails), 403)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    public async Task<IActionResult> GetById(int id)
+    {
+        var userId = CurrentUserId;
+        if (userId is null)
+        {
+            return AccountNotLinked();
+        }
+
+        var result = await _dictionaryService.GetByIdAsync(userId.Value, id);
         return FromResult(result, value => Ok(value));
     }
 

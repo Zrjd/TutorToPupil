@@ -6,7 +6,7 @@ namespace TutorPupil.Application.DTO
     /// <param name="SourceLanguage">Код языка оригинала по ISO 639-1.</param>
     /// <param name="TargetLanguage">Код языка перевода по ISO 639-1.</param>
     /// <param name="Word">Слово.</param>
-    /// <param name="Translation">Перевод слова.</param>
+    /// <param name="Translations">Правильные варианты перевода слова в порядке отображения.</param>
     /// <param name="ImageMediaFileId">Идентификатор загруженной картинки; задан не более чем один источник картинки.</param>
     /// <param name="ExternalImageUrl">Внешний URL картинки; задан не более чем один источник картинки.</param>
     /// <param name="CreatedAt">Время создания в UTC.</param>
@@ -19,7 +19,7 @@ namespace TutorPupil.Application.DTO
         string SourceLanguage,
         string TargetLanguage,
         string Word,
-        string Translation,
+        IReadOnlyList<string> Translations,
         int? ImageMediaFileId,
         string? ExternalImageUrl,
         DateTime CreatedAt,

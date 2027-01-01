@@ -290,11 +290,6 @@ namespace TutorPupil.Infrastructure.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)");
 
-                    b.Property<string>("Translation")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
                     b.Property<int?>("TutorId")
                         .HasColumnType("integer");
 
@@ -316,6 +311,33 @@ namespace TutorPupil.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("CK_DictionaryEntries_ImageSource", "\"ImageMediaFileId\" IS NULL OR \"ExternalImageUrl\" IS NULL");
                         });
+                });
+
+            modelBuilder.Entity("TutorPupil.Infrastructure.Entities.DictionaryEntryTranslationEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DictionaryEntryId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Ordinal")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DictionaryEntryId", "Ordinal")
+                        .IsUnique();
+
+                    b.ToTable("DictionaryEntryTranslations");
                 });
 
             modelBuilder.Entity("TutorPupil.Infrastructure.Entities.ExerciseEntity", b =>
@@ -1193,11 +1215,6 @@ namespace TutorPupil.Infrastructure.Migrations
                     b.Property<int>("Order")
                         .HasColumnType("integer");
 
-                    b.Property<string>("Translation")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
                     b.Property<string>("Word")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -1214,6 +1231,33 @@ namespace TutorPupil.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("CK_VocabularyItems_ImageSource", "\"ImageMediaFileId\" IS NULL OR \"ExternalImageUrl\" IS NULL");
                         });
+                });
+
+            modelBuilder.Entity("TutorPupil.Infrastructure.Entities.VocabularyItemTranslationEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Ordinal")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("VocabularyItemId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VocabularyItemId", "Ordinal")
+                        .IsUnique();
+
+                    b.ToTable("VocabularyItemTranslations");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
@@ -1352,6 +1396,17 @@ namespace TutorPupil.Infrastructure.Migrations
                     b.Navigation("ImageMediaFile");
 
                     b.Navigation("Tutor");
+                });
+
+            modelBuilder.Entity("TutorPupil.Infrastructure.Entities.DictionaryEntryTranslationEntity", b =>
+                {
+                    b.HasOne("TutorPupil.Infrastructure.Entities.DictionaryEntryEntity", "DictionaryEntry")
+                        .WithMany("Translations")
+                        .HasForeignKey("DictionaryEntryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("DictionaryEntry");
                 });
 
             modelBuilder.Entity("TutorPupil.Infrastructure.Entities.ExerciseEntity", b =>
@@ -1694,6 +1749,17 @@ namespace TutorPupil.Infrastructure.Migrations
                     b.Navigation("ImageMediaFile");
                 });
 
+            modelBuilder.Entity("TutorPupil.Infrastructure.Entities.VocabularyItemTranslationEntity", b =>
+                {
+                    b.HasOne("TutorPupil.Infrastructure.Entities.VocabularyItemEntity", "VocabularyItem")
+                        .WithMany("Translations")
+                        .HasForeignKey("VocabularyItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("VocabularyItem");
+                });
+
             modelBuilder.Entity("TutorPupil.Infrastructure.Entities.AssignmentEntity", b =>
                 {
                     b.Navigation("Submissions");
@@ -1704,6 +1770,11 @@ namespace TutorPupil.Infrastructure.Migrations
                     b.Navigation("Messages");
 
                     b.Navigation("Participants");
+                });
+
+            modelBuilder.Entity("TutorPupil.Infrastructure.Entities.DictionaryEntryEntity", b =>
+                {
+                    b.Navigation("Translations");
                 });
 
             modelBuilder.Entity("TutorPupil.Infrastructure.Entities.ExerciseEntity", b =>
@@ -1733,6 +1804,11 @@ namespace TutorPupil.Infrastructure.Migrations
             modelBuilder.Entity("TutorPupil.Infrastructure.Entities.TutorEntity", b =>
                 {
                     b.Navigation("Levels");
+                });
+
+            modelBuilder.Entity("TutorPupil.Infrastructure.Entities.VocabularyItemEntity", b =>
+                {
+                    b.Navigation("Translations");
                 });
 #pragma warning restore 612, 618
         }

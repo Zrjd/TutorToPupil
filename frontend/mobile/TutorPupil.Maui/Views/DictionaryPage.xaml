@@ -18,9 +18,10 @@
         <Frame Grid.Row="0" Margin="16,12,16,8">
             <VerticalStackLayout Spacing="6">
                 <Label Text="{loc:Translate 'Поиск'}" Style="{StaticResource SectionTitle}" />
-                <Entry Text="{Binding SourceLanguage}" Placeholder="{loc:Translate 'Язык оригинала (ISO)'}" />
-                <Entry Text="{Binding TargetLanguage}" Placeholder="{loc:Translate 'Язык перевода (ISO)'}" />
-                <Entry Text="{Binding Query}" Placeholder="{loc:Translate 'Поиск'}" />
+                <Picker ItemsSource="{Binding LanguageFilters}" SelectedItem="{Binding SelectedSourceLanguage}" />
+                <Picker ItemsSource="{Binding LanguageFilters}" SelectedItem="{Binding SelectedTargetLanguage}" />
+                <Picker ItemsSource="{Binding SearchScopes}" SelectedItem="{Binding SelectedScope}" />
+                <Entry Text="{Binding Query}" Placeholder="{loc:Translate 'Слово или перевод'}" />
                 <HorizontalStackLayout Spacing="8">
                     <CheckBox IsChecked="{Binding IncludeArchived}" VerticalOptions="Center" />
                     <Label Text="{loc:Translate 'Включить архив'}" Style="{StaticResource MutedLabel}" VerticalOptions="Center" />
@@ -37,9 +38,18 @@
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="dto:DictionaryEntryDto">
                     <Frame Margin="16,0,16,10">
+                        <Frame.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:DictionaryViewModel}}, Path=OpenEntryCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Frame.GestureRecognizers>
                         <VerticalStackLayout Spacing="4">
                             <Label Text="{Binding Word}" Style="{StaticResource CardTitle}" />
-                            <Label Text="{Binding Translation}" />
+                            <Label Text="{Binding TranslationsText}" />
+                            <Label Text="{loc:Translate 'Готовый словарь'}"
+                                   Style="{StaticResource BadgeLabel}"
+                                   HorizontalOptions="Start"
+                                   IsVisible="{Binding IsShared}" />
                             <HorizontalStackLayout Spacing="4">
                                 <Label Text="{Binding SourceLanguage}" Style="{StaticResource MutedLabel}" />
                                 <Label Text="→" Style="{StaticResource MutedLabel}" />

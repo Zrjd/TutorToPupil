@@ -18,76 +18,147 @@
                     <Label Text="{loc:Translate 'Основное'}" Style="{StaticResource SectionTitle}" />
                     <Entry Text="{Binding ExerciseTitle}" Placeholder="{loc:Translate 'Название упражнения'}">
                         <Entry.Behaviors>
-                                            <behaviors:ScrollToFocusedBehavior />
-                                        </Entry.Behaviors>
+                            <behaviors:ScrollToFocusedBehavior />
+                        </Entry.Behaviors>
                     </Entry>
                     <Picker Title="{loc:Translate 'Тип'}" ItemsSource="{Binding Source={StaticResource ExerciseTypes}}" SelectedItem="{Binding ExerciseType}" />
                 </VerticalStackLayout>
             </Frame>
 
             <Frame IsVisible="{Binding IsVocabulary}">
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="{loc:Translate 'Элементы (слово — перевод)'}" Style="{StaticResource SectionTitle}" />
-                    <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding VocabularyItems}">
-                        <BindableLayout.ItemTemplate>
-                            <DataTemplate x:DataType="vm:VocabularyItemEditor">
-                                <Frame BackgroundColor="{DynamicResource SurfaceMutedColor}">
-                                    <VerticalStackLayout Spacing="6">
-                                        <Entry Text="{Binding Word}" Placeholder="{loc:Translate 'Слово'}">
-                                            <Entry.Behaviors>
-                                            <behaviors:ScrollToFocusedBehavior />
-                                        </Entry.Behaviors>
-                                        </Entry>
-                                        <Entry Text="{Binding Translation}" Placeholder="{loc:Translate 'Перевод'}">
-                                            <Entry.Behaviors>
-                                            <behaviors:ScrollToFocusedBehavior />
-                                        </Entry.Behaviors>
-                                        </Entry>
-                                        <Label Text="{loc:Translate 'Картинка (необязательно): JPEG, PNG или WebP до 100 КБ'}"
-                                               Style="{StaticResource MutedLabel}" />
-                                        <Image Source="{Binding ImageSource}"
-                                               HeightRequest="80" WidthRequest="80"
-                                               Aspect="AspectFit"
-                                               HorizontalOptions="Start"
-                                               IsVisible="{Binding HasImage}" />
-                                        <HorizontalStackLayout Spacing="10">
-                                            <Button Text="{loc:Translate 'Выбрать файл'}"
-                                                    Command="{Binding PickImageCommand}"
-                                                    IsEnabled="{Binding IsUploadingImage, Converter={StaticResource InverseBoolConverter}}" />
-                                            <Button Text="{loc:Translate 'Убрать картинку'}"
-                                                    Command="{Binding RemoveImageCommand}"
-                                                    IsVisible="{Binding HasImage}" />
-                                        </HorizontalStackLayout>
-                                        <ActivityIndicator IsRunning="{Binding IsUploadingImage}"
-                                                           IsVisible="{Binding IsUploadingImage}"
-                                                           HorizontalOptions="Start" />
-                                        <Entry Text="{Binding ExternalImageUrl}" Placeholder="{loc:Translate 'Или ссылка http(s)://...'}">
-                                            <Entry.Behaviors>
-                                            <behaviors:ScrollToFocusedBehavior />
-                                        </Entry.Behaviors>
-                                        </Entry>
-                                        <Label Text="{Binding ImageError}"
-                                               TextColor="{DynamicResource ErrorTextColor}"
-                                               IsVisible="{Binding ImageError, Converter={StaticResource StringToBoolConverter}}" />
-                                        <Button Text="{loc:Translate 'Удалить'}" Command="{Binding RemoveCommand}"
-                                                BackgroundColor="{DynamicResource DangerColor}" />
-                                    </VerticalStackLayout>
-                                </Frame>
-                            </DataTemplate>
-                        </BindableLayout.ItemTemplate>
+                <VerticalStackLayout Spacing="12">
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding ShowVocabularyStep1}">
+                        <Label Text="{loc:Translate 'Шаг 1. Направление перевода'}" Style="{StaticResource SectionTitle}" />
+                        <Label Text="{loc:Translate 'Поиск направления'}" Style="{StaticResource MutedLabel}" />
+                        <Entry Text="{Binding DirectionFilter}" Placeholder="{loc:Translate 'Введите код или название: EN, английский…'}">
+                            <Entry.Behaviors>
+                                <behaviors:ScrollToFocusedBehavior />
+                            </Entry.Behaviors>
+                        </Entry>
+                        <Picker Title="{loc:Translate 'Направление перевода'}"
+                                ItemsSource="{Binding DirectionOptions}"
+                                SelectedItem="{Binding SelectedDirection}" />
+                        <Button Text="{loc:Translate 'Далее'}" Command="{Binding NextStepCommand}" />
                     </VerticalStackLayout>
-                    <Button Text="{loc:Translate '+ Добавить элемент'}" Command="{Binding AddVocabularyItemCommand}"
-                            Style="{StaticResource LinkButton}" HorizontalOptions="Start" />
-                    <Entry Text="{Binding SourceLanguage}" Placeholder="{loc:Translate 'Язык оригинала (ISO)'}">
-                        <Entry.Behaviors>
-                                            <behaviors:ScrollToFocusedBehavior />
-                                        </Entry.Behaviors>
-                    </Entry>
-                    <Entry Text="{Binding TargetLanguage}" Placeholder="{loc:Translate 'Язык перевода (ISO)'}">
-                        <Entry.Behaviors>
-                                            <behaviors:ScrollToFocusedBehavior />
-                                        </Entry.Behaviors>
-                    </Entry>
+
+                    <VerticalStackLayout Spacing="10" IsVisible="{Binding ShowVocabularyStep2}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Label Grid.Column="0" Text="{Binding CurrentDirectionText}" VerticalOptions="Center" />
+                            <Button Grid.Column="1" Text="{loc:Translate 'Назад'}" Command="{Binding PreviousStepCommand}"
+                                    Style="{StaticResource LinkButton}" />
+                        </Grid>
+
+                        <Label Text="{loc:Translate 'Шаг 2. Слова'}" Style="{StaticResource SectionTitle}" />
+                        <Frame BackgroundColor="{DynamicResource SurfaceMutedColor}">
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="{loc:Translate 'Найти слово в словаре'}" Style="{StaticResource SectionTitle}" />
+                                <Entry Text="{Binding DictionaryQuery}" Placeholder="{loc:Translate 'Слово или перевод'}"
+                                       ReturnCommand="{Binding SearchDictionaryCommand}">
+                                    <Entry.Behaviors>
+                                        <behaviors:ScrollToFocusedBehavior />
+                                    </Entry.Behaviors>
+                                </Entry>
+                                <Picker ItemsSource="{Binding SearchScopes}" SelectedItem="{Binding SelectedSearchScope}" />
+                                <Button Text="{loc:Translate 'Найти'}" Command="{Binding SearchDictionaryCommand}" />
+                                <ActivityIndicator IsRunning="{Binding IsSearching}" IsVisible="{Binding IsSearching}" HorizontalOptions="Start" />
+                                <Label Text="{loc:Translate 'Ничего не найдено'}"
+                                       Style="{StaticResource MutedLabel}"
+                                       IsVisible="{Binding ShowNoSearchResults}" />
+                                <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding SearchResults}"
+                                                     IsVisible="{Binding HasSearchResults}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:DictionarySearchResult">
+                                            <Frame Padding="10" Margin="0">
+                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                    <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                                        <Label Text="{Binding Word}" Style="{StaticResource CardTitle}" />
+                                                        <Label Text="{Binding TranslationsText}" />
+                                                        <Label Text="{Binding SourceBadge}" Style="{StaticResource MutedLabel}" />
+                                                    </VerticalStackLayout>
+                                                    <Button Grid.Column="1" Text="{loc:Translate 'Добавить'}"
+                                                            Command="{Binding AddCommand}" VerticalOptions="Center" />
+                                                </Grid>
+                                            </Frame>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </Frame>
+
+                        <Label Text="{loc:Translate 'Элементы (слово — варианты перевода)'}" Style="{StaticResource SectionTitle}" />
+                        <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding VocabularyItems}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:VocabularyItemEditor">
+                                    <Frame BackgroundColor="{DynamicResource SurfaceMutedColor}">
+                                        <VerticalStackLayout Spacing="6">
+                                            <Entry Text="{Binding Word}" Placeholder="{loc:Translate 'Слово'}">
+                                                <Entry.Behaviors>
+                                                    <behaviors:ScrollToFocusedBehavior />
+                                                </Entry.Behaviors>
+                                            </Entry>
+                                            <Label Text="{loc:Translate 'Варианты перевода'}" Style="{StaticResource MutedLabel}" />
+                                            <FlexLayout Wrap="Wrap" Direction="Row" BindableLayout.ItemsSource="{Binding Translations}">
+                                                <BindableLayout.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:TranslationVariantItem">
+                                                        <Frame Padding="10,4" Margin="0,0,6,6" HasShadow="False" CornerRadius="12"
+                                                               BackgroundColor="{DynamicResource SurfaceColor}">
+                                                            <HorizontalStackLayout Spacing="6">
+                                                                <Label Text="{Binding Text}" VerticalOptions="Center" />
+                                                                <Button Text="×" Command="{Binding RemoveCommand}"
+                                                                        Padding="0" WidthRequest="32" HeightRequest="32"
+                                                                        BackgroundColor="{DynamicResource DangerColor}" />
+                                                            </HorizontalStackLayout>
+                                                        </Frame>
+                                                    </DataTemplate>
+                                                </BindableLayout.ItemTemplate>
+                                            </FlexLayout>
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                <Entry Grid.Column="0" Text="{Binding TranslationDraft}"
+                                                       Placeholder="{loc:Translate 'Вариант перевода'}"
+                                                       ReturnCommand="{Binding AddTranslationCommand}">
+                                                    <Entry.Behaviors>
+                                                        <behaviors:ScrollToFocusedBehavior />
+                                                    </Entry.Behaviors>
+                                                </Entry>
+                                                <Button Grid.Column="1" Text="{loc:Translate 'Добавить'}"
+                                                        Command="{Binding AddTranslationCommand}" />
+                                            </Grid>
+                                            <Label Text="{loc:Translate 'Картинка (необязательно): JPEG, PNG или WebP до 100 КБ'}"
+                                                   Style="{StaticResource MutedLabel}" />
+                                            <Image Source="{Binding ImageSource}"
+                                                   HeightRequest="80" WidthRequest="80"
+                                                   Aspect="AspectFit"
+                                                   HorizontalOptions="Start"
+                                                   IsVisible="{Binding HasImage}" />
+                                            <HorizontalStackLayout Spacing="10">
+                                                <Button Text="{loc:Translate 'Выбрать файл'}"
+                                                        Command="{Binding PickImageCommand}"
+                                                        IsEnabled="{Binding IsUploadingImage, Converter={StaticResource InverseBoolConverter}}" />
+                                                <Button Text="{loc:Translate 'Убрать картинку'}"
+                                                        Command="{Binding RemoveImageCommand}"
+                                                        IsVisible="{Binding HasImage}" />
+                                            </HorizontalStackLayout>
+                                            <ActivityIndicator IsRunning="{Binding IsUploadingImage}"
+                                                               IsVisible="{Binding IsUploadingImage}"
+                                                               HorizontalOptions="Start" />
+                                            <Entry Text="{Binding ExternalImageUrl}" Placeholder="{loc:Translate 'Или ссылка http(s)://...'}">
+                                                <Entry.Behaviors>
+                                                    <behaviors:ScrollToFocusedBehavior />
+                                                </Entry.Behaviors>
+                                            </Entry>
+                                            <Label Text="{Binding ImageError}"
+                                                   TextColor="{DynamicResource ErrorTextColor}"
+                                                   IsVisible="{Binding ImageError, Converter={StaticResource StringToBoolConverter}}" />
+                                            <Button Text="{loc:Translate 'Удалить'}" Command="{Binding RemoveCommand}"
+                                                    BackgroundColor="{DynamicResource DangerColor}" />
+                                        </VerticalStackLayout>
+                                    </Frame>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <Button Text="{loc:Translate '+ Добавить слово'}" Command="{Binding AddVocabularyItemCommand}"
+                                Style="{StaticResource LinkButton}" HorizontalOptions="Start" />
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
             </Frame>
 
@@ -101,13 +172,13 @@
                                     <VerticalStackLayout Spacing="6">
                                         <Entry Text="{Binding Text}" Placeholder="{loc:Translate 'Текст с ___ вместо пропуска'}">
                                             <Entry.Behaviors>
-                                            <behaviors:ScrollToFocusedBehavior />
-                                        </Entry.Behaviors>
+                                                <behaviors:ScrollToFocusedBehavior />
+                                            </Entry.Behaviors>
                                         </Entry>
                                         <Entry Text="{Binding DistractorsText}" Placeholder="{loc:Translate 'Лишние слова через ; (необязательно)'}">
                                             <Entry.Behaviors>
-                                            <behaviors:ScrollToFocusedBehavior />
-                                        </Entry.Behaviors>
+                                                <behaviors:ScrollToFocusedBehavior />
+                                            </Entry.Behaviors>
                                         </Entry>
 
                                         <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Blanks}">
@@ -117,8 +188,8 @@
                                                         <Entry Grid.Column="0" Text="{Binding AnswersText}"
                                                                Placeholder="{loc:Translate 'Ответы через ; (синонимы)'}">
                                                             <Entry.Behaviors>
-                                            <behaviors:ScrollToFocusedBehavior />
-                                        </Entry.Behaviors>
+                                                                <behaviors:ScrollToFocusedBehavior />
+                                                            </Entry.Behaviors>
                                                         </Entry>
                                                         <Button Grid.Column="1" Text="X" Command="{Binding RemoveCommand}"
                                                                 BackgroundColor="{DynamicResource DangerColor}"
@@ -155,13 +226,13 @@
                                     <VerticalStackLayout Spacing="6">
                                         <Entry Text="{Binding Translation}" Placeholder="{loc:Translate 'Перевод предложения'}">
                                             <Entry.Behaviors>
-                                            <behaviors:ScrollToFocusedBehavior />
-                                        </Entry.Behaviors>
+                                                <behaviors:ScrollToFocusedBehavior />
+                                            </Entry.Behaviors>
                                         </Entry>
                                         <Entry Text="{Binding WordsText}" Placeholder="{loc:Translate 'Слова в правильном порядке, через пробел'}">
                                             <Entry.Behaviors>
-                                            <behaviors:ScrollToFocusedBehavior />
-                                        </Entry.Behaviors>
+                                                <behaviors:ScrollToFocusedBehavior />
+                                            </Entry.Behaviors>
                                         </Entry>
                                         <Button Text="{loc:Translate 'Удалить'}" Command="{Binding RemoveCommand}"
                                                 BackgroundColor="{DynamicResource DangerColor}" />
@@ -175,7 +246,8 @@
                 </VerticalStackLayout>
             </Frame>
 
-            <Button Text="{loc:Translate 'Сохранить'}" Command="{Binding SaveCommand}" />
+            <Button Text="{loc:Translate 'Сохранить'}" Command="{Binding SaveCommand}"
+                    IsVisible="{Binding ShowSaveButton}" />
 
             <Label Text="{Binding ErrorMessage}" TextColor="{DynamicResource ErrorTextColor}"
                    IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />

@@ -13,7 +13,7 @@ public class CreateVocabularyExerciseRequestValidatorTests
         string? externalImageUrl = null) =>
         new("Animals", new List<CreateVocabularyItemRequest>
         {
-            new("cat", "кошка", imageMediaFileId, externalImageUrl)
+            new("cat", new[] { "кошка" }, imageMediaFileId, externalImageUrl)
         });
 
     [Fact]
@@ -49,7 +49,7 @@ public class CreateVocabularyExerciseRequestValidatorTests
     {
         var request = new CreateVocabularyExerciseRequest("Animals", new List<CreateVocabularyItemRequest>
         {
-            new("", "кошка", null, null)
+            new("", new[] { "кошка" }, null, null)
         });
 
         var result = _validator.TestValidate(request);
